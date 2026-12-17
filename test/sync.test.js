@@ -1,0 +1,21 @@
+const assert = require('assert'), L = require('../src/renderer/js/localdb.js'), S = require('../src/renderer/js/sync.js');
+(async () => {
+  const db = L.create({ schema: require('../schema.json'), beforeSave: S.stamp });
+  const c = db.client, id = (await c.from('giao_ly_lop').insert({ ten_lop: 'A' }).select().single()).data.id;
+  db.flush();
+  const full = await S.build(db.state, {});
+  assert(full.rows.some(r => r.row && r.row.ten_lop === 'A'));
+  S.markExported(db.state, full);
+  assert.strictEqual((await S.build(db.state, { changedOnly: true })).rows.length, 0);
+  await c.from('giao_ly_lop').update({ ten_lop: 'B' }).eq('id', id);
+  let part = await S.build(db.state, { changedOnly: true });
+  assert(part.rows.length === 1 && part.rows[0].p.length === 1);
+  S.markExported(db.state, part);
+  await c.from('giao_ly_lop').delete().eq('id', id);
+  part = await S.build(db.state, { changedOnly: true });
+  assert(part.rows.length === 1 && part.rows[0].h === null && part.rows[0].row === null);
+  assert.deepStrictEqual(await S.unpack(await S.pack(part)), part);
+  await assert.rejects(S.unpack(new Uint8Array([1, 2, 3])), /SFides/);
+  console.log('sync: tất cả test đạt');
+  process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -1,0 +1,86 @@
+{
+  "scripts": [
+    {
+      "file": "01-hoc-vien-chung.js",
+      "tab": "lop",
+      "bytes": 1503
+    },
+    {
+      "file": "02-qr-diem-danh.js",
+      "tab": "lop",
+      "bytes": 10954
+    },
+    {
+      "file": "03-lop.js",
+      "tab": "lop",
+      "bytes": 26978
+    },
+    {
+      "file": "04-bai-hoc.js",
+      "tab": "lop",
+      "bytes": 17074
+    },
+    {
+      "file": "05-hoc-vien.js",
+      "tab": "lop",
+      "bytes": 37381
+    },
+    {
+      "file": "06-sua-lop.js",
+      "tab": "lop",
+      "bytes": 8091
+    },
+    {
+      "file": "07-diem-danh.js",
+      "tab": "lop",
+      "bytes": 32766
+    },
+    {
+      "file": "08-lich-hoc.js",
+      "tab": "lop",
+      "bytes": 21752
+    },
+    {
+      "file": "09-bang-diem.js",
+      "tab": "lop",
+      "bytes": 23063
+    },
+    {
+      "file": "10-de-thi.js",
+      "tab": "lop",
+      "bytes": 50772
+    },
+    {
+      "file": "11-sinh-de-mat-khau.js",
+      "tab": "lop",
+      "bytes": 37317
+    },
+    {
+      "file": "12-len-lop.js",
+      "tab": "lop",
+      "bytes": 22348
+    },
+    {
+      "file": "00-in-an.js",
+      "tab": "chung",
+      "bytes": 12732
+    },
+    {
+      "file": "13-dang-ky.js",
+      "tab": "dangky",
+      "bytes": 15796
+    },
+    {
+      "file": "14-chung-nhan.js",
+      "tab": "lop",
+      "bytes": 46607
+    },
+    {
+      "file": "15-su-kien.js",
+      "tab": "sukien",
+      "bytes": 158569
+    }
+  ],
+  "styles": 3,
+  "sourceSha256": "553075fd6e1fd65cc84b9fbc44982054b27dea96b64af07aad10b1838f81a5af"
+}

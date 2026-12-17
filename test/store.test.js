@@ -1,0 +1,22 @@
+const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+const S = require('../src/main/store.js');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sfstore-'));
+let t = new Date(2026, 0, 1, 8);
+const s = S.create(dir, () => t);
+const v = n => JSON.stringify({ tables: { x: [n] } });
+assert.deepStrictEqual(s.load(), { text: null, warning: '' });
+for (let i = 0; i < 20; i++) { t = new Date(2026, 0, 1 + i, 8); s.save(v(i)); s.save(v(i)); }
+assert.strictEqual(fs.readdirSync(s.backupDir).length, S.KEEP);
+assert.strictEqual(s.load().text, v(19));
+assert.throws(() => s.save('rác'));
+assert.strictEqual(s.load().text, v(19));
+fs.writeFileSync(path.join(dir, 'data.json'), '{hỏng');
+const r = s.load();
+assert(r.text && /khôi phục/.test(r.warning) && fs.readdirSync(dir).some(f => f.startsWith('data.hong-')));
+fs.unlinkSync(path.join(dir, 'data.json'));
+assert(/mất/.test(s.load().warning));
+assert(s.backupNow().startsWith('thu-cong-'));
+fs.readdirSync(s.backupDir).forEach(f => fs.unlinkSync(path.join(s.backupDir, f)));
+fs.writeFileSync(path.join(dir, 'data.json'), '{hỏng');
+assert.throws(() => s.load(), /không có bản sao lưu/);
+console.log('store: tất cả test đạt');

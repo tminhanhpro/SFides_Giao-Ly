@@ -1,0 +1,31 @@
+<section data-view="giaoly">
+  <div class="mx-auto w-full max-w-7xl">
+    <div class="mb-4 flex items-center gap-2">
+      <i data-lucide="book-open" class="h-6 w-6 text-parish-blue"></i>
+      <h1 class="text-[18px] font-bold text-parish-blue">Lớp Giáo Lý &amp; Khảo Thí</h1>
+    </div>
+    <div id="glTopTabs" class="mb-4 inline-flex flex-wrap gap-1 p-1">
+      <button type="button" data-gl-section="lop" class="gl-top-tab flex items-center gap-2 rounded-md px-4 py-2 text-[13px] font-semibold bg-parish-blue text-white"><i data-lucide="book-open" class="h-4 w-4"></i>Lớp Giáo Lý &amp; Khảo Thí</button>
+      <button type="button" data-gl-section="sukien" class="gl-top-tab flex items-center gap-2 rounded-md px-4 py-2 text-[13px] font-semibold text-muted-foreground"><i data-lucide="flag" class="h-4 w-4"></i>Sự Kiện &amp; Ngoại Khóa</button>
+      <button type="button" data-gl-section="dangky" class="gl-top-tab flex items-center gap-2 rounded-md px-4 py-2 text-[13px] font-semibold text-muted-foreground"><i data-lucide="clipboard-list" class="h-4 w-4"></i>Đăng Ký Học Giáo Lý</button>
+    </div>
+    <div id="glLopSection">
+      <div id="glTabsBar" class="p-5 mb-4"></div>
+      <div id="glAttendanceArea" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+      <div id="glLessonCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+      <div id="glStudentCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+      <div id="glGradeCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+      <div id="glExamCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+      <div id="glScheduleCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
+    </div>
+    <!-- [🆕 SỰ KIỆN & NGOẠI KHÓA] tab con thứ 3 — module riêng cuối file, điểm neo
+         window.gxSuKienEnter(rootEl), xem đoạn sửa listener [data-gl-section] bên dưới. -->
+    <div id="glSukienSection" class="hidden">
+      <div id="skListView"></div>
+      <div id="skDetailView" class="hidden"></div>
+    </div>
+    <div id="dkglSection" class="hidden">
+      <div id="dkglClusters"></div>
+    </div>
+  </div>
+</section>

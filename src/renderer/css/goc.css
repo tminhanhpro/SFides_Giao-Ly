@@ -1,0 +1,194 @@
+:root{
+    --background:#fdfbf7; --foreground:#1e293b;
+    --parish-blue:#1e3a8a; --parish-gold:#d97706; --parish-danger:#dc2626;
+    --parish-power:#2563eb; --parish-surface:#ffffff; --parish-border:#e2e8f0;
+    --parish-purple:#7e22ce; --parish-green:#16a34a;
+    --muted:#f1f5f9; --muted-foreground:#64748b;
+    /* [VÁ #14] Xen kẽ nền pastel theo hộ (Sổ Gia Đình) — vàng kem nhạt / xanh dương nhạt,
+       tông trung tính phù hợp giáo xứ Công giáo, đủ tương phản với chữ ở cả 2 chế độ sáng/tối. */
+    --gx-row-a:#fdf6e3; --gx-row-b:#eef4fb;
+  }
+  html.dark{
+    --background:#0f172a; --foreground:#f1f5f9;
+    --parish-surface:#1e293b; --parish-border:#334155;
+    --parish-purple:#a855f7; --parish-green:#22c55e;
+    --muted:#334155; --muted-foreground:#94a3b8;
+    --gx-row-a:#2b2416; --gx-row-b:#16233a;
+  }
+  body{ background:var(--background); color:var(--foreground); font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+  .font-serif{ font-family:Lora,Georgia,serif; }
+  .gx-hh-row-a{ background:var(--gx-row-a); }
+  .gx-hh-row-b{ background:var(--gx-row-b); }
+  /* [VÁ #14] "Đóng băng" dòng thành viên đã báo mất — xám/mờ đi, đè lên màu xen kẽ theo hộ. */
+  .gx-frozen-row{ background:var(--muted) !important; filter:grayscale(0.7); opacity:0.72; }
+  [data-view]{ display:none; }
+  [data-view].active{ display:block; }
+  /* [V41-B1] HỆ IN DUY NHẤT — chỉ #gxPrintView được in ra giấy. */
+  @media print{
+    body.gx-print-mode > *:not(#gxPrintView){display:none !important;}
+    #gxPrintView{position:static !important;background:#fff !important;padding:0 !important;overflow:visible !important;}
+    #gxPrintView .gx-paper{max-width:none !important;padding:0 !important;box-shadow:none !important;display:block !important;}
+    #gxPrintView .gx-paper table{display:table !important;overflow:visible !important;}
+    #gxPrintView .gx-paper *{color:#000 !important;background-image:none !important;}
+    #gxPrintView .gx-paper th{background:#eee !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .no-print{display:none !important;}
+    @page{size:A4;margin:12mm;}
+  }
+
+  /* ===== DARK MODE CONTRAST FIX (hardcoded light utilities) ===== */
+  html.dark .text-parish-blue{ color:#93c5fd!important; }
+  html.dark #a4-print-sheet .text-parish-blue{ color:#1e3a8a!important; }
+  html.dark .text-parish-gold{ color:#fbbf24!important; }
+  html.dark .bg-\[\#eff6ff\]{ background-color:rgba(37,99,235,.14)!important; }
+  html.dark .bg-\[\#fef3c7\],html.dark .bg-\[\#FEF08A\],html.dark .bg-\[\#FEF9C3\]{ background-color:rgba(217,119,6,.20)!important; }
+  html.dark .bg-\[\#DCFCE7\]{ background-color:rgba(22,163,74,.20)!important; }
+  html.dark .text-\[\#1e40af\],html.dark .text-\[\#3b82f6\],html.dark .text-\[\#2563EB\]{ color:#93c5fd!important; }
+  html.dark .text-\[\#854D0E\],html.dark .text-\[\#d97706\]{ color:#fcd34d!important; }
+  html.dark .text-\[\#166534\]{ color:#86efac!important; }
+  html.dark .text-\[\#DC2626\]{ color:#fca5a5!important; }
+  html.dark .text-\[\#1E293B\]{ color:#0f172a!important; }
+  html.dark .text-\[\#64748B\]{ color:#94a3b8!important; }
+  html.dark .border-\[\#cbd5e1\],html.dark .border-\[\#CBD5E1\],html.dark .border-slate-300{ border-color:#334155!important; }
+  html.dark .border-\[\#3b82f6\]{ border-color:#3b82f6!important; }
+  html.dark input,html.dark select,html.dark textarea{ background-color:var(--parish-surface); color:var(--foreground); }
+  html.dark input::placeholder,html.dark textarea::placeholder{ color:#64748b; }
+  /* [VÁ #15] Nút trong cột "Thao Tác" của Sổ Gia Đình dùng border-parish-border (#e2e8f0 sáng /
+     #334155 tối) — độ tương phản với nền quá thấp, nhìn gần như không có viền. Không đổi thẳng
+     token --parish-border (dùng ở rất nhiều nơi khác trong app) — chỉ tăng viền riêng cho nhóm
+     nút này bằng 1 class mới. Chỉ áp dụng khi ĐI KÈM .border-parish-border (viền xám trung tính)
+     — các nút đã có viền màu riêng (border-parish-green/gold/blue/danger, tự đủ tương phản) vẫn
+     giữ nguyên màu, không bị đè thành xám. */
+  .gx-tt-btn.border-parish-border{ border-color:#94a3b8!important; }
+  html.dark .gx-tt-btn.border-parish-border{ border-color:#64748b!important; }
+  .pulse-row{ animation: pulseBg 2s ease-in-out infinite; }
+  @keyframes pulseBg{ 0%,100%{opacity:1} 50%{opacity:.75} }
+
+  /* ================= V35.2 UI POLISH (bổ sung, không đổi logic) ================= */
+  /* --- Gradient chéo liền mạch cho Top bar + Sidebar --- */
+  header.fixed.top-0.bg-parish-blue,
+  aside.fixed.top-16.bg-parish-blue{
+    background-color:transparent!important;
+    background-size:cover!important;
+    background-repeat:no-repeat!important;
+  }
+  header.fixed.top-0.bg-parish-blue{
+    background-image:linear-gradient(100deg,#4f46e5 0%,#4338ca 28%,#1d6fd0 68%,#06b6d4 100%)!important;
+  }
+  aside.fixed.top-16.bg-parish-blue{
+    background-image:linear-gradient(170deg,#4b45dd 0%,#3f3ec4 28%,#2456b8 62%,#1d4ed8 82%,#173a91 100%)!important;
+  }
+  html.dark header.fixed.top-0.bg-parish-blue{
+    background-image:linear-gradient(100deg,#2b2450 0%,#241f45 30%,#173a4c 72%,#125866 100%)!important;
+  }
+  html.dark aside.fixed.top-16.bg-parish-blue{
+    background-image:linear-gradient(170deg,#292350 0%,#20214a 30%,#132a45 62%,#0a1730 84%,#050a18 100%)!important;
+  }
+  aside.fixed.top-16.bg-parish-blue{ width:256px; }
+
+  /* --- [status-bar-fill] Lấp đầy vùng đồng hồ/wifi/pin (env(safe-area-inset-top)) khi chạy PWA
+     "Thêm vào Màn Hình Chính" trên thiết bị có notch/tai thỏ — gradient ở trên đã có sẵn
+     background-size:cover nên chỉ cần TĂNG CHIỀU CAO khung chứa là màu tự trải rộng theo, không
+     cần vẽ lại riêng cho phần đó. Cần đủ 2 điều kiện ở <head>: meta viewport có "viewport-fit=
+     cover" + apple-mobile-web-app-status-bar-style="black-translucent" (thiếu 1 trong 2 thì
+     env() luôn =0, quy tắc này vô hại/không đổi gì). KHÔNG có tác dụng khi mở trực tiếp qua trình
+     duyệt (chưa cài ra Màn Hình Chính) — giới hạn kỹ thuật, không phải lỗi. --- */
+  header.fixed.top-0.bg-parish-blue{
+    height:calc(4rem + env(safe-area-inset-top))!important;
+    padding-top:env(safe-area-inset-top)!important;
+    box-sizing:border-box!important;
+  }
+  aside.fixed.top-16.bg-parish-blue{
+    top:calc(4rem + env(safe-area-inset-top))!important;
+  }
+  main.min-h-dvh{
+    padding-top:calc(5rem + env(safe-area-inset-top))!important;
+  }
+
+  /* --- Menu sidebar --- */
+  #sidebarNav .nav-btn{ border-radius:15px!important; }
+  #sidebarNav .nav-btn{ color:rgba(255,255,255,.88)!important; }
+  html.dark #sidebarNav .nav-btn{ color:rgba(203,213,225,.75)!important; }
+  #sidebarNav .nav-btn:hover{ background-color:rgba(255,255,255,.10)!important; color:#fff!important; }
+  #sidebarNav .nav-btn.font-semibold{
+    background-color:rgba(255,255,255,.20)!important;
+    color:#fff!important;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);
+    backdrop-filter:blur(6px);
+  }
+  html.dark #sidebarNav .nav-btn.font-semibold{
+    background-color:rgba(255,255,255,.16)!important;
+    color:#fff!important;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  #sidebarNav .nav-btn.font-semibold .badge{ background-color:rgba(255,255,255,.28)!important; color:#fff!important; }
+  #sidebarNav .nav-btn .badge{ border-radius:11px!important; }
+
+  /* --- Nút bấm: pill bo góc lớn + ánh sáng chiếu qua khi bấm --- */
+  button{ border-radius:9999px; position:relative; overflow:hidden; }
+  button.rounded-md,button.rounded-lg,button.rounded-xl,button.rounded{ border-radius:9999px; }
+  #sidebarNav .nav-btn{ overflow:hidden; }
+  button:active::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);
+    background-size:220% 100%;
+    animation:btnShine .55s ease-out;
+  }
+  @keyframes btnShine{ from{background-position:-120% 0} to{background-position:220% 0} }
+  @media print{ button::after{ display:none!important; } }
+
+  /* ================= V35.7 — BƯỚC 13.1: Hiệu ứng chuyển tab kiểu "Đăng Ký Dịch Vụ Mục Vụ" cho khu Hội Đoàn ================= */
+  /* [BƯỚC 6A] .section-btn (chuyển "Quản Lý Hội Đoàn"/"Kho Bản Nhạc") đã xoá cùng Kho Bản Nhạc —
+     chỉ còn lại #assocTabs > button (tab theo TÊN từng hội đoàn, vẫn dùng). */
+  #assocTabs > button{
+    border-bottom:2px solid transparent;
+    border-radius:9999px;
+    transition:color .25s ease, border-color .25s ease, background-color .25s ease;
+  }
+  #assocTabs > button:hover{
+    color:var(--parish-blue)!important;
+  }
+  #assocTabs > button.text-parish-blue{
+    color:var(--parish-blue)!important;
+    border-bottom-color:var(--parish-blue);
+  }
+  html.dark #assocTabs > button.text-parish-blue{
+    color:#93c5fd!important;
+    border-bottom-color:#93c5fd;
+  }
+  #assocTabs > button.text-parish-blue{ background-color:transparent!important; }
+
+  /* ================= V36.10 — VIỀN BAO QUANH TỪNG CỤM (xen kẽ 2 màu) ================= */
+  :root{ --cluster-a:#1e3a8a; --cluster-b:#5b3a1a; }
+  html.dark{ --cluster-a:#ffffff; --cluster-b:#fde047; }
+  .gx-cluster-a{ border:2px solid var(--cluster-a)!important; }
+  .gx-cluster-b{ border:2px solid var(--cluster-b)!important; }
+  @media print{ .gx-cluster-a,.gx-cluster-b{ border:none!important; } }
+  /* V36.11 */
+  /* [mobile-header-refactor] #headerParishName giờ là DIV bọc 2 dòng (#headerDioceseLine/
+     #headerParishLine) không còn text trực tiếp — chuyển rule màu sang đúng 2 span con. */
+  html:not(.dark) #headerDioceseLine, html:not(.dark) #headerParishLine{ color:#fcff1b !important; }
+  html:not(.dark) header i[data-lucide="cross"]{ color:#fcff1b !important; }
+  /* V37 */
+  html:not(.dark) header > div:first-child svg{ color:#fcff1b !important; stroke:#fcff1b !important; }
+  html:not(.dark) #headerCrossIcon{ color:#fcff1b !important; stroke:#fcff1b !important; }
+
+/* ===== V38.3 — CỠ CHỮ VÙNG NỘI DUNG (PC) — chỉ trình bày, không đụng logic ===== */
+.gx-title-page{ font-size:22px; }
+.gx-title-card{ font-size:18px; }
+.gx-body{ font-size:15px; }
+@media (min-width:768px){
+  main section[data-view]{ font-size:15px; }
+  main section[data-view] h1{ font-size:22px; }
+  main section[data-view] h2,
+  main section[data-view] h3{ font-size:18px; }
+  main section[data-view] table th,
+  main section[data-view] table td{ font-size:15px; }
+  main section[data-view] .gx-title-page{ font-size:22px; }
+  main section[data-view] .gx-title-card{ font-size:18px; }
+  main section[data-view] .gx-body{ font-size:15px; }
+}
+
+html:not(.dark) #userAccountBadge p:nth-child(1){ color:#ffffff !important; }
+  html:not(.dark) #userAccountBadge p:nth-child(2){ color:#ffffff !important; }
+  html:not(.dark) #userAccountBadge p:nth-child(3){ color:#ffffff !important; }
+  html:not(.dark) #userAccountBadge p{ color:#ffffff !important; text-shadow:0 1px 2px rgba(0,0,0,.35); }

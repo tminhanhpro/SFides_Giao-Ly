@@ -1,0 +1,2507 @@
+{
+ "giao_ly_lop": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "ten_lop": {
+    "type": "text",
+    "notnull": true
+   },
+   "khoi": {
+    "type": "text"
+   },
+   "nganh": {
+    "type": "text"
+   },
+   "nam_hoc": {
+    "type": "text"
+   },
+   "nien_khoa": {
+    "type": "text"
+   },
+   "thu_tu": {
+    "type": "int",
+    "default": "0"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "khoa_hk1": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "khoa_hk2": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "created_by": {
+    "type": "uuid"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "giao_ly_hoc_vien": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "ten_lop": {
+    "type": "text"
+   },
+   "ho_ten": {
+    "type": "text"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "ten_thanh": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "ngay_sinh": {
+    "type": "date"
+   },
+   "dob": {
+    "type": "date"
+   },
+   "giao_khu": {
+    "type": "text"
+   },
+   "zone": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "household_id": {
+    "type": "uuid"
+   },
+   "member_id": {
+    "type": "uuid"
+   },
+   "thu_tu": {
+    "type": "int",
+    "default": "0"
+   },
+   "dtb_ca_nam": {
+    "type": "numeric"
+   },
+   "dat": {
+    "type": "boolean"
+   },
+   "ty_le_vang": {
+    "type": "numeric"
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "status": {
+    "type": "text",
+    "default": "'active'"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "reviewed_by": {
+    "type": "uuid"
+   },
+   "reviewed_at": {
+    "type": "timestamptz"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "to": {
+    "type": "text"
+   },
+   "gioi_tinh": {
+    "type": "text"
+   },
+   "noi_sinh": {
+    "type": "text"
+   },
+   "dia_chi": {
+    "type": "text"
+   },
+   "ten_cha": {
+    "type": "text"
+   },
+   "sdt_cha": {
+    "type": "text"
+   },
+   "ten_me": {
+    "type": "text"
+   },
+   "sdt_me": {
+    "type": "text"
+   },
+   "ten_giam_ho": {
+    "type": "text"
+   },
+   "sdt_giam_ho": {
+    "type": "text"
+   },
+   "noi_rua_toi": {
+    "type": "text"
+   },
+   "giao_xu_goc": {
+    "type": "text"
+   },
+   "ngay_rua_toi": {
+    "type": "date"
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_bai_hoc": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "tieu_de": {
+    "type": "text"
+   },
+   "noi_dung": {
+    "type": "text"
+   },
+   "ngay_hoc": {
+    "type": "date"
+   },
+   "thu": {
+    "type": "text"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_lich_hoc": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "thu": {
+    "type": "int",
+    "notnull": true
+   },
+   "gio_bat_dau": {
+    "type": "text"
+   },
+   "gio_ket_thuc": {
+    "type": "text"
+   },
+   "dia_diem": {
+    "type": "text"
+   },
+   "ap_dung_ca_nam": {
+    "type": "boolean",
+    "default": "true"
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_diem_danh": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "hoc_vien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "ngay_hoc": {
+    "type": "date"
+   },
+   "ngay_diem_danh": {
+    "type": "date",
+    "default": "current_date",
+    "notnull": true
+   },
+   "co_mat": {
+    "type": "boolean",
+    "default": "true"
+   },
+   "co_phep": {
+    "type": "boolean",
+    "default": "false"
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "updated_by": {
+    "type": "uuid"
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_bang_diem": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "hoc_vien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "hk1": {
+    "type": "numeric"
+   },
+   "hk2": {
+    "type": "numeric"
+   },
+   "thi_lai": {
+    "type": "numeric"
+   },
+   "diem": {
+    "type": "jsonb"
+   },
+   "dtb_ca_nam": {
+    "type": "numeric"
+   },
+   "dat": {
+    "type": "boolean"
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "hk1_mieng": {
+    "type": "float",
+    "default": "'{}'"
+   },
+   "hk1_15p": {
+    "type": "float",
+    "default": "'{}'"
+   },
+   "hk1_giua_ky": {
+    "type": "float"
+   },
+   "hk1_thi": {
+    "type": "float"
+   },
+   "hk2_mieng": {
+    "type": "float",
+    "default": "'{}'"
+   },
+   "hk2_15p": {
+    "type": "float",
+    "default": "'{}'"
+   },
+   "hk2_giua_ky": {
+    "type": "float"
+   },
+   "hk2_thi": {
+    "type": "float"
+   },
+   "tac_phong": {
+    "type": "text"
+   },
+   "nhan_xet": {
+    "type": "text"
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_phan_cong": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "lop_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "user_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "vai_tro": {
+    "type": "text",
+    "default": "'chinh'"
+   },
+   "active": {
+    "type": "boolean",
+    "default": "true",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   },
+   {
+    "col": "lop_id",
+    "ref": "giao_ly_lop"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_len_lop_log": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "hoc_vien_id": {
+    "type": "uuid"
+   },
+   "household_id": {
+    "type": "uuid"
+   },
+   "member_id": {
+    "type": "uuid"
+   },
+   "lop_cu_id": {
+    "type": "uuid"
+   },
+   "lop_moi_id": {
+    "type": "uuid"
+   },
+   "dtb_ca_nam": {
+    "type": "numeric"
+   },
+   "ty_le_vang": {
+    "type": "numeric"
+   },
+   "dat": {
+    "type": "boolean"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "giao_ly_cau_hoi": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "created_by": {
+    "type": "uuid",
+    "default": "auth.uid"
+   },
+   "lop_khoi": {
+    "type": "text"
+   },
+   "nganh": {
+    "type": "text"
+   },
+   "khoi": {
+    "type": "text"
+   },
+   "bai": {
+    "type": "text"
+   },
+   "chu_de": {
+    "type": "text"
+   },
+   "loai": {
+    "type": "text",
+    "default": "'tn'",
+    "notnull": true
+   },
+   "noi_dung": {
+    "type": "text",
+    "notnull": true
+   },
+   "dap_an": {
+    "type": "jsonb"
+   },
+   "dap_an_a": {
+    "type": "text"
+   },
+   "dap_an_b": {
+    "type": "text"
+   },
+   "dap_an_c": {
+    "type": "text"
+   },
+   "dap_an_d": {
+    "type": "text"
+   },
+   "dap_an_dung": {
+    "type": "text"
+   },
+   "dap_an_tu_luan": {
+    "type": "text"
+   },
+   "thang_diem": {
+    "type": "numeric",
+    "default": "1",
+    "notnull": true
+   },
+   "giai_thich": {
+    "type": "text"
+   },
+   "muc_do": {
+    "type": "text",
+    "default": "'tb'"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "giao_ly_de_thi": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "created_by": {
+    "type": "uuid",
+    "default": "auth.uid"
+   },
+   "lop_id": {
+    "type": "uuid"
+   },
+   "ten_de": {
+    "type": "text"
+   },
+   "nam_hoc": {
+    "type": "text"
+   },
+   "ma_de": {
+    "type": "int",
+    "notnull": true
+   },
+   "ten_bai_thi": {
+    "type": "text"
+   },
+   "khoi": {
+    "type": "text"
+   },
+   "bai": {
+    "type": "text"
+   },
+   "thoi_gian": {
+    "type": "int"
+   },
+   "thoi_gian_phut": {
+    "type": "int"
+   },
+   "so_cau_tn": {
+    "type": "int",
+    "default": "0"
+   },
+   "so_cau_tl": {
+    "type": "int",
+    "default": "0"
+   },
+   "diem_tn": {
+    "type": "numeric",
+    "default": "0"
+   },
+   "diem_tl": {
+    "type": "numeric",
+    "default": "0"
+   },
+   "tong_diem": {
+    "type": "numeric"
+   },
+   "cau_hoi_ids": {
+    "type": "jsonb",
+    "default": "'[]'::jsonb",
+    "notnull": true
+   },
+   "dap_an_snapshot": {
+    "type": "jsonb",
+    "default": "'[]'::jsonb",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "giao_ly_su_kien": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "ten": {
+    "type": "text",
+    "notnull": true
+   },
+   "loai": {
+    "type": "text",
+    "default": "'khac'",
+    "notnull": true
+   },
+   "dia_diem": {
+    "type": "text"
+   },
+   "thoi_gian_bat_dau": {
+    "type": "timestamptz"
+   },
+   "thoi_gian_ket_thuc": {
+    "type": "timestamptz"
+   },
+   "trang_thai": {
+    "type": "text",
+    "default": "'lap_ke_hoach'",
+    "notnull": true
+   },
+   "nguoi_phu_trach_id": {
+    "type": "uuid"
+   },
+   "doi_tuong": {
+    "type": "text"
+   },
+   "ngan_sach_du_kien": {
+    "type": "numeric",
+    "default": "0"
+   },
+   "phi_tham_gia": {
+    "type": "numeric"
+   },
+   "si_so_du_kien": {
+    "type": "int"
+   },
+   "mo_ta": {
+    "type": "text"
+   },
+   "anh_banner_url": {
+    "type": "text"
+   },
+   "han_dang_ky": {
+    "type": "timestamptz"
+   },
+   "thong_bao_bat": {
+    "type": "jsonb",
+    "default": "'{\"dang_ky\":true,\"phi\":true,\"khoi_hanh\":true,\"doi_lich\":true,\"checkin\":true}'::jsonb",
+    "notnull": true
+   },
+   "is_deleted": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "thu_quy_id": {
+    "type": "uuid"
+   }
+  },
+  "fks": [
+   {
+    "col": "nguoi_phu_trach_id",
+    "ref": "auth"
+   },
+   {
+    "col": "created_by",
+    "ref": "auth"
+   },
+   {
+    "col": "thu_quy_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_chuong_trinh": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "gio_bat_dau": {
+    "type": "timestamptz"
+   },
+   "gio_ket_thuc": {
+    "type": "timestamptz"
+   },
+   "noi_dung": {
+    "type": "text",
+    "notnull": true
+   },
+   "nguoi_phu_trach_id": {
+    "type": "uuid"
+   },
+   "thu_tu": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "nguoi_phu_trach_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_thanh_vien": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "hoc_vien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "trang_thai": {
+    "type": "text",
+    "default": "'dang_ky'",
+    "notnull": true
+   },
+   "phi_da_nop": {
+    "type": "numeric",
+    "default": "0",
+    "notnull": true
+   },
+   "ngay_dang_ky": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "huynh_truong_phu_trach_id": {
+    "type": "uuid"
+   },
+   "created_by": {
+    "type": "uuid"
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   },
+   {
+    "col": "huynh_truong_phu_trach_id",
+    "ref": "auth"
+   },
+   {
+    "col": "created_by",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_diem_danh_luot": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "thanh_vien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "luot": {
+    "type": "text",
+    "notnull": true
+   },
+   "trang_thai": {
+    "type": "text",
+    "default": "'co_mat'",
+    "notnull": true
+   },
+   "thoi_gian": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "nguoi_diem_danh_id": {
+    "type": "uuid"
+   },
+   "nguoi_don": {
+    "type": "text"
+   },
+   "dong_bo_luc": {
+    "type": "timestamptz"
+   },
+   "thiet_bi_id": {
+    "type": "text"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "thanh_vien_id",
+    "ref": "giao_ly_su_kien_thanh_vien"
+   },
+   {
+    "col": "nguoi_diem_danh_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_task": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "task_cha_id": {
+    "type": "uuid"
+   },
+   "ten": {
+    "type": "text",
+    "notnull": true
+   },
+   "nguoi_giao_id": {
+    "type": "uuid"
+   },
+   "do_uu_tien": {
+    "type": "text",
+    "default": "'trung_binh'",
+    "notnull": true
+   },
+   "han_chot": {
+    "type": "timestamptz"
+   },
+   "trang_thai": {
+    "type": "text",
+    "default": "'chua_nhan'",
+    "notnull": true
+   },
+   "ghi_chu": {
+    "type": "text"
+   },
+   "dinh_kem_url": {
+    "type": "text"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "task_cha_id",
+    "ref": "giao_ly_su_kien_task"
+   },
+   {
+    "col": "nguoi_giao_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_task_nguoi_nhan": {
+  "cols": {
+   "task_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "profile_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "la_truong_nhom": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "task_id",
+    "ref": "giao_ly_su_kien_task"
+   },
+   {
+    "col": "profile_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_thu_chi": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "loai": {
+    "type": "text",
+    "notnull": true
+   },
+   "noi_dung": {
+    "type": "text",
+    "notnull": true
+   },
+   "so_tien": {
+    "type": "numeric",
+    "default": "0",
+    "notnull": true
+   },
+   "chung_tu_url": {
+    "type": "text"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "thanh_vien_id": {
+    "type": "uuid"
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "created_by",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_thong_bao_log": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "loai_thong_bao": {
+    "type": "text",
+    "notnull": true
+   },
+   "gui_luc": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "kenh": {
+    "type": "text",
+    "default": "'push'",
+    "notnull": true
+   },
+   "so_luong_nguoi_nhan": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_dong_y": {
+  "cols": {
+   "thanh_vien_id": {
+    "type": "uuid",
+    "pk": true
+   },
+   "da_ky": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "ky_luc": {
+    "type": "timestamptz"
+   },
+   "chu_ky_data": {
+    "type": "text"
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "thanh_vien_id",
+    "ref": "giao_ly_su_kien_thanh_vien"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_y_te": {
+  "cols": {
+   "thanh_vien_id": {
+    "type": "uuid",
+    "pk": true
+   },
+   "thong_tin_y_te": {
+    "type": "jsonb",
+    "default": "'{}'::jsonb",
+    "notnull": true
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "thanh_vien_id",
+    "ref": "giao_ly_su_kien_thanh_vien"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_thu_vien": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "url": {
+    "type": "text",
+    "notnull": true
+   },
+   "loai": {
+    "type": "text",
+    "default": "'anh'",
+    "notnull": true
+   },
+   "hoc_vien_tags": {
+    "type": "uuid[]"
+   },
+   "uploaded_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "uploaded_by",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_khao_sat": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid"
+   },
+   "loai_su_kien": {
+    "type": "text"
+   },
+   "ten": {
+    "type": "text",
+    "notnull": true
+   },
+   "active": {
+    "type": "boolean",
+    "default": "true",
+    "notnull": true
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "created_by",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_khao_sat_cau_hoi": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "khao_sat_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "noi_dung": {
+    "type": "text",
+    "notnull": true
+   },
+   "loai": {
+    "type": "text",
+    "default": "'sao'",
+    "notnull": true
+   },
+   "lua_chon": {
+    "type": "jsonb"
+   },
+   "thu_tu": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "khao_sat_id",
+    "ref": "giao_ly_su_kien_khao_sat"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_khao_sat_tra_loi": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "cau_hoi_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "an_danh": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "nguoi_tra_loi_id": {
+    "type": "uuid"
+   },
+   "gia_tri": {
+    "type": "jsonb"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "cau_hoi_id",
+    "ref": "giao_ly_su_kien_khao_sat_cau_hoi"
+   },
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "nguoi_tra_loi_id",
+    "ref": "auth"
+   }
+  ],
+  "unique": []
+ },
+ "giao_ly_su_kien_bang_tin": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "su_kien_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "tac_gia_id": {
+    "type": "uuid"
+   },
+   "noi_dung": {
+    "type": "text",
+    "notnull": true
+   },
+   "mention_ids": {
+    "type": "uuid[]"
+   },
+   "lien_ket_task_id": {
+    "type": "uuid"
+   },
+   "lien_ket_chuong_trinh_id": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "su_kien_id",
+    "ref": "giao_ly_su_kien"
+   },
+   {
+    "col": "tac_gia_id",
+    "ref": "auth"
+   },
+   {
+    "col": "lien_ket_task_id",
+    "ref": "giao_ly_su_kien_task"
+   },
+   {
+    "col": "lien_ket_chuong_trinh_id",
+    "ref": "giao_ly_su_kien_chuong_trinh"
+   }
+  ],
+  "unique": []
+ },
+ "households": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "household_code": {
+    "type": "text",
+    "notnull": true
+   },
+   "head_name": {
+    "type": "text"
+   },
+   "zone": {
+    "type": "text"
+   },
+   "sub_zone": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "to_number": {
+    "type": "text"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "address": {
+    "type": "text"
+   },
+   "paper_book_url": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "status": {
+    "type": "text",
+    "default": "'pending'",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "parish_group": {
+    "type": "text"
+   },
+   "ho": {
+    "type": "text"
+   },
+   "needs_claim": {
+    "type": "boolean",
+    "default": "false"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "household_members": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "household_id": {
+    "type": "uuid",
+    "notnull": true
+   },
+   "household_code": {
+    "type": "text"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "relationship": {
+    "type": "text"
+   },
+   "gender": {
+    "type": "text"
+   },
+   "dob": {
+    "type": "date"
+   },
+   "birth_date": {
+    "type": "date"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "sacraments": {
+    "type": "text"
+   },
+   "is_head": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "status": {
+    "type": "text",
+    "default": "'active'"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "member_code": {
+    "type": "text"
+   },
+   "parish_role": {
+    "type": "text"
+   }
+  },
+  "fks": [
+   {
+    "col": "household_id",
+    "ref": "households"
+   }
+  ],
+  "unique": []
+ },
+ "profiles": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "pk": true
+   },
+   "username": {
+    "type": "text"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "email": {
+    "type": "text"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "role": {
+    "type": "text",
+    "default": "'giao_dan'",
+    "notnull": true
+   },
+   "status": {
+    "type": "text",
+    "default": "'pending'",
+    "notnull": true
+   },
+   "managed_assoc": {
+    "type": "text"
+   },
+   "household_id": {
+    "type": "uuid"
+   },
+   "household_code": {
+    "type": "text"
+   },
+   "member_id": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "zone": {
+    "type": "text"
+   },
+   "head_of_household": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "must_change_password": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "managed_zone": {
+    "type": "text"
+   },
+   "staff_zone": {
+    "type": "text"
+   },
+   "is_outsider": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   },
+   "outsider_note": {
+    "type": "text"
+   },
+   "password_hash": {
+    "type": "text"
+   },
+   "password_salt": {
+    "type": "text"
+   },
+   "roles": {
+    "type": "jsonb",
+    "default": "'[]'::jsonb"
+   },
+   "is_active": {
+    "type": "boolean",
+    "default": "true"
+   }
+  },
+  "fks": [
+   {
+    "col": "id",
+    "ref": "auth"
+   }
+  ],
+  "unique": [
+   [
+    "username"
+   ]
+  ]
+ },
+ "parish_configs": {
+  "cols": {
+   "id": {
+    "type": "bigint",
+    "default": "as",
+    "pk": true
+   },
+   "key": {
+    "type": "text"
+   },
+   "value": {
+    "type": "jsonb"
+   },
+   "priority_labels": {
+    "type": "jsonb"
+   },
+   "tet_image_url": {
+    "type": "text"
+   },
+   "bank_name": {
+    "type": "text"
+   },
+   "account_number": {
+    "type": "text"
+   },
+   "account_name": {
+    "type": "text"
+   },
+   "bank_name_2": {
+    "type": "text"
+   },
+   "account_number_2": {
+    "type": "text"
+   },
+   "diocese_name": {
+    "type": "text"
+   },
+   "parish_name": {
+    "type": "text"
+   },
+   "parish_abbr": {
+    "type": "text"
+   },
+   "address": {
+    "type": "text"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "email": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "bank_info": {
+    "type": "text"
+   },
+   "custom_zones": {
+    "type": "jsonb",
+    "default": "'[]'::jsonb",
+    "notnull": true
+   },
+   "logo_url": {
+    "type": "text"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "parish_events": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "kind": {
+    "type": "text"
+   },
+   "title": {
+    "type": "text"
+   },
+   "display_text": {
+    "type": "text"
+   },
+   "event_date": {
+    "type": "date"
+   },
+   "lookup_code": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "is_active": {
+    "type": "boolean",
+    "default": "true",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "pastoral_registrations": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "user_id": {
+    "type": "uuid"
+   },
+   "client_id": {
+    "type": "text"
+   },
+   "lookup_code": {
+    "type": "text"
+   },
+   "type": {
+    "type": "text"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "birth_date": {
+    "type": "date"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "email": {
+    "type": "text"
+   },
+   "address": {
+    "type": "text"
+   },
+   "zone": {
+    "type": "text"
+   },
+   "household_code": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "class_name": {
+    "type": "text"
+   },
+   "class_level": {
+    "type": "text"
+   },
+   "date": {
+    "type": "date"
+   },
+   "amount": {
+    "type": "numeric",
+    "default": "0"
+   },
+   "detail": {
+    "type": "jsonb"
+   },
+   "payload": {
+    "type": "jsonb"
+   },
+   "note": {
+    "type": "text"
+   },
+   "reason": {
+    "type": "text"
+   },
+   "status": {
+    "type": "text",
+    "default": "'pending'",
+    "notnull": true
+   },
+   "appointment_at": {
+    "type": "timestamptz"
+   },
+   "appointment_note": {
+    "type": "text"
+   },
+   "reject_reason": {
+    "type": "text"
+   },
+   "approved_by": {
+    "type": "uuid"
+   },
+   "approved_at": {
+    "type": "timestamptz"
+   },
+   "reviewed_by": {
+    "type": "uuid"
+   },
+   "reviewed_at": {
+    "type": "timestamptz"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "custom_blocks": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "name": {
+    "type": "text"
+   },
+   "title": {
+    "type": "text"
+   },
+   "content": {
+    "type": "text"
+   },
+   "sort_order": {
+    "type": "int",
+    "default": "0"
+   },
+   "is_active": {
+    "type": "boolean",
+    "default": "true",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "certificate_types": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "code": {
+    "type": "text",
+    "notnull": true
+   },
+   "display_name": {
+    "type": "text",
+    "notnull": true
+   },
+   "print_title": {
+    "type": "text",
+    "notnull": true
+   },
+   "subtitle_en": {
+    "type": "text"
+   },
+   "completion_text": {
+    "type": "text",
+    "notnull": true
+   },
+   "sacrament_key": {
+    "type": "text"
+   },
+   "sort_order": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "show_sponsor": {
+    "type": "boolean",
+    "default": "false"
+   },
+   "show_second_person": {
+    "type": "boolean",
+    "default": "false"
+   },
+   "is_default": {
+    "type": "boolean",
+    "default": "false"
+   },
+   "active": {
+    "type": "boolean",
+    "default": "true"
+   }
+  },
+  "fks": [
+   {
+    "col": "created_by",
+    "ref": "auth"
+   }
+  ],
+  "unique": [
+   [
+    "code"
+   ]
+  ]
+ },
+ "certificate_logs": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "source": {
+    "type": "text",
+    "notnull": true
+   },
+   "household_member_id": {
+    "type": "uuid"
+   },
+   "giao_ly_hoc_vien_id": {
+    "type": "uuid"
+   },
+   "certificate_type_code": {
+    "type": "text",
+    "notnull": true
+   },
+   "person_snapshot": {
+    "type": "jsonb",
+    "notnull": true
+   },
+   "issued_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "out_parish_baptism_id": {
+    "type": "uuid"
+   },
+   "book_record_id": {
+    "type": "uuid"
+   },
+   "book_code": {
+    "type": "text"
+   }
+  },
+  "fks": [
+   {
+    "col": "household_member_id",
+    "ref": "household_members"
+   },
+   {
+    "col": "giao_ly_hoc_vien_id",
+    "ref": "giao_ly_hoc_vien"
+   },
+   {
+    "col": "out_parish_baptism_id",
+    "ref": "out_parish_baptisms"
+   }
+  ],
+  "unique": []
+ },
+ "out_parish_baptisms": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "child_name": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "birth_date": {
+    "type": "date"
+   },
+   "baptism_date": {
+    "type": "date"
+   },
+   "father_name": {
+    "type": "text"
+   },
+   "mother_name": {
+    "type": "text"
+   },
+   "godparent_name": {
+    "type": "text"
+   },
+   "phone": {
+    "type": "text"
+   },
+   "address": {
+    "type": "text"
+   },
+   "origin_parish": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "status": {
+    "type": "text",
+    "default": "'done'"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "prayer_books": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "title": {
+    "type": "text",
+    "notnull": true
+   },
+   "content": {
+    "type": "text"
+   },
+   "link_url": {
+    "type": "text"
+   },
+   "link_label": {
+    "type": "text"
+   },
+   "sub_tab": {
+    "type": "text",
+    "default": "'thuong_ngay'",
+    "notnull": true
+   },
+   "note": {
+    "type": "text"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "prayer_categories": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "key": {
+    "type": "text",
+    "notnull": true
+   },
+   "label": {
+    "type": "text",
+    "notnull": true
+   },
+   "sort_order": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   },
+   "is_default": {
+    "type": "boolean",
+    "default": "boolean",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": [
+   [
+    "key"
+   ]
+  ]
+ },
+ "sheet_musics": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "title": {
+    "type": "text",
+    "notnull": true
+   },
+   "parts": {
+    "type": "text"
+   },
+   "voice_parts": {
+    "type": "text"
+   },
+   "author": {
+    "type": "text"
+   },
+   "composer": {
+    "type": "text"
+   },
+   "lyrics": {
+    "type": "text"
+   },
+   "title_norm": {
+    "type": "text"
+   },
+   "lyrics_norm": {
+    "type": "text"
+   },
+   "note": {
+    "type": "text"
+   },
+   "drive_url": {
+    "type": "text"
+   },
+   "link_label": {
+    "type": "text"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   },
+   "category": {
+    "type": "text"
+   },
+   "is_approved": {
+    "type": "boolean",
+    "default": "false",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "sheet_music_categories": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "key": {
+    "type": "text",
+    "notnull": true
+   },
+   "name": {
+    "type": "text",
+    "notnull": true
+   },
+   "sort_order": {
+    "type": "int",
+    "default": "0",
+    "notnull": true
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [],
+  "unique": [
+   [
+    "key"
+   ]
+  ]
+ },
+ "today_mass_songs": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()",
+    "pk": true
+   },
+   "slot": {
+    "type": "text",
+    "notnull": true
+   },
+   "song_id": {
+    "type": "uuid"
+   },
+   "extra_text": {
+    "type": "text"
+   },
+   "updated_by": {
+    "type": "uuid"
+   },
+   "updated_at": {
+    "type": "timestamptz",
+    "default": "now()",
+    "notnull": true
+   }
+  },
+  "fks": [
+   {
+    "col": "song_id",
+    "ref": "sheet_musics"
+   }
+  ],
+  "unique": [
+   [
+    "slot"
+   ]
+  ]
+ },
+ "pending_actions": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "actor_id": {
+    "type": "uuid"
+   },
+   "actor_role": {
+    "type": "text"
+   },
+   "action_type": {
+    "type": "text",
+    "notnull": true
+   },
+   "target_table": {
+    "type": "text",
+    "notnull": true
+   },
+   "target_id": {
+    "type": "uuid"
+   },
+   "payload": {
+    "type": "jsonb"
+   },
+   "filter_column": {
+    "type": "text"
+   },
+   "filter_value": {
+    "type": "text"
+   },
+   "status": {
+    "type": "text",
+    "default": "'pending'"
+   },
+   "reviewed_by": {
+    "type": "uuid"
+   },
+   "reviewed_at": {
+    "type": "timestamptz"
+   },
+   "reject_reason": {
+    "type": "text"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "activity_logs": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "actor_id": {
+    "type": "uuid"
+   },
+   "actor_name": {
+    "type": "text"
+   },
+   "action_type": {
+    "type": "text"
+   },
+   "target_table": {
+    "type": "text"
+   },
+   "target_id": {
+    "type": "uuid"
+   },
+   "summary": {
+    "type": "text"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "thong_bao_noi_bo": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "su_kien_id": {
+    "type": "uuid"
+   },
+   "thanh_vien_id": {
+    "type": "uuid"
+   },
+   "tieu_de": {
+    "type": "text"
+   },
+   "noi_dung": {
+    "type": "text"
+   },
+   "loai": {
+    "type": "text"
+   },
+   "created_by": {
+    "type": "uuid"
+   },
+   "so_nguoi_nhan": {
+    "type": "integer",
+    "default": "0"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "book_baptisms": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "status": {
+    "type": "text",
+    "default": "'active'"
+   },
+   "source": {
+    "type": "text"
+   },
+   "household_member_id": {
+    "type": "uuid"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "gender": {
+    "type": "text"
+   },
+   "birth_date": {
+    "type": "date"
+   },
+   "zone": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "baptism_date": {
+    "type": "date"
+   }
+  },
+  "fks": [],
+  "unique": []
+ },
+ "book_confirmations": {
+  "cols": {
+   "id": {
+    "type": "uuid",
+    "default": "gen_random_uuid()"
+   },
+   "created_at": {
+    "type": "timestamptz",
+    "default": "now()"
+   },
+   "status": {
+    "type": "text",
+    "default": "'active'"
+   },
+   "source": {
+    "type": "text"
+   },
+   "household_member_id": {
+    "type": "uuid"
+   },
+   "full_name": {
+    "type": "text"
+   },
+   "saint_name": {
+    "type": "text"
+   },
+   "gender": {
+    "type": "text"
+   },
+   "birth_date": {
+    "type": "date"
+   },
+   "zone": {
+    "type": "text"
+   },
+   "group_unit": {
+    "type": "text"
+   },
+   "confirmation_date": {
+    "type": "date"
+   }
+  },
+  "fks": [],
+  "unique": []
+ }
+}

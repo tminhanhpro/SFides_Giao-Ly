@@ -1,0 +1,20 @@
+const assert=require('assert');
+const L=require('../src/renderer/js/localdb.js'), E=require('../src/renderer/js/hocvien-excel.js');
+(async()=>{
+  const db=L.create({schema:require('../schema.json'),backend:{load:()=>null,save(){}}}).client;
+  const lop=(await db.from('giao_ly_lop').insert({ten_lop:'A'}).select()).data[0];
+  assert(E.parse([['x'],['y']]).error);
+  const p=E.parse([['Họ và tên','Ngày sinh','Điện thoại mẹ','Giới tính'],['Nguyễn A','05/03/2015',901234567,'nữ'],['',  '01/01/2015'],['B','31/02/2015'],[]]);
+  assert.strictEqual(p.rows.length,3);
+  assert.strictEqual(p.rows[0].input.dob,'2015-03-05');
+  assert.strictEqual(p.rows[0].input.sdt_me,'0901234567');
+  assert.deepStrictEqual(p.rows.map(r=>!!r.error),[false,true,true]);
+  assert.strictEqual((await E.importRows(db,p.rows,lop)).count,1);
+  const H=require('../src/renderer/js/hocvien-hoso.js');
+  E.markDup(p.rows, await H.classKeys(db,lop.id));
+  assert(p.rows[0].dup);
+  assert((await E.importRows(db,p.rows,lop)).error);
+  assert.strictEqual((await E.importRows(db,p.rows,lop,true)).count,1);
+  assert.strictEqual(H.dupKey(' NGUYỄN  a ','2015-03-05'), H.dupKey('Nguyễn A','2015-03-05'));
+  console.log('hocvien-excel: tất cả test đạt');
+})().catch(e=>{console.error(e);process.exit(1)});

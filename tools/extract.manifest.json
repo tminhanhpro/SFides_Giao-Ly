@@ -1,0 +1,22 @@
+{
+  "scripts": [
+    { "out": "00-in-an",            "def": "openPrintView", "tab": "chung" },
+    { "out": "01-hoc-vien-chung", "def": "gxLoadStudents", "tab": "lop" },
+    { "out": "02-qr-diem-danh",   "def": "gxGlOpenQrScanModal", "tab": "lop" },
+    { "out": "03-lop",            "def": "__glRows", "tab": "lop" },
+    { "out": "04-bai-hoc",        "def": "renderGL_glLessonCard", "tab": "lop" },
+    { "out": "05-hoc-vien",       "def": "renderGL_glStudentCard", "tab": "lop" },
+    { "out": "06-sua-lop",        "def": "glOpenEditClass", "tab": "lop" },
+    { "out": "07-diem-danh",      "def": "renderGL_glAttendanceArea", "tab": "lop" },
+    { "out": "08-lich-hoc",       "def": "renderGL_glScheduleCard", "tab": "lop" },
+    { "out": "09-bang-diem",      "def": "renderGL_glGradeCard", "tab": "lop" },
+    { "out": "10-de-thi",         "def": "renderGL_glExamCard", "tab": "lop" },
+    { "out": "11-sinh-de-mat-khau", "def": "gxOpenExamGenerator", "tab": "lop" },
+    { "out": "12-len-lop",        "def": "gxOpenPromote", "tab": "lop" },
+    { "out": "13-dang-ky",        "def": "dkglLoad", "tab": "dangky" },
+    { "out": "14-chung-nhan",     "def": "gxCertOpenStudent", "tab": "lop" },
+    { "out": "15-su-kien",        "def": "gxSuKienEnter", "tab": "sukien" }
+  ],
+  "view": "giaoly",
+  "forbidden": ["\\.supabase\\.co", "eyJ[A-Za-z0-9_-]{20,}\\.[A-Za-z0-9_-]{20,}"]
+}

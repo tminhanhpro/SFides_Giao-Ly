@@ -1,0 +1,10 @@
+const assert=require('assert');
+const S=require('../src/renderer/js/so-ho.js');
+const ho={id:'h',zone:'K1',group_unit:'T1',address:'x'};
+const con={id:'c',full_name:'Con',relationship:'Con'};
+const all=[{full_name:'Ba',gender:'Nam',relationship:'Chủ hộ',phone:'1'},{full_name:'Má',gender:'Nữ',relationship:'Vợ/Chồng'},con];
+const d=S.fromMember(ho,all,con);
+assert(d.ten_cha==='Ba' && d.ten_me==='Má' && d.sdt_cha==='1' && d.zone==='K1' && d.member_id==='c');
+assert(!S.fromMember(ho,all,all[0]).ten_cha);
+assert.deepStrictEqual(S.unitsOf([ho,ho]),{parents:['K1'],children:[{name:'T1',parent:'K1'}]});
+console.log('so-ho: tất cả test đạt');

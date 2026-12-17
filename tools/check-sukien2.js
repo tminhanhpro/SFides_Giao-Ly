@@ -1,0 +1,50 @@
+/* 5.2b — Sự Kiện: thành viên, điểm danh lượt, QR, thu phí, y tế, gán huynh trưởng, báo thiếu. */
+const path=require('path'), {chromium}=require('playwright');
+(async()=>{
+  const b=await chromium.launch(), p=await b.newPage({viewport:{width:1280,height:900}}), errs=[];
+  p.on('pageerror',e=>errs.push(e.message)); p.setDefaultTimeout(6000);
+  p.on('dialog',d=>d.accept()); /* nhập mã tay dùng sfPrompt (6.1), không còn prompt() */
+  p.on('console',m=>{ if(m.text().startsWith('TOAST')) console.log('  ',m.text()); });
+  await p.addInitScript(`window.lucide={createIcons(){}};`);
+  const wait=()=>p.waitForTimeout(700);
+  const step=async(name,fn)=>{ try{ await fn(); await wait(); console.log('OK',name); }catch(e){ console.log('LỖI',name,e.message.split('\n').slice(0,14).join(' | ')); } };
+  const patch=()=>p.evaluate(()=>{ if(window.__tp) return; window.__tp=1; const o=window.toast; window.toast=function(m,v){ console.log('TOAST '+v+': '+m); return o&&o.apply(this,arguments); }; });
+  await p.goto('file://'+path.join(__dirname,'../src/renderer/index.html')); await wait();
+  for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
+  await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
+  await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
+  // nền: 1 lớp có 2 học viên, 1 sổ hộ có thành viên (chưa vào lớp), 1 huynh trưởng, 1 hoạt động có phí
+  await p.evaluate(async()=>{ const c=SFIDES.db.client;
+    const L=(await c.from('giao_ly_lop').insert({ten_lop:'Lớp 1',nien_khoa:'2026-2027'}).select().single()).data;
+    await c.from('giao_ly_hoc_vien').insert([{lop_id:L.id,ho_ten:'Nguyễn An',full_name:'Nguyễn An',ten_thanh:'Phêrô'},{lop_id:L.id,ho_ten:'Nguyễn Bình',full_name:'Nguyễn Bình'}]);
+    const hh=(await c.from('households').insert({household_code:'H9',head_name:'Ông Chín',zone:'Khu 3'}).select().single()).data;
+    await c.from('household_members').insert({household_id:hh.id,full_name:'Trần Sổ Hộ',saint_name:'Anna',dob:'2014-05-05'});
+    SFIDES.db.table('profiles').push({id:SFIDES.db.uuid(),username:'ht1',full_name:'Huynh Trưởng Một',role:'huynh_truong',roles:['huynh_truong'],is_active:true,status:'active'});
+    await c.from('giao_ly_su_kien').insert({ten:'Trại Hè',loai:'cam_trai',phi_tham_gia:100000,trang_thai:'dang_dien_ra'}); SFIDES.db.flush(); });
+  await p.reload(); await wait();
+  await p.click('[data-gl-section="sukien"]'); await wait(); await wait(); await patch();
+  await p.locator('.sk-card',{hasText:'Trại Hè'}).first().click(); await wait(); await wait();
+  await p.click('[data-sk-tab="roster"]'); await wait(); await wait();
+  const TV=()=>p.evaluate(()=>{ const hv=Object.fromEntries(SFIDES.db.table('giao_ly_hoc_vien').map(h=>[h.id,h.ho_ten])); return SFIDES.db.table('giao_ly_su_kien_thanh_vien').map(t=>hv[t.hoc_vien_id]+'|phí '+t.phi_da_nop+'|HT '+(t.huynh_truong_phu_trach_id?'có':'-')); });
+  const LU=()=>p.evaluate(()=>{ const hv=Object.fromEntries(SFIDES.db.table('giao_ly_hoc_vien').map(h=>[h.id,h.ho_ten])), tv=Object.fromEntries(SFIDES.db.table('giao_ly_su_kien_thanh_vien').map(t=>[t.id,hv[t.hoc_vien_id]])); return SFIDES.db.table('giao_ly_su_kien_diem_danh_luot').map(x=>tv[x.thanh_vien_id]+':'+x.luot+':'+x.trang_thai); });
+  const addByName=async(q,idx=0)=>{ await p.click('#skBtnAddMember'); await wait(); await p.fill('#skAmSearch',q); await wait(); await wait(); await p.locator('.skAmPick').nth(idx).click(); await wait(); await wait(); };
+  await step('thêm học viên từ Lớp Giáo Lý (tìm tên)', async()=>{ await addByName('Nguyễn'); await addByName('Nguyễn'); console.log('  roster:',JSON.stringify(await TV())); });
+  await step('thêm từ sổ hộ (tự tạo hồ sơ học viên)', async()=>{ await addByName('Sổ Hộ'); console.log('  roster:',JSON.stringify(await TV()),'| hồ sơ học viên mới có member_id:', await p.evaluate(()=>SFIDES.db.table('giao_ly_hoc_vien').filter(h=>h.member_id).length)); });
+  await step('thêm nhập tay', async()=>{ await p.click('#skBtnAddMember'); await wait(); await p.click('#skAmManualToggle'); await p.fill('#skAmManualName','Lê Nhập Tay'); await p.fill('#skAmManualSaint','Giuse'); await p.fill('#skAmManualDob','2013-03-03'); await p.locator('#skAmManualForm button[type=submit]').click(); await wait(); await wait(); console.log('  roster:',JSON.stringify(await TV())); });
+  await step('điểm danh lượt: có mặt / vắng / đón sớm', async()=>{ const rows=p.locator('tr[data-tv]'); await rows.nth(0).locator('[data-st=co_mat]').click(); await wait(); await wait(); await rows.nth(1).locator('[data-st=vang]').click(); await wait(); await wait(); await rows.nth(2).locator('[data-st=don_som]').click(); await wait(); await wait(); console.log('  db:',JSON.stringify(await LU())); console.log('  tiêu đề:', (await p.locator('#skDetailPane').innerText()).match(/Đã tải[^\n]*/)?.[0]); });
+  await step('đổi lượt (chiều) rồi điểm danh lại', async()=>{ const opts=await p.locator('#skLuotSelect option').allTextContents(); console.log('  lượt:',opts); await p.selectOption('#skLuotSelect',{index:1}); await wait(); await wait(); await p.locator('tr[data-tv]').nth(0).locator('[data-st=co_mat]').click(); await wait(); await wait(); console.log('  db:',JSON.stringify(await LU())); });
+  await step('báo thiếu khẩn', async()=>{ await p.locator('tr[data-tv]').nth(1).locator('.skBtnBaoThieu').click(); await wait(); await wait(); console.log('  thông báo nội bộ:', await p.evaluate(()=>SFIDES.db.table('thong_bao_noi_bo').map(t=>t.loai).join(','))); });
+  await step('thu phí', async()=>{ await p.locator('.skBtnThuPhi').nth(0).click(); await wait(); await p.fill('#skThuPhiSoTien','60000'); await p.locator('#skThuPhiForm button[type=submit]').click(); await wait(); await wait(); await p.locator('.skBtnThuPhi').nth(0).click(); await wait(); await p.fill('#skThuPhiSoTien','40000'); await p.locator('#skThuPhiForm button[type=submit]').click(); await wait(); await wait();
+    console.log('  roster:',JSON.stringify(await TV()),'| sổ thu chi:', await p.evaluate(()=>SFIDES.db.table('giao_ly_su_kien_thu_chi').map(t=>t.loai+':'+t.so_tien).join(','))); console.log('  nhãn phí:', await p.locator('.skBtnThuPhi').first().innerText()); });
+  await step('y tế khẩn cấp', async()=>{ await p.locator('.skBtnYte').nth(0).click(); await wait(); await p.fill('#skYteDiUng','Hải sản'); await p.fill('#skYteBenhLy','Hen'); await p.fill('#skYteThuoc','Ventolin'); await p.fill('#skYteSdt','0901,0902'); await p.locator('#skYteForm button[type=submit]').click(); await wait(); await wait();
+    console.log('  db:', await p.evaluate(()=>JSON.stringify(SFIDES.db.table('giao_ly_su_kien_y_te').map(y=>y.thong_tin_y_te||y)).slice(0,160)));
+    await p.locator('.skBtnYte').nth(0).click(); await wait(); console.log('  mở lại thấy dữ liệu:', (await p.inputValue('#skYteDiUng'))); await p.evaluate(()=>document.getElementById('skYteModal').remove()); });
+  await step('gán huynh trưởng (1 em + hàng loạt)', async()=>{ await p.locator('.skBtnAssignHT').first().click(); await wait(); console.log('  danh sách HT:', await p.locator('#skHtSelect option').allTextContents()); await p.selectOption('#skHtSelect',{index:1}); await p.click('#skHtSave'); await wait(); await wait();
+    await p.check('#skRosterCkAll'); await p.click('#skBtnBulkHt'); await wait(); await wait(); console.log('  hộp hàng loạt:', (await p.locator('#skBulkHtModal').innerText()).replace(/\s+/g,' ').slice(0,120)); });
+  await step('in thẻ QR', async()=>{ await p.evaluate(()=>{ window.__pv=null; window.openPrintView=function(a){ window.__pv=a; }; }); await p.evaluate(()=>{ const m=document.getElementById('skBulkHtModal'); if(m) m.remove(); }); await p.click('#skBtnPrintQR'); await p.waitForTimeout(2500); console.log('  thẻ:', await p.evaluate(()=>window.__pv&&(window.__pv.bodyHtml.match(/<img /g)||[]).length)); });
+  await step('quét QR (nhập mã tay)', async()=>{ const code=await p.evaluate(async()=>{ const t=SFIDES.db.table('giao_ly_su_kien_thanh_vien')[2]; return (await SFIDES.db.client.rpc('sk_sign_checkin_code',{p_thanh_vien_id:t.id})).data; });
+    await p.selectOption('#skLuotSelect',{index:2}); await wait(); await wait(); await p.click('#skBtnQR'); await wait(); await p.click('#skQrManualBtn'); await p.fill('#sfPrompt input',code); await p.press('#sfPrompt input','Enter'); await wait(); await wait(); console.log('  db:', JSON.stringify(await LU()));
+    await p.click('#skBtnQR'); await wait(); await p.click('#skQrManualBtn'); await p.fill('#sfPrompt input','SK1.giả'); await p.press('#sfPrompt input','Enter'); await wait(); await wait(); console.log('  mã giả không thêm bản ghi:', (await LU()).length); });
+  await step('tải lại: roster + điểm danh còn', async()=>{ await p.reload(); await wait(); await p.click('[data-gl-section="sukien"]'); await wait(); await wait(); await p.locator('.sk-card',{hasText:'Trại Hè'}).first().click(); await wait(); await wait(); await p.click('[data-sk-tab="roster"]'); await wait(); await wait(); console.log('  hàng:', await p.locator('tr[data-tv]').count(), '| ', JSON.stringify(await TV())); });
+  console.log('lỗi trang:',JSON.stringify(errs)); await b.close();
+})();

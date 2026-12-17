@@ -1,0 +1,2 @@
+/* App chỉ có 1 màn hình Giáo Lý: luôn hiện (app tổng ẩn/hiện theo menu) */
+section[data-view="giaoly"]{display:block !important}
