@@ -1,3 +1,13 @@
+/* Lỗi khởi động hiện thành thông báo đỏ, không để trang trắng im lặng. */
+(function(){
+  function show(m){ try{
+    var d = document.getElementById('sfFatal');
+    if(!d){ d = document.createElement('div'); d.id = 'sfFatal'; d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#b91c1c;color:#fff;padding:10px 16px;font:14px sans-serif;white-space:pre-wrap'; document.body.appendChild(d); }
+    d.textContent = 'SFides gặp lỗi: ' + m + '\nChụp màn hình này gửi người hỗ trợ.';
+  }catch(_){} }
+  window.addEventListener('error', function(e){ show(e.message || e.error); });
+  window.addEventListener('unhandledrejection', function(e){ show((e.reason && e.reason.message) || e.reason); });
+})();
 /* SFides — app.js : khởi động. Electron lưu ra tệp; mở bằng trình duyệt thì dùng localStorage
  * và màn hình đăng nhập (3.2). */
 (function(){
@@ -62,7 +72,7 @@
   function start(profile){
     var user = SfidesAuth.publicUser(profile);
     db.setUser(user); SfidesCore.setUser(user);
-    SfidesLoginUI.mountBar(user, db);
+    try{ SfidesLoginUI.mountBar(user, db); }catch(e){ console.error(e); }
     if(typeof window.loadGiaoLyTabs === 'function') window.loadGiaoLyTabs();
     icon();
     if(profile.must_change_password) SfidesAccountsUI.changePassword(db, true);

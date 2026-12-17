@@ -17,6 +17,9 @@ const dataDir = DataDir.pick({ platform: process.platform, packaged: app.isPacka
 if (dataDir.dir !== app.getPath('userData')) app.setPath('userData', dataDir.dir);
 const INDEX = path.join(__dirname, '..', 'renderer', 'index.html');
 const INDEX_URL = pathToFileURL(INDEX).href;
+/* So URL không phân biệt cách mã hóa ký tự (dấu, khoảng trắng, [ ] ' ^) hay hoa/thường ổ đĩa. */
+function normUrl(u) { u = String(u).split('#')[0]; try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/\\/g, '/').toLowerCase(); }
+function sameIndex(u) { return normUrl(u) === normUrl(INDEX_URL); }
 let win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfides-file', privileges: { stream: true, supportFetchAPI: true } }]);
 
@@ -39,7 +42,7 @@ function storage() {
     const key = fileKey(req.url);
     return key ? net.fetch(pathToFileURL(path.join(fileDir, ...key.split('/'))).href) : new Response('', { status: 404 });
   });
-  const trusted = e => { if (!e.senderFrame || e.senderFrame.url.split('#')[0] !== INDEX_URL) throw new Error('Nguồn không hợp lệ.'); };
+  const trusted = e => { if (win && e.sender === win.webContents) return; if (!e.senderFrame || !sameIndex(e.senderFrame.url)) throw new Error('Nguồn không hợp lệ.'); };
   const sync = (ch, fn) => ipcMain.on(ch, (e, arg) => {
     try { trusted(e); e.returnValue = { value: fn(arg) }; }
     catch (err) {
@@ -110,7 +113,7 @@ function createWindow() {
     if (url === 'about:blank' || url === '' || url.startsWith('blob:') || url.startsWith('sfides-file:')) return { action: 'allow' };
     external(url); return { action: 'deny' };
   });
-  win.webContents.on('will-navigate', (e, url) => { if (url.split('#')[0] !== INDEX_URL) { e.preventDefault(); external(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!sameIndex(url)) { e.preventDefault(); external(url); } });
   win.loadFile(INDEX);
 }
 
