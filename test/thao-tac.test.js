@@ -1,22 +1,26 @@
 'use strict';
-/* 5.4 — menu "Thao tác": 4 nút Tạo/Phân công/Sửa/Xóa lớp giữ nguyên (id, bộ xử lý) nhưng nằm trong vùng ẩn; mục menu gọi .click() lên chúng. */
+/* 8.8.5 — Lớp Giáo Lý: bỏ menu "Thao tác"; 4 nút Tạo/Phân công/Sửa/Xóa lớp hiện thẳng, nằm ngang bên phải ô chọn lớp (từ 768px).
+ * Giữ nguyên id + bộ xử lý các nút; ô chọn lớp thu còn 1/2; chữ tiêu đề + nhãn "Lớp Giáo Lý" to hơn. */
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const lop = rd('src/renderer/js/giaoly/03-lop.js'), css = rd('src/renderer/css/components.css');
-['glBtnCreateClass', 'glBtnAssignGLV', 'glBtnDeleteClass'].forEach(i => assert(lop.includes('id="' + i + '"'), 'nút cũ ' + i + ' vẫn được vẽ'));
+['glBtnCreateClass', 'glBtnAssignGLV', 'glBtnDeleteClass'].forEach(i => assert(lop.includes('id="' + i + '"'), 'nút ' + i + ' vẫn được vẽ'));
 assert(rd('src/renderer/js/giaoly/06-sua-lop.js').includes("b.id = 'glBtnEditClass'"), 'nút Sửa Lớp vẫn được chèn');
-assert(/id="glLegacyActions" class="hidden" hidden>/.test(lop), 'nút cũ nằm trong vùng ẩn #glLegacyActions');
-assert(!/hidden flex-wrap items-center gap-2 md:flex/.test(lop), 'vùng nút cũ không còn hiện trên md');
-assert(/id="glActionsMenuBtn"[^']*aria-haspopup="menu" aria-expanded="false" aria-controls="glActionsMenu"/.test(lop), 'nút menu có aria-haspopup/expanded/controls');
-assert(/id="glActionsMenu" class="sf-menu" role="menu"/.test(lop), 'menu dùng thành phần sf-menu, role=menu');
-const mod = lop.slice(lop.indexOf('[5.4] MENU'), lop.indexOf('var _glLoading'));
-assert(mod.length > 800, 'có khối menu Thao tác');
-assert(/\['glBtnCreateClass','plus'\][\s\S]*\['glBtnAssignGLV','users'\][\s\S]*\['glBtnEditClass','pencil'\][\s\S]*\['glBtnDeleteClass','trash-2'\]/.test(mod), 'thứ tự: Tạo, Phân công, Sửa, Xóa');
-assert(/old\.click\(\)/.test(mod), 'mục menu gọi .click() lên nút cũ');
-assert(/sf-menu__item--danger/.test(mod), 'mục Xóa Lớp tô màu nguy hiểm');
-assert(/Escape/.test(mod) && /ArrowDown/.test(mod) && /ArrowUp/.test(mod) && /Home/.test(mod) && /End/.test(mod), 'có bàn phím: Esc, ↑, ↓, Home, End');
-assert(/bindActionsMenu\(\);/.test(lop.slice(lop.indexOf('function bindHeadButtons'), lop.indexOf('[5.4] MENU'))), 'bindHeadButtons gắn menu sau mỗi lần vẽ lại thanh');
+['onclick = openCreateClass', 'onclick = openDeleteClass', 'onclick = openAssignGLV'].forEach(h => assert(lop.includes(h), 'bộ xử lý còn: ' + h));
+/* bỏ menu */
+assert(!/glActionsMenu|sf-actmenu|bindActionsMenu|ACT_ITEMS/.test(lop), 'không còn menu "Thao tác" trong mã');
+assert(!/sf-actmenu/.test(css), 'không còn CSS .sf-actmenu');
+/* nút nằm trong hàng chọn lớp, ngay sau ô chọn */
+const hang = lop.slice(lop.indexOf("bar.innerHTML = headHtml(false)"), lop.indexOf('glTabsLegacy'));
+assert(hang.indexOf('id="glClassSelect"') > 0 && hang.indexOf('actionsHtml') > hang.indexOf('id="glClassSelect"'), 'nút nằm cùng hàng, bên phải ô chọn lớp');
+assert(/id="glLegacyActions" class="sf-gl-actions"/.test(lop) && !/id="glLegacyActions" class="hidden"/.test(lop), 'vùng nút không còn bị ẩn');
+assert(/headHtml\(true\)/.test(lop), 'chưa có lớp / lỗi tải: nút vẫn hiện để tạo lớp đầu tiên');
 assert(/gxOpenGiaoLyActionSheet/.test(lop) && /glBtnActionsFab/.test(lop), 'nút "+" (action sheet) cho màn hẹp vẫn còn');
-assert(/\.sf-actmenu\{ position:relative; display:none; \}/.test(css) && /@media \(min-width:768px\)\{ \.sf-actmenu\{ display:block; \} \}/.test(css), 'CSS .sf-actmenu: chỉ hiện từ 768px');
-assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('5.4 Menu'))), 'CSS menu Thao tác dùng token, không màu cứng');
+/* CSS */
+assert(/\.sf-gl-pick\{[^}]*max-width:210px/.test(css), 'ô chọn lớp thu còn 1/2 (210px, trước là 420px)');
+assert(/@media \(min-width:768px\)\{\s*\.sf-gl-actions\{ display:flex/.test(css) && /\.sf-gl-actions\{ display:none; \}/.test(css), 'nút chỉ hiện từ 768px');
+const th = ['Create', 'Assign', 'Edit', 'Delete'].map(n => +(css.match(new RegExp('#glBtn' + n + (n === 'Assign' ? 'GLV' : 'Class') + '\\{ order:(\\d)'))||[])[1]);
+assert.deepStrictEqual(th, [1, 2, 3, 4], 'thứ tự: Tạo, Phân công, Sửa, Xóa');
+assert(/\.sf-gl-title\{ font-size:var\(--fs-lg\)/.test(css) && /\.sf-gl-label\{ font-size:var\(--fs-md\)/.test(css), 'tiêu đề + nhãn chữ to hơn');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('8.8.5 Hàng'), css.indexOf('5.5 Thanh lọc'))), 'CSS dùng token, không màu cứng');
 console.log('OK thao-tac');

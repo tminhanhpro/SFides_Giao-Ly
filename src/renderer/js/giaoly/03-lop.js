@@ -66,25 +66,24 @@
        phía dưới), nếu không sẽ biến mất mỗi lần renderTabs() chạy lại. Bọc 3 nút gốc trong
        "hidden md:flex" (glBtnEditClass vẫn được injectBtn() chèn ĐÚNG VÀO wrapper này vì nó chèn
        'afterend' ngay sau glBtnCreateClass — cùng cha, không cần sửa injectBtn()). */
-    var head = '<div class="mb-3 flex flex-wrap items-center justify-between gap-2">'+
-      '<h3 class="flex items-center gap-2 text-[14px] font-bold text-parish-blue"><i data-lucide="layers" class="h-4 w-4"></i>Danh Sách Lớp Giáo Lý</h3>'+
-      /* [5.4] Menu "Thao tác" (từ md trở lên). 4 nút cũ (Tạo/Phân công/Sửa/Xóa lớp) vẫn được vẽ — giữ id và bộ xử lý — nhưng nằm trong vùng ẩn #glLegacyActions;
-         mục menu gọi .click() lên đúng nút cũ. glBtnEditClass vẫn do injectBtn() chèn vào vùng này (afterend glBtnCreateClass). */
-      ((bgl||act) ? '<div class="sf-actmenu">'+
-        '<button type="button" id="glActionsMenuBtn" class="sf-btn sf-btn--secondary" aria-haspopup="menu" aria-expanded="false" aria-controls="glActionsMenu">Thao tác <i data-lucide="chevron-down" class="h-4 w-4"></i></button>'+
-        '<div id="glActionsMenu" class="sf-menu" role="menu" aria-label="Thao tác" hidden></div>'+
-      '</div>' : '')+
-      '<div id="glLegacyActions" class="hidden" hidden>'+
+    /* [8.8.5] Bỏ menu "Thao tác": 4 nút (Tạo / Phân công / Sửa / Xóa lớp) hiện thẳng, nằm ngang bên phải ô chọn lớp, từ md trở lên
+       (dưới md vẫn dùng nút "+" mở action sheet). Giữ nguyên id + bộ xử lý. glBtnEditClass do injectBtn() chèn 'afterend' glBtnCreateClass vào đúng vùng này;
+       thứ tự hiển thị Tạo → Phân công → Sửa → Xóa do CSS (order) quyết định, không cần sửa injectBtn(). */
+    var actionsHtml = '<div id="glLegacyActions" class="sf-gl-actions">'+
         (bgl ? '<button type="button" id="glBtnCreateClass" class="bg-parish-green hover:opacity-90 text-white text-[12px] font-semibold px-3 py-2 rounded-md">+ Tạo Lớp Mới</button>' : '')+
         (act ? '<button type="button" id="glBtnAssignGLV" class="h-9 rounded-md border border-slate-800 dark:border-white px-3 text-[13px] font-semibold text-foreground">👥 Phân Công GLV</button>' : '')+
         (act ? '<button type="button" id="glBtnDeleteClass" class="h-9 rounded-md border border-slate-800 dark:border-white px-3 text-[13px] font-semibold text-parish-danger">🗑️ Xóa Lớp</button>' : '')+
-      '</div>'+
-      /* Không cần class "hidden" ở đây — sự hiện diện của chính nút này trong chuỗi head đã do
-         (bgl||act) quyết định rồi, khác với 2 nút Thông Báo/Hội Đoàn (dùng poller riêng vì nút
-         gốc tương ứng ẩn/hiện bằng cách toggle class 'hidden' ở NHIỀU nơi khác, không phải build
-         string 1 lần như ở đây). */
-      ((bgl||act) ? '<button type="button" id="glBtnActionsFab" class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-parish-border bg-parish-surface text-foreground hover:bg-foreground/5 md:hidden"><i data-lucide="plus" class="h-5 w-5"></i></button>' : '')+
       '</div>';
+    /* Nút "+" (mobile) PHẢI nằm trong chuỗi head — #glTabsBar bị vẽ lại toàn bộ mỗi lần đổi lớp/tải danh sách. */
+    var fab = (bgl||act) ? '<button type="button" id="glBtnActionsFab" class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-parish-border bg-parish-surface text-foreground hover:bg-foreground/5 md:hidden"><i data-lucide="plus" class="h-5 w-5"></i></button>' : '';
+    /* withActions=true: lúc chưa có lớp / lỗi tải (không có ô chọn lớp) → nút nằm ở hàng tiêu đề để vẫn tạo được lớp đầu tiên. */
+    function headHtml(withActions){
+      return '<div class="mb-3 flex flex-wrap items-center justify-between gap-2">'+
+        '<h3 class="sf-gl-title flex items-center gap-2 font-bold text-parish-blue"><i data-lucide="layers" class="h-5 w-5"></i>Danh Sách Lớp Giáo Lý</h3>'+
+        (withActions ? actionsHtml : '')+fab+
+      '</div>';
+    }
+    var head = headHtml(true);
 
     if(err){
       bar.innerHTML = head + '<p class="text-[13px] text-parish-danger">Lỗi tải danh sách lớp: '+esc(err.message||err)+'</p>';
@@ -117,12 +116,13 @@
       var nm = r.ten_lop, on = String(r.id)===String(cur.id);
       return '<option value="'+esc(r.id)+'"'+(on?' selected':'')+(nm?' data-no-i18n':'')+'>'+esc(nm||'(Không tên)')+'</option>';
     }).join('');
-    bar.innerHTML = head +
+    bar.innerHTML = headHtml(false) +
       '<div class="flex flex-wrap items-end gap-3">'+
-        '<div class="sf-field" style="min-width:240px;max-width:420px;flex:1 1 240px">'+
-          '<label class="sf-label" for="glClassSelect">Lớp Giáo Lý</label>'+
+        '<div class="sf-field sf-gl-pick">'+
+          '<label class="sf-label sf-gl-label" for="glClassSelect">Lớp Giáo Lý</label>'+
           '<select id="glClassSelect" class="sf-select">'+opts+'</select>'+
         '</div>'+
+        actionsHtml+
       '</div>'+
       '<div id="glTabsLegacy" class="hidden" hidden data-no-i18n>'+tabs+'</div>'+
       '<p class="mt-2 text-[18px] text-muted-foreground">Lớp đang chọn: <span class="font-semibold text-foreground" data-no-i18n>'+esc(cur.ten_lop||'')+'</span>'+
@@ -156,51 +156,6 @@
     var b2 = document.getElementById('glBtnDeleteClass'); if(b2) b2.onclick = openDeleteClass;
     var b3 = document.getElementById('glBtnAssignGLV');   if(b3) b3.onclick = openAssignGLV;
     var b4 = document.getElementById('glBtnActionsFab');  if(b4) b4.onclick = gxOpenGiaoLyActionSheet;
-    bindActionsMenu();
-  }
-
-  /* ================= [5.4] MENU "THAO TÁC" =================
-     Mục menu được dựng lúc mở (để lấy cả nút Sửa Lớp do injectBtn() chèn sau, và chữ đã dịch) rồi gọi .click() lên nút cũ trong #glLegacyActions. */
-  var ACT_ITEMS = [['glBtnCreateClass','plus'], ['glBtnAssignGLV','users'], ['glBtnEditClass','pencil'], ['glBtnDeleteClass','trash-2']];
-  var _actDoc = false;
-  function actClose(back){
-    var m = document.getElementById('glActionsMenu'), b = document.getElementById('glActionsMenuBtn');
-    if(!m || m.hidden) return; m.hidden = true; if(b){ b.setAttribute('aria-expanded','false'); if(back) b.focus(); }
-  }
-  function actOpen(focusFirst){
-    var m = document.getElementById('glActionsMenu'), b = document.getElementById('glActionsMenuBtn'); if(!m || !b) return;
-    m.innerHTML = '';
-    ACT_ITEMS.forEach(function(row){
-      var old = document.getElementById(row[0]); if(!old) return;
-      var label = (old.textContent||'').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}]+/u,'').trim();
-      var it = document.createElement('button'); it.type = 'button'; it.setAttribute('role','menuitem'); it.setAttribute('data-gl-act', row[0]);
-      it.className = 'sf-menu__item' + (row[0]==='glBtnDeleteClass' ? ' sf-menu__item--danger' : '');
-      var i = document.createElement('i'); i.setAttribute('data-lucide', row[1]); it.appendChild(i);
-      var sp = document.createElement('span'); sp.textContent = label; it.appendChild(sp);
-      it.onclick = function(){ actClose(); old.click(); };
-      m.appendChild(it);
-    });
-    if(!m.children.length) return;
-    m.hidden = false; b.setAttribute('aria-expanded','true'); ic();
-    if(focusFirst){ var f = m.querySelector('.sf-menu__item'); if(f) f.focus(); }
-  }
-  function bindActionsMenu(){
-    var b = document.getElementById('glActionsMenuBtn'), m = document.getElementById('glActionsMenu'); if(!b || !m) return;
-    b.onclick = function(){ if(m.hidden) actOpen(false); else actClose(); };
-    b.onkeydown = function(e){ if(e.key==='ArrowDown'){ actOpen(true); e.preventDefault(); } };
-    m.onkeydown = function(e){
-      var list = Array.prototype.slice.call(m.querySelectorAll('.sf-menu__item')), i = list.indexOf(document.activeElement);
-      if(e.key==='Escape'){ actClose(true); e.preventDefault(); }
-      else if(e.key==='ArrowDown'){ list[(i+1) % list.length].focus(); e.preventDefault(); }
-      else if(e.key==='ArrowUp'){ list[(i<=0 ? list.length : i) - 1].focus(); e.preventDefault(); }
-      else if(e.key==='Home'){ list[0].focus(); e.preventDefault(); }
-      else if(e.key==='End'){ list[list.length-1].focus(); e.preventDefault(); }
-      else if(e.key==='Tab'){ actClose(); }
-    };
-    if(!_actDoc){
-      _actDoc = true;
-      document.addEventListener('click', function(e){ var w = document.querySelector('#glTabsBar .sf-actmenu'); if(w && !w.contains(e.target)) actClose(); });
-    }
   }
 
   /* [VÁ #16 — B3] Đọc lại 4 nút gốc (kể cả glBtnEditClass do injectBtn() vừa chèn ở trên) theo

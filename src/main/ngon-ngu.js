@@ -34,7 +34,7 @@ const EN = {
   'Giới thiệu SFides': 'About SFides', 'Ẩn SFides': 'Hide SFides', 'Ẩn các ứng dụng khác': 'Hide Others', 'Hiện tất cả': 'Show All', 'Thoát SFides': 'Quit SFides',
   'Tệp': 'File', 'Sao lưu ngay': 'Back up now', 'Mở thư mục sao lưu': 'Open backup folder', 'Mở thư mục dữ liệu': 'Open data folder', 'Đóng cửa sổ': 'Close window', 'Thoát': 'Quit',
   'Sửa': 'Edit', 'Hoàn tác': 'Undo', 'Làm lại': 'Redo', 'Cắt': 'Cut', 'Sao chép': 'Copy', 'Dán': 'Paste', 'Chọn tất cả': 'Select all',
-  'Xem': 'View', 'Tải lại': 'Reload', 'Phóng to': 'Zoom in', 'Thu nhỏ#xem': 'Zoom out', 'Cỡ gốc': 'Actual size', 'Toàn màn hình': 'Full screen', 'Công cụ gỡ lỗi': 'Developer tools',
+  'Xem': 'View', 'Tải lại': 'Reload', 'Phóng to': 'Zoom in', 'Thu nhỏ#xem': 'Zoom out', 'Cỡ gốc': 'Actual size', 'Toàn màn hình': 'Full screen', 'Thoát toàn màn hình': 'Exit full screen', 'Công cụ gỡ lỗi': 'Developer tools',
   'Cửa sổ': 'Window', 'Thu nhỏ#cua-so': 'Minimize', 'Phóng cửa sổ': 'Zoom', 'Đưa tất cả lên trước': 'Bring all to front',
   'Trợ giúp': 'Help',
   /* câu dựng sẵn của datadir.js */

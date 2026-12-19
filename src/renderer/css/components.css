@@ -369,13 +369,20 @@ html.sf-modal-open, html.sf-modal-open body{ overflow:hidden; }
 .sf-tab:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
 .sf-subtab-off{ display:none !important; }
 
-/* ===== 5.4 Menu "Thao tác" (Lớp Giáo Lý) =====
- * <div class="sf-actmenu"><button class="sf-btn sf-btn--secondary" aria-haspopup="menu">Thao tác</button><div class="sf-menu" role="menu" hidden>…</div></div>
- * (.sf-menu / .sf-menu__item nằm trong khung.css.) Chỉ hiện từ 768px; dưới đó dùng nút "+" (action sheet) như cũ. Các nút cũ nằm trong #glLegacyActions (ẩn). */
-.sf-actmenu{ position:relative; display:none; }
-@media (min-width:768px){ .sf-actmenu{ display:block; } }
-.sf-actmenu .sf-btn[aria-expanded="true"]{ background:var(--surface-muted); }
-.sf-actmenu > [role="menu"]{ min-width:220px; }
+/* ===== 8.8.5 Hàng chọn lớp (Lớp Giáo Lý) =====
+ * Ô chọn lớp thu còn 1/2 (210px, trước là 420px); 4 nút Tạo / Phân công / Sửa / Xóa lớp nằm ngang bên phải ô chọn, từ 768px; dưới đó dùng nút "+" (action sheet).
+ * glBtnEditClass do injectBtn() chèn ngay sau glBtnCreateClass nên thứ tự hiển thị đặt bằng order. Chữ tiêu đề + nhãn "Lớp Giáo Lý" to hơn. */
+.sf-gl-title{ font-size:var(--fs-lg); line-height:var(--lh-tight); }
+.sf-gl-label{ font-size:var(--fs-md); font-weight:var(--fw-semibold); }
+.sf-gl-pick{ min-width:120px; max-width:210px; flex:0 1 210px; }
+.sf-gl-actions{ display:none; }
+@media (min-width:768px){
+  .sf-gl-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+  .sf-gl-actions > #glBtnCreateClass{ order:1; }
+  .sf-gl-actions > #glBtnAssignGLV{ order:2; }
+  .sf-gl-actions > #glBtnEditClass{ order:3; }
+  .sf-gl-actions > #glBtnDeleteClass{ order:4; }
+}
 
 /* ===== 5.5 Thanh lọc (bảng học viên) =====
  * <div class="sf-filterbar" role="search"><div class="sf-field"><label class="sf-label">Tìm</label><input class="sf-input"></div>…<button class="sf-btn sf-btn--ghost">Xóa lọc</button></div>

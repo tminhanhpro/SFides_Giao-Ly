@@ -67,6 +67,8 @@ function storage() {
     const r = await dialog.showOpenDialog(win, { title: L.t('Chọn thư mục chung (Google Drive / OneDrive / Dropbox)'), properties: ['openDirectory', 'createDirectory'] });
     return r.canceled || !r.filePaths[0] ? syncDir.get() : syncDir.set(r.filePaths[0]);
   });
+  /* 8.8.6 — toàn màn hình: thanh menu tự ẩn nên trang hiện nút nổi "Thoát toàn màn hình"; bấm nút → thoát (cùng tác dụng F11) */
+  ipcMain.on('win:exit-fullscreen', e => { try { trusted(e); if (win) win.setFullScreen(false); } catch (_) { } });
   /* 4.6.3 — trang báo ngôn ngữ đang dùng (vi | en) → dựng lại menu */
   ipcMain.on('ui:lang', (e, lang) => { try { trusted(e); if (L.set(lang)) Menu.setApplicationMenu(menu()); } catch (_) { } });
   for (const op of ['get', 'clear', 'list', 'read', 'write', 'remove'])
@@ -113,6 +115,8 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  const baoToanManHinh = () => { if (win && !win.isDestroyed()) win.webContents.send('win:fullscreen', win.isFullScreen(), L.t('Thoát toàn màn hình') + (process.platform === 'darwin' ? '' : ' (F11)')); };
+  win.on('enter-full-screen', baoToanManHinh); win.on('leave-full-screen', baoToanManHinh); win.webContents.on('did-finish-load', baoToanManHinh);
   win.on('closed', () => { win = null; });
   /* Không rời khỏi trang app; liên kết web mở bằng trình duyệt của máy. */
   const external = url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };
