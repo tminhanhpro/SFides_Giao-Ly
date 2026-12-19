@@ -1,21 +1,54 @@
 name: Phat hanh
-# Đặt tag vX.Y.Z (trùng "version" trong package.json) rồi push tag → build, đăng bản phát hành lên GitHub Releases.
-# Bản Windows cài đặt tự cập nhật từ đây (latest.yml); bản chạy ngay và macOS chỉ báo có bản mới.
+# Đẩy code lên main/master → tự đặt tag vX.Y.Z theo "version" trong package.json, build và ĐĂNG lên GitHub Releases.
+# Muốn ra bản mới: nâng "version" trong package.json rồi push. Nếu tag vX.Y.Z đã có thì bỏ qua (không build lại).
+# Vẫn dùng được cách cũ: tự đẩy tag vX.Y.Z (phải trùng "version"). Bản Windows cài đặt tự cập nhật từ đây (latest.yml);
+# bản chạy ngay và macOS chỉ báo có bản mới.
 on:
   push:
+    branches: [main, master]
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: phat-hanh
+  cancel-in-progress: false
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      skip: ${{ steps.v.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: v
+        shell: bash
+        run: |
+          ver=$(node -p "require('./package.json').version")
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "v$ver" = "$GITHUB_REF_NAME" || { echo "::error::Tag $GITHUB_REF_NAME phai trung version $ver trong package.json"; exit 1; }
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null 2>&1; then
+            echo "::warning::Tag v$ver da co - bo qua. Nang version trong package.json de ra ban moi."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "v$ver" "$GITHUB_SHA"
+            git push origin "v$ver"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
   windows:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Tag phai trung phien ban trong package.json
-        shell: bash
-        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm ci --no-audit --no-fund
       - run: npm run vendor
       - run: npm run build
@@ -24,10 +57,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   macos:
-    needs: windows
+    needs: [prepare, windows]
+    if: needs.prepare.outputs.skip != 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.sha }}" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund

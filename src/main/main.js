@@ -23,7 +23,7 @@ const INDEX_URL = pathToFileURL(INDEX).href;
 /* So URL không phân biệt cách mã hóa ký tự (dấu, khoảng trắng, [ ] ' ^) hay hoa/thường ổ đĩa. */
 function normUrl(u) { u = String(u).split('#')[0]; try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/\\/g, '/').toLowerCase(); }
 function sameIndex(u) { return normUrl(u) === normUrl(INDEX_URL); }
-let capNhat = null, win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
+let curMenu = null, capNhat = null, win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
 /* 4.6.3 — ngôn ngữ của menu và hộp thoại hệ thống (đọc từ dữ liệu khi mở; trang báo lại khi đổi bằng nút 🌐) */
 const L = NgonNgu.create('vi');
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfides-file', privileges: { stream: true, supportFetchAPI: true } }]);
@@ -71,7 +71,20 @@ function storage() {
   /* 8.8.6 — toàn màn hình: thanh menu tự ẩn nên trang hiện nút nổi "Thoát toàn màn hình"; bấm nút → thoát (cùng tác dụng F11) */
   ipcMain.on('win:exit-fullscreen', e => { try { trusted(e); if (win) win.setFullScreen(false); } catch (_) { } });
   /* 4.6.3 — trang báo ngôn ngữ đang dùng (vi | en) → dựng lại menu */
-  ipcMain.on('ui:lang', (e, lang) => { try { trusted(e); if (L.set(lang)) Menu.setApplicationMenu(menu()); } catch (_) { } });
+  ipcMain.on('ui:lang', (e, lang) => { try { trusted(e); if (L.set(lang)) { Menu.setApplicationMenu(menu()); giauMenuHeThong(); if (win && !win.isDestroyed()) win.webContents.send('menu:changed'); } } catch (_) { } });
+  /* Windows/Linux: thanh menu vẽ trong cửa sổ (chữ to, dễ bấm) — trang xin nội dung menu và báo mục được bấm; mục chạy bằng chính MenuItem của menu thật */
+  ipcMain.handle('menu:get', e => {
+    trusted(e);
+    const acc = it => { try { const a = it.accelerator || (it.getDefaultRoleAccelerator && it.getDefaultRoleAccelerator()) || ''; return String(a).replace(/CommandOrControl|CmdOrCtrl|Control/g, 'Ctrl'); } catch (_) { return ''; } };
+    return curMenu ? curMenu.items.map(top => ({ label: top.label, items: (top.submenu ? top.submenu.items : []).map(it => ({ label: it.label, sep: it.type === 'separator', accel: acc(it), enabled: it.enabled !== false })) })) : [];
+  });
+  ipcMain.on('menu:run', (e, i, j) => {
+    try {
+      trusted(e); if (!curMenu || !win || win.isDestroyed() || !Number.isInteger(i) || !Number.isInteger(j)) return;
+      const top = curMenu.items[i], it = top && top.submenu && top.submenu.items[j];
+      if (it && it.type !== 'separator' && it.enabled !== false) it.click(undefined, win, win.webContents);
+    } catch (_) { }
+  });
   for (const op of ['get', 'clear', 'list', 'read', 'write', 'remove'])
     ipcMain.handle('syncdir:' + op, (e, a, b) => { trusted(e); return syncDir[op](a, b); });
   for (const op of ['write', 'read', 'remove', 'exists'])
@@ -117,6 +130,7 @@ function createWindow() {
     width: 1280, height: 850, minWidth: 900, minHeight: 480, show: false, title: 'SFides', icon: path.join(__dirname, '..', '..', 'assets', 'logo.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
+  giauMenuHeThong();
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   const baoToanManHinh = () => { if (win && !win.isDestroyed()) win.webContents.send('win:fullscreen', win.isFullScreen(), L.t('Thoát toàn màn hình') + (process.platform === 'darwin' ? '' : ' (F11)')); };
   win.on('enter-full-screen', baoToanManHinh); win.on('leave-full-screen', baoToanManHinh); win.webContents.on('did-finish-load', baoToanManHinh);
@@ -155,8 +169,11 @@ function capNhatTao() {
   return capNhat;
 }
 
+/* Windows/Linux: ẩn thanh menu hệ thống (phím tắt vẫn dùng được); trang tự vẽ thanh menu chữ to. macOS giữ menu trên cùng màn hình. */
+function giauMenuHeThong() { if (process.platform !== 'darwin' && win && !win.isDestroyed()) { win.setAutoHideMenuBar(false); win.setMenuBarVisibility(false); } }
+
 function menu() {
-  return Menu.buildFromTemplate(MenuMau.build({
+  return curMenu = Menu.buildFromTemplate(MenuMau.build({
     t: L.t, mac: process.platform === 'darwin', about, backup, checkUpdate: () => { try { capNhatTao().check(true); } catch (_) { } },
     openBackup: () => shell.openPath(store.backupDir), openData: () => shell.openPath(store.dataDir)
   }));

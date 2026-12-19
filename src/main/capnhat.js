@@ -21,7 +21,7 @@ function mode(o) {
 /* Bản phát hành mới nhất (không tính bản nháp / bản thử) */
 async function fetchLatest(fetchFn) {
   const r = await fetchFn('https://api.github.com/repos/' + REPO.owner + '/' + REPO.repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SFides' } });
-  if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
+  if (!r.ok) { const e = new Error('GitHub HTTP ' + r.status); e.status = r.status; throw e; }
   const j = await r.json();
   return { version: String(j.tag_name || '').replace(/^v/i, ''), url: j.html_url || ('https://github.com/' + REPO.owner + '/' + REPO.repo + '/releases/latest') };
 }
@@ -56,7 +56,12 @@ function create(o) {
     try {
       if (m === 'off') { if (manual) o.info(t('Bản chạy từ mã nguồn không tự cập nhật.')); return; }
       await (m === 'auto' ? checkAuto : checkNotify)(!!manual);
-    } catch (e) { if (manual) o.error(t('Không kiểm tra được bản cập nhật'), String((e && e.message) || e)); }
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      /* 404 = chưa có bản phát hành nào được ĐĂNG (bản nháp/draft không tính) hoặc kho đang để riêng tư */
+      const chuaCo = (e && e.status === 404) || /\b404\b|latest\.yml/i.test(msg);
+      if (manual) o.error(t('Không kiểm tra được bản cập nhật'), chuaCo ? t('Chưa có bản phát hành nào trên GitHub (hoặc kho đang để riêng tư).') : msg);
+    }
     finally { busy = false; }
   }
   return { check, mode: m };

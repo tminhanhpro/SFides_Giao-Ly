@@ -1,7 +1,6 @@
 name: Dong goi Windows
+# Chỉ chạy tay (để thử build, file nằm ở Artifacts). Phát hành lên Releases do release.yml tự làm khi push lên main.
 on:
-  push:
-    branches: [main, master]
   workflow_dispatch:
 jobs:
   windows:

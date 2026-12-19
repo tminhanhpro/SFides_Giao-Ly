@@ -46,7 +46,7 @@ const EN = {
   'Đã tải xong bản {0}.': 'Version {0} has been downloaded.',
   'Khởi động lại SFides để cài đặt bản mới? Dữ liệu được sao lưu trước khi cài.': 'Restart SFides to install the new version? Your data is backed up before installing.',
   'Khởi động lại và cài': 'Restart and install', 'Cài khi thoát': 'Install on exit',
-  'Không kiểm tra được bản cập nhật': 'Could not check for updates', 'Bản chạy từ mã nguồn không tự cập nhật.': 'A development build does not update automatically.',
+  'Không kiểm tra được bản cập nhật': 'Could not check for updates', 'Chưa có bản phát hành nào trên GitHub (hoặc kho đang để riêng tư).': 'No release has been published on GitHub yet (or the repository is private).', 'Bản chạy từ mã nguồn không tự cập nhật.': 'A development build does not update automatically.',
   /* câu dựng sẵn của datadir.js */
   'Hãy giải nén SFides ra một thư mục thường (ví dụ ổ D) rồi chạy từ đó; dữ liệu đã nhập sẽ tự chuyển sang.': 'Please extract SFides to a normal folder (for example drive D) and run it from there; the data you have entered will be moved over automatically.',
   'Hãy cài lại vào thư mục bạn có quyền ghi (ví dụ ổ D) hoặc chép tệp .exe sang thư mục khác.': 'Please reinstall into a folder you have write access to (for example drive D), or copy the .exe file to another folder.',

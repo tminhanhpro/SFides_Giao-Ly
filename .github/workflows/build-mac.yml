@@ -1,8 +1,7 @@
 name: Dong goi macOS
+# Chỉ chạy tay; phát hành chính thức do release.yml làm.
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
 jobs:
   macos:
     runs-on: macos-latest
