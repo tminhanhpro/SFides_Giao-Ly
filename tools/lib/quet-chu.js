@@ -49,11 +49,11 @@ function mapJs(file) {
   const add = (str, pos, goc) => {
     if (!VI.test(str)) return;
     if (str.indexOf('<') >= 0 || str.indexOf('=') >= 0 && /\b(placeholder|title|aria-label|alt)\s*=/.test(str)) {
-      for (const t of manhHtml(str)) out.push({ f: path.relative(ROOT, file), line: lineOf(pos), text: t, goc, dong: t.indexOf('\u0001') >= 0 });
+      for (const t of manhHtml(str)) out.push({ f: path.relative(ROOT, file).split(path.sep).join('/'), line: lineOf(pos), text: t, goc, dong: t.indexOf('\u0001') >= 0 });
       return;
     }
     const t = giaiMa(str).replace(/\s+/g, ' ').trim();
-    if (t && HAS_WORD.test(t)) out.push({ f: path.relative(ROOT, file), line: lineOf(pos), text: t, goc, dong: str.indexOf('\u0001') >= 0 });
+    if (t && HAS_WORD.test(t)) out.push({ f: path.relative(ROOT, file).split(path.sep).join('/'), line: lineOf(pos), text: t, goc, dong: str.indexOf('\u0001') >= 0 });
   };
   (function walk(n, cha, trongKhac) {
     if (!n || typeof n.type !== 'string') return;
@@ -73,7 +73,7 @@ function mapJs(file) {
 }
 function mapHtml(file) {
   const src = fs.readFileSync(file, 'utf8'), out = [];
-  for (const t of manhHtml(src)) out.push({ f: path.relative(ROOT, file), line: 0, text: t });
+  for (const t of manhHtml(src)) out.push({ f: path.relative(ROOT, file).split(path.sep).join('/'), line: 0, text: t });
   return out;
 }
 function tatCa() {
