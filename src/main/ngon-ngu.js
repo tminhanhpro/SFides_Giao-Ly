@@ -37,6 +37,16 @@ const EN = {
   'Xem': 'View', 'Tải lại': 'Reload', 'Phóng to': 'Zoom in', 'Thu nhỏ#xem': 'Zoom out', 'Cỡ gốc': 'Actual size', 'Toàn màn hình': 'Full screen', 'Thoát toàn màn hình': 'Exit full screen', 'Công cụ gỡ lỗi': 'Developer tools',
   'Cửa sổ': 'Window', 'Thu nhỏ#cua-so': 'Minimize', 'Phóng cửa sổ': 'Zoom', 'Đưa tất cả lên trước': 'Bring all to front',
   'Trợ giúp': 'Help',
+  /* 8.8.7 — cập nhật tự động (capnhat.js) */
+  'Kiểm tra bản cập nhật': 'Check for updates', 'Bạn đang dùng bản mới nhất ({0}).': 'You are using the latest version ({0}).',
+  'Có bản mới {0}': 'A new version {0} is available',
+  'Bạn đang dùng bản {0}. Tải về và cài đặt bây giờ? Dữ liệu của bạn được giữ nguyên.': 'You are using version {0}. Download and install it now? Your data is kept.',
+  'Bạn đang dùng bản {0}. Mở trang tải để lấy bản mới?': 'You are using version {0}. Open the download page to get the new version?',
+  'Cập nhật': 'Update', 'Để sau': 'Later', 'Mở trang tải': 'Open download page',
+  'Đã tải xong bản {0}.': 'Version {0} has been downloaded.',
+  'Khởi động lại SFides để cài đặt bản mới? Dữ liệu được sao lưu trước khi cài.': 'Restart SFides to install the new version? Your data is backed up before installing.',
+  'Khởi động lại và cài': 'Restart and install', 'Cài khi thoát': 'Install on exit',
+  'Không kiểm tra được bản cập nhật': 'Could not check for updates', 'Bản chạy từ mã nguồn không tự cập nhật.': 'A development build does not update automatically.',
   /* câu dựng sẵn của datadir.js */
   'Hãy giải nén SFides ra một thư mục thường (ví dụ ổ D) rồi chạy từ đó; dữ liệu đã nhập sẽ tự chuyển sang.': 'Please extract SFides to a normal folder (for example drive D) and run it from there; the data you have entered will be moved over automatically.',
   'Hãy cài lại vào thư mục bạn có quyền ghi (ví dụ ổ D) hoặc chép tệp .exe sang thư mục khác.': 'Please reinstall into a folder you have write access to (for example drive D), or copy the .exe file to another folder.',

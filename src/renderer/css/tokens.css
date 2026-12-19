@@ -25,7 +25,7 @@
   --sf-table-h:none; /* chiều cao vùng cuộn của bảng (2.3); đặt riêng từng bảng bằng style="--sf-table-h:420px" */
   --sf-toast-ms:3200ms; /* thời gian hiện toast (2.4); đặt riêng từng toast bằng style="--sf-toast-ms:5000ms" */
   --sf-skeleton-ms:1400ms; /* tốc độ ánh sáng chạy qua khung chờ (2.6) */
-  --sidebar-w:232px; --topbar-h:56px; --content-max:1280px;
+  --sidebar-w:264px; --topbar-h:56px; --content-max:1280px;
 
   /* Chuyển động (bước 8.5): tắt khi người dùng chọn giảm chuyển động */
   --dur-fast:120ms; --dur-base:200ms; --ease:cubic-bezier(.2,.0,.2,1);

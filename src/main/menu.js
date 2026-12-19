@@ -1,5 +1,5 @@
 /* SFides — menu.js (bước 4.6.3): khung menu Tệp / Sửa / Xem / Cửa sổ / Trợ giúp, dựng thành mảng thuần (không gọi Electron) để kiểm thử.
- * o = { t (từ ngon-ngu.js), mac, about, backup, openBackup, openData } — main.js đưa hành động thật vào, và dựng lại menu khi đổi ngôn ngữ. */
+ * o = { t (từ ngon-ngu.js), mac, about, backup, openBackup, openData, checkUpdate } — main.js đưa hành động thật vào, và dựng lại menu khi đổi ngôn ngữ. */
 'use strict';
 function build(o) {
   const t = o.t, mac = !!o.mac, sep = { type: 'separator' };
@@ -21,7 +21,7 @@ function build(o) {
       { role: 'zoomIn', label: t('Phóng to') }, { role: 'zoomOut', label: t('Thu nhỏ#xem') }, { role: 'resetZoom', label: t('Cỡ gốc') }, sep,
       { role: 'togglefullscreen', label: t('Toàn màn hình') }, { role: 'toggleDevTools', label: t('Công cụ gỡ lỗi') }] },
     ...(mac ? [{ label: t('Cửa sổ'), submenu: [{ role: 'minimize', label: t('Thu nhỏ#cua-so') }, { role: 'zoom', label: t('Phóng cửa sổ') }, sep, { role: 'front', label: t('Đưa tất cả lên trước') }] }] : []),
-    { label: t('Trợ giúp'), submenu: mac ? [{ label: t('Mở thư mục dữ liệu'), click: o.openData }] : [{ label: t('Giới thiệu SFides'), click: o.about }] }
+    { label: t('Trợ giúp'), submenu: [...(mac ? [{ label: t('Mở thư mục dữ liệu'), click: o.openData }] : [{ label: t('Giới thiệu SFides'), click: o.about }]), { label: t('Kiểm tra bản cập nhật'), click: o.checkUpdate }] }
   ];
 }
 module.exports = { build };

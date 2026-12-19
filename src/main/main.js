@@ -12,6 +12,7 @@ const DataDir = require('./datadir');
 const Files = require('../renderer/js/files');
 const NgonNgu = require('./ngon-ngu');
 const MenuMau = require('./menu');
+const CapNhat = require('./capnhat');
 
 app.setName('SFides');
 /* Phải đặt trước khóa chống mở trùng (khóa nằm trong thư mục dữ liệu). */
@@ -22,7 +23,7 @@ const INDEX_URL = pathToFileURL(INDEX).href;
 /* So URL không phân biệt cách mã hóa ký tự (dấu, khoảng trắng, [ ] ' ^) hay hoa/thường ổ đĩa. */
 function normUrl(u) { u = String(u).split('#')[0]; try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/\\/g, '/').toLowerCase(); }
 function sameIndex(u) { return normUrl(u) === normUrl(INDEX_URL); }
-let win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
+let capNhat = null, win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
 /* 4.6.3 — ngôn ngữ của menu và hộp thoại hệ thống (đọc từ dữ liệu khi mở; trang báo lại khi đổi bằng nút 🌐) */
 const L = NgonNgu.create('vi');
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfides-file', privileges: { stream: true, supportFetchAPI: true } }]);
@@ -90,6 +91,8 @@ else {
     catch (e) { dialog.showErrorBox(L.t('SFides không mở được dữ liệu'), L.tr(e.message)); return app.exit(1); }
     if (process.platform === 'darwin' && app.dock) app.dock.setIcon(path.join(__dirname, '..', '..', 'assets', 'logo.png'));
     permissions(); Menu.setApplicationMenu(menu()); createWindow();
+    /* 8.8.7 — tự kiểm tra bản mới sau khi mở app (im lặng nếu không có / không có mạng) */
+    setTimeout(() => { try { capNhatTao().check(false); } catch (_) { } }, 8000);
   });
   app.on('activate', () => { if (app.isReady() && !BrowserWindow.getAllWindows().length) createWindow(); });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
@@ -137,9 +140,24 @@ function backup() {
   catch (e) { dialog.showErrorBox(L.t('Không sao lưu được'), L.tr(e.message)); }
 }
 
+/* 8.8.7 — cập nhật tự động / báo bản mới (capnhat.js). electron-updater chỉ nạp khi dùng (bản cài Windows). */
+function capNhatTao() {
+  if (capNhat) return capNhat;
+  const box = (type, message, detail, buttons) => dialog.showMessageBoxSync(win, { type, title: 'SFides', message, detail: detail || '', buttons: buttons || [L.t('Đóng')], defaultId: 0, cancelId: (buttons || [1]).length - 1 });
+  capNhat = CapNhat.create({
+    t: L.t, version: app.getVersion(), platform: process.platform, packaged: app.isPackaged, env: process.env, fetch: (u, opt) => net.fetch(u, opt),
+    getUpdater: () => require('electron-updater').autoUpdater,
+    ask: (m, d, b) => box('question', m, d, b), info: m => box('info', m), error: (m, d) => box('warning', m, d),
+    openExternal: url => { if (/^https:\/\/github\.com\//i.test(url)) shell.openExternal(url); },
+    progress: p => { if (win && !win.isDestroyed()) win.setProgressBar(p); },
+    beforeInstall: () => store.backupNow()
+  });
+  return capNhat;
+}
+
 function menu() {
   return Menu.buildFromTemplate(MenuMau.build({
-    t: L.t, mac: process.platform === 'darwin', about, backup,
+    t: L.t, mac: process.platform === 'darwin', about, backup, checkUpdate: () => { try { capNhatTao().check(true); } catch (_) { } },
     openBackup: () => shell.openPath(store.backupDir), openData: () => shell.openPath(store.dataDir)
   }));
 }

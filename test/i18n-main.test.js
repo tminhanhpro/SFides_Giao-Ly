@@ -17,7 +17,7 @@ function literals(file) {
   return out;
 }
 let dem = 0;
-for (const f of ['main.js', 'menu.js']) for (const s of literals(f)) { dem++; assert(Object.prototype.hasOwnProperty.call(NN.EN, s), f + ': chuỗi chưa có bản Anh: ' + JSON.stringify(s)); }
+for (const f of ['main.js', 'menu.js', 'capnhat.js']) for (const s of literals(f)) { dem++; assert(Object.prototype.hasOwnProperty.call(NN.EN, s), f + ': chuỗi chưa có bản Anh: ' + JSON.stringify(s)); }
 assert(dem >= 40, 'quét được quá ít chuỗi (' + dem + ')');
 for (const [vi, en] of Object.entries(NN.EN)) { assert(!VI.test(en.replace(/→|Cài đặt Hệ thống/g, '')), 'bản Anh còn chữ Việt: ' + en); assert.notStrictEqual(en.trim(), '', vi); }
 
