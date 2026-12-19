@@ -13,7 +13,7 @@
 })(typeof self!=='undefined'?self:this, function(){
   'use strict';
 
-  /* Thứ tự theo plan_UX: Lớp Giáo Lý · Sự Kiện · Đăng Ký · Sổ Hộ | Đồng bộ · Tài khoản · Kiểm tra máy */
+  /* Thứ tự theo plan_UX: Lớp Giáo Lý · Sự Kiện · Đăng Ký · Sổ Hộ | Đồng bộ · Tài khoản · Kiểm tra máy · Gởi báo lỗi */
   var GROUPS = [
     { key:'main',  title:'Giáo lý' },
     { key:'tools', title:'Hệ thống' }
@@ -25,7 +25,8 @@
     { key:'soho',     group:'main',  icon:'house',          label:'Sổ Hộ' },
     { key:'dongbo',   group:'tools', icon:'refresh-cw',     label:'Đồng bộ' },
     { key:'taikhoan', group:'tools', icon:'users',          label:'Tài khoản' },
-    { key:'maytest',  group:'tools', icon:'monitor-check',  label:'Kiểm tra máy' }
+    { key:'maytest',  group:'tools', icon:'monitor-check',  label:'Kiểm tra máy' },
+    { key:'baoloi',   group:'tools', icon:'bug',            label:'Gởi báo lỗi' }
   ];
 
   /* Menu người dùng (bấm vào tên ở đầu trang). Chữ hiển thị nằm ở đây để bước 4 dịch. */

@@ -27,7 +27,16 @@ jobs:
         run: |
           ver=$(node -p "require('./package.json').version")
           echo "version=$ver" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            # Chạy tay: build lại và ghi đè file trên bản v$ver (tạo tag nếu chưa có)
+            if ! git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null 2>&1; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git tag "v$ver" "$GITHUB_SHA"
+              git push origin "v$ver"
+            fi
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_REF_TYPE" = "tag" ]; then
             test "v$ver" = "$GITHUB_REF_NAME" || { echo "::error::Tag $GITHUB_REF_NAME phai trung version $ver trong package.json"; exit 1; }
             echo "skip=false" >> "$GITHUB_OUTPUT"
           elif git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null 2>&1; then
@@ -40,6 +49,14 @@ jobs:
             git push origin "v$ver"
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Tao Release (neu chua co)
+        if: steps.v.outputs.skip != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ver="${{ steps.v.outputs.version }}"
+          gh release view "v$ver" >/dev/null 2>&1 || gh release create "v$ver" --title "SFides $ver" --generate-notes --verify-tag
   windows:
     needs: prepare
     if: needs.prepare.outputs.skip != 'true'
@@ -53,9 +70,20 @@ jobs:
       - run: npm run vendor
       - run: npm run build
       - run: npm test
-      - run: npx electron-builder --win --publish always
+      - run: npx electron-builder --win --publish never
+      - name: Dang file Windows len Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la dist
+          for f in dist/SFides-CaiDat-*.exe dist/SFides-ChayNgay-*.exe dist/latest.yml; do test -f "$f" || { echo "::error::Thieu file $f"; exit 1; }; done
+          gh release upload "v${{ needs.prepare.outputs.version }}" dist/SFides-CaiDat-*.exe dist/SFides-CaiDat-*.exe.blockmap dist/SFides-ChayNgay-*.exe dist/latest.yml --clobber
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sfides-windows
+          path: dist/*.exe
   macos:
     needs: [prepare, windows]
     if: needs.prepare.outputs.skip != 'true'
@@ -68,7 +96,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run vendor
       - run: npm run build
-      - run: npx electron-builder --mac --publish always
+      - run: npx electron-builder --mac --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Dang file macOS len Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          ls -la dist
+          gh release upload "v${{ needs.prepare.outputs.version }}" dist/SFides-macOS-*.dmg dist/SFides-macOS-*.dmg.blockmap dist/latest-mac.yml --clobber

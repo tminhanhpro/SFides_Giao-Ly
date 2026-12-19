@@ -32,7 +32,7 @@ const upd = (ver, avail = true) => ({ checkForUpdates: async () => ({ isUpdateAv
   assert(pkg.dependencies && pkg.dependencies['electron-updater'], 'electron-updater là dependencies (chạy lúc dùng)');
   assert.deepStrictEqual([pkg.build.publish[0].provider, pkg.build.publish[0].owner, pkg.build.publish[0].repo, pkg.build.publish[0].releaseType], ['github', 'tminhanhpro', 'SFides_Giao-Ly', 'release']);
   const rel = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
-  assert(/tags: \['v\*'\]/.test(rel) && /contents: write/.test(rel) && /--publish always/.test(rel), 'workflow phát hành theo tag');
+  assert(/tags: \['v\*'\]/.test(rel) && /contents: write/.test(rel) && /gh release upload/.test(rel) && /--clobber/.test(rel), 'workflow phát hành theo tag');
   assert(/Menu|Kiểm tra bản cập nhật/.test(fs.readFileSync(path.join(root, 'src/main/menu.js'), 'utf8')), 'menu Trợ giúp có "Kiểm tra bản cập nhật"');
   console.log('cap-nhat: tất cả test đạt');
 })().catch(e => { console.error(e); process.exit(1); });

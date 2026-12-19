@@ -25,6 +25,8 @@ const EN = {
   'SFides chưa được dùng camera.': 'SFides is not allowed to use the camera yet.',
   'Mở Cài đặt Hệ thống → Quyền riêng tư & Bảo mật → Camera, bật SFides, rồi mở lại SFides.': 'Open System Settings → Privacy & Security → Camera, turn on SFides, then reopen SFides.',
   'Đóng': 'Close',
+  'Lưu file báo lỗi': 'Save the error report',
+  'Tệp văn bản': 'Text file',
   'Giới thiệu': 'About',
   'Quản lý lớp giáo lý, chạy ngoại tuyến.': 'Catechism class management, works offline.',
   'Đã sao lưu: {0}': 'Backed up: {0}',

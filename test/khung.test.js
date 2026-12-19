@@ -5,8 +5,8 @@ const css = rd('src/renderer/css/khung.css').replace(/\/\*[\s\S]*?\*\//g, ''), m
 const Shell = require('../src/renderer/js/khung.js');
 
 /* 1. menu: 7 mục đúng thứ tự plan_UX, mỗi mục có biểu tượng + nhãn + nhóm hợp lệ, khóa không trùng */
-assert.deepStrictEqual(Shell.ITEMS.map(i => i.key), ['lop', 'sukien', 'dangky', 'soho', 'dongbo', 'taikhoan', 'maytest']);
-assert.deepStrictEqual(Shell.ITEMS.map(i => i.label), ['Lớp Giáo Lý', 'Sự Kiện', 'Đăng Ký', 'Sổ Hộ', 'Đồng bộ', 'Tài khoản', 'Kiểm tra máy']);
+assert.deepStrictEqual(Shell.ITEMS.map(i => i.key), ['lop', 'sukien', 'dangky', 'soho', 'dongbo', 'taikhoan', 'maytest', 'baoloi']);
+assert.deepStrictEqual(Shell.ITEMS.map(i => i.label), ['Lớp Giáo Lý', 'Sự Kiện', 'Đăng Ký', 'Sổ Hộ', 'Đồng bộ', 'Tài khoản', 'Kiểm tra máy', 'Gởi báo lỗi']);
 const gk = Shell.GROUPS.map(g => g.key);
 for (const i of Shell.ITEMS) { assert(i.icon && /^[a-z-]+$/.test(i.icon), 'biểu tượng ' + i.key); assert(gk.includes(i.group), 'nhóm ' + i.key); }
 assert.strictEqual(new Set(Shell.ITEMS.map(i => i.key)).size, Shell.ITEMS.length);

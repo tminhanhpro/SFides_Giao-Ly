@@ -20,6 +20,11 @@ contextBridge.exposeInMainWorld('sfSyncDir', {
   write: (name, bytes) => ipcRenderer.invoke('syncdir:write', name, bytes),
   remove: name => ipcRenderer.invoke('syncdir:remove', name)
 });
+/* Gởi báo lỗi — lưu file lỗi / mở nhóm hỗ trợ (địa chỉ nhóm nằm trong main, trang chỉ gửi khóa 'zalo' | 'face') */
+contextBridge.exposeInMainWorld('sfBug', {
+  save: extra => ipcRenderer.invoke('baoloi:save', extra),
+  open: key => ipcRenderer.invoke('baoloi:open', key)
+});
 /* 4.6.3 — báo cho tiến trình chính biết ngôn ngữ đang dùng để menu và hộp thoại hệ thống đổi theo */
 contextBridge.exposeInMainWorld('sfLang', { set: lang => ipcRenderer.send('ui:lang', lang) });
 /* 8.8.6 — nút nổi "Thoát toàn màn hình" (chỉ hiện khi cửa sổ đang toàn màn hình; trong chế độ này thanh menu tự ẩn nên không có nút nào để thoát).
@@ -45,15 +50,15 @@ if (process.platform !== 'darwin') window.addEventListener('DOMContentLoaded', (
     ':root{--sf-mb-h:' + H + 'px}html{padding-top:var(--sf-mb-h);box-sizing:border-box}' +
     '.sf-shell{height:calc(100vh - var(--sf-mb-h))!important}main.min-h-dvh{min-height:calc(100dvh - var(--sf-mb-h))!important}' +
     '#sfMenuBar{position:fixed;top:0;left:0;right:0;z-index:2147483000;height:var(--sf-mb-h);box-sizing:border-box;display:flex;align-items:stretch;gap:2px;padding:0 8px;' +
-    'background:var(--surface,#fff);color:var(--text,#1e293b);border-bottom:1px solid var(--border,#e2e8f0);font:600 17px/1 "Segoe UI",system-ui,sans-serif;user-select:none}' +
+    'background:var(--surface,#fff);color:var(--text,#1e293b);border-bottom:1px solid var(--border,#e2e8f0);font:600 18px/1 "Segoe UI",system-ui,sans-serif;user-select:none}' +
     '#sfMenuBar .sfmb-top{display:flex;align-items:center;padding:0 16px;margin:5px 0;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}' +
     '#sfMenuBar .sfmb-top:hover,#sfMenuBar .sfmb-top[aria-expanded="true"]{background:var(--surface-muted,#f1f5f9)}' +
     '#sfMenuBar .sfmb-top:focus-visible,#sfMenuBar .sfmb-it:focus-visible{outline:2px solid var(--focus-ring,#2563eb);outline-offset:-2px}' +
     '#sfMenuBar .sfmb-pop{position:absolute;top:calc(100% - 3px);min-width:260px;padding:6px;box-sizing:border-box;background:var(--surface,#fff);border:1px solid var(--border,#e2e8f0);border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,.22)}' +
     '#sfMenuBar .sfmb-pop[hidden]{display:none}' +
-    '#sfMenuBar .sfmb-it{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%;box-sizing:border-box;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:inherit;font:500 16px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}' +
+    '#sfMenuBar .sfmb-it{display:flex;align-items:center;justify-content:space-between;gap:28px;width:100%;box-sizing:border-box;min-height:40px;padding:0 14px;border:0;border-radius:6px;background:transparent;color:inherit;font:500 15px/1.2 "Segoe UI",system-ui,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}' +
     '#sfMenuBar .sfmb-it:hover:not(:disabled){background:var(--primary-soft,#eff6ff);color:var(--primary-text,#1e3a8a)}#sfMenuBar .sfmb-it:disabled{opacity:.45;cursor:default}' +
-    '#sfMenuBar .sfmb-ac{color:var(--text-muted,#566478);font-size:14px;font-weight:400}' +
+    '#sfMenuBar .sfmb-ac{color:var(--text-muted,#566478);font-size:13px;font-weight:400}' +
     '#sfMenuBar .sfmb-sep{height:1px;margin:5px 4px;background:var(--border,#e2e8f0)}' +
     '.sf-mb-off #sfMenuBar{display:none}@media print{#sfMenuBar{display:none!important}html{padding-top:0!important}}';
   document.head.appendChild(css);

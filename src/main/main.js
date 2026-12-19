@@ -4,6 +4,7 @@
 'use strict';
 const { app, BrowserWindow, Menu, dialog, session, shell, ipcMain, protocol, net, systemPreferences } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const { pathToFileURL } = require('url');
 const Store = require('./store');
 const SyncDir = require('./syncdir');
@@ -13,6 +14,7 @@ const Files = require('../renderer/js/files');
 const NgonNgu = require('./ngon-ngu');
 const MenuMau = require('./menu');
 const CapNhat = require('./capnhat');
+const BaoLoi = require('./baoloi');
 
 app.setName('SFides');
 /* Phải đặt trước khóa chống mở trùng (khóa nằm trong thư mục dữ liệu). */
@@ -23,7 +25,7 @@ const INDEX_URL = pathToFileURL(INDEX).href;
 /* So URL không phân biệt cách mã hóa ký tự (dấu, khoảng trắng, [ ] ' ^) hay hoa/thường ổ đĩa. */
 function normUrl(u) { u = String(u).split('#')[0]; try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/\\/g, '/').toLowerCase(); }
 function sameIndex(u) { return normUrl(u) === normUrl(INDEX_URL); }
-let curMenu = null, capNhat = null, win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
+let mainLog = [], curMenu = null, capNhat = null, win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
 /* 4.6.3 — ngôn ngữ của menu và hộp thoại hệ thống (đọc từ dữ liệu khi mở; trang báo lại khi đổi bằng nút 🌐) */
 const L = NgonNgu.create('vi');
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfides-file', privileges: { stream: true, supportFetchAPI: true } }]);
@@ -85,6 +87,26 @@ function storage() {
       if (it && it.type !== 'separator' && it.enabled !== false) it.click(undefined, win, win.webContents);
     } catch (_) { }
   });
+  /* Gởi báo lỗi: trang xin lưu file lỗi (thông tin máy + nhật ký lỗi gần đây) hoặc mở nhóm Zalo / Facebook; địa chỉ nhóm cố định trong baoloi.js, trang chỉ gửi khóa 'zalo' | 'face' */
+  ipcMain.handle('baoloi:save', async (e, extra) => {
+    trusted(e);
+    try {
+      const x = extra && typeof extra === 'object' ? extra : {};
+      const text = BaoLoi.build({ time: new Date(), version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, node: process.versions.node,
+        platform: process.platform, arch: process.arch, os: require('os').release(), lang: L.lang && L.lang(), memMb: Math.round(process.memoryUsage().rss / 1048576),
+        mainLog, pageLog: x.pageLog, maytest: x.maytest });
+      const r = await dialog.showSaveDialog(win, { title: L.t('Lưu file báo lỗi'), defaultPath: BaoLoi.suggestedName(new Date()), filters: [{ name: L.t('Tệp văn bản'), extensions: ['txt'] }] });
+      if (r.canceled || !r.filePath) return { canceled: true };
+      fs.writeFileSync(r.filePath, '\ufeff' + text, 'utf8');
+      return { ok: true, lines: mainLog.length };
+    } catch (err) { return { error: err.message }; }
+  });
+  ipcMain.handle('baoloi:open', async (e, key) => {
+    trusted(e);
+    const url = Object.prototype.hasOwnProperty.call(BaoLoi.LINKS, key) ? BaoLoi.LINKS[key] : '';
+    if (!url) return { error: 'Nguồn không hợp lệ.' };
+    try { await shell.openExternal(url); return { ok: true }; } catch (err) { return { error: err.message }; }
+  });
   for (const op of ['get', 'clear', 'list', 'read', 'write', 'remove'])
     ipcMain.handle('syncdir:' + op, (e, a, b) => { trusted(e); return syncDir[op](a, b); });
   for (const op of ['write', 'read', 'remove', 'exists'])
@@ -134,6 +156,15 @@ function createWindow() {
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
   const baoToanManHinh = () => { if (win && !win.isDestroyed()) win.webContents.send('win:fullscreen', win.isFullScreen(), L.t('Thoát toàn màn hình') + (process.platform === 'darwin' ? '' : ' (F11)')); };
   win.on('enter-full-screen', baoToanManHinh); win.on('leave-full-screen', baoToanManHinh); win.webContents.on('did-finish-load', baoToanManHinh);
+  /* nhật ký lỗi để đưa vào file báo lỗi: chỉ giữ cảnh báo / lỗi của trang, 200 dòng gần nhất */
+  win.webContents.on('console-message', (e, ...a) => {
+    const d = e && typeof e.message === 'string' ? e : { level: a[0], message: a[1], lineNumber: a[2], sourceId: a[3] };
+    if (!(d.level === 'warning' || d.level === 'error' || d.level === 2 || d.level === 3)) return;
+    mainLog.push(new Date().toISOString().slice(11, 23) + ' [' + (d.level === 'warning' || d.level === 2 ? 'WARN' : 'ERROR') + '] ' + String(d.message).replace(/\s+/g, ' ') + (d.sourceId ? ' (' + String(d.sourceId).split('/').pop() + ':' + d.lineNumber + ')' : ''));
+    if (mainLog.length > 200) mainLog.shift();
+  });
+  win.webContents.on('render-process-gone', (e, d) => { mainLog.push(new Date().toISOString().slice(11, 23) + ' [FATAL] renderer process gone: ' + (d && d.reason)); });
+  win.on('unresponsive', () => { mainLog.push(new Date().toISOString().slice(11, 23) + ' [WARN] window unresponsive'); });
   win.on('closed', () => { win = null; });
   /* Không rời khỏi trang app; liên kết web mở bằng trình duyệt của máy. */
   const external = url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };

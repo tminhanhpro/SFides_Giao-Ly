@@ -930,3 +930,42 @@ SfidesI18n.add({ 'Loại đơn':'Form type', 'Mã tra cứu':'Lookup code', 'Ng�
 /* 7.5 — Sổ Hộ: nhãn thật (bỏ dấu * dính trong chữ), lỗi dưới ô, trạng thái rỗng / lỗi tải */
 SfidesI18n.add({ 'Mã hộ':'Household code', 'Vui lòng điền ô này.':'Please fill in this field.', 'Chưa có hộ nào.':'No households yet.',
   'Hộ này chưa có thành viên.':'This household has no members yet.', 'Không tải được dữ liệu.':'Could not load the data.' });
+
+/* Gởi báo lỗi (bao-loi.js) — hộp thoại báo lỗi; địa chỉ nhóm Zalo / Facebook là dữ liệu */
+SfidesI18n.add({
+  'Gởi báo lỗi':'Report a problem', '🐞 Gởi báo lỗi':'🐞 Report a problem',
+  'Khi app gặp sự cố, hãy báo cho nhóm hỗ trợ để được sửa nhanh.':'When the app has a problem, tell the support group so it can be fixed quickly.',
+  'Các trường hợp CẦN lưu file lỗi để gửi kèm:':'Cases where you NEED to save the error file and send it along:',
+  'App bị treo, đơ, tự tắt, hoặc hiện bảng báo lỗi màu đỏ.':'The app freezes, hangs, closes by itself, or shows a red error box.',
+  'Không đăng nhập được, hoặc màn hình bị trắng.':'You cannot sign in, or the screen turns white.',
+  'Lớp, học viên, điểm danh hoặc sự kiện bị mất, bị sai.':'Classes, students, attendance or events are missing or wrong.',
+  'Lưu, in, xuất Excel hoặc lưu PDF giấy chứng nhận không được.':'Saving, printing, exporting to Excel or saving the certificate PDF does not work.',
+  'Đồng bộ giữa các máy bị lỗi, hoặc quét mã QR không được.':'Sync between devices fails, or scanning a QR code does not work.',
+  'Bất cứ lỗi nào mà bạn không rõ vì sao.':'Any problem when you do not know why it happens.',
+  'File lỗi chỉ gồm nhật ký hoạt động và thông tin máy. Không có mật khẩu, danh sách học viên hay dữ liệu lớp của bạn.':'The error file only contains the activity log and device information. It has no passwords, student lists or class data.',
+  '💾 LƯU FILE LỖI':'💾 SAVE ERROR FILE', '💬 MỞ NHÓM ZALO':'💬 OPEN ZALO GROUP', '👥 MỞ NHÓM FACEBOOK':'👥 OPEN FACEBOOK GROUP',
+  'Đã lưu file lỗi. Bấm MỞ NHÓM ZALO rồi gửi file này vào nhóm.':'Error file saved. Click OPEN ZALO GROUP, then send this file to the group.',
+  'TRƯỚC KHI VÀO NHÓM ZALO':'BEFORE YOU JOIN THE ZALO GROUP',
+  'Xin bạn nhắn thật rõ cho mọi người biết bạn gặp lỗi gì, để được giúp nhanh. Bạn cứ kể ngắn gọn các ý sau:':'Please tell everyone clearly what went wrong so you can be helped quickly. Briefly cover these points:',
+  'Bạn đang làm gì thì bị lỗi (ví dụ: đang bấm Lưu ở phần Điểm danh).':'What you were doing when the problem happened (for example: clicking Save in Attendance).',
+  'App bị sao (ví dụ: đứng hình, hiện chữ đỏ, màn hình trắng, không bấm được).':'What the app did (for example: froze, showed red text, white screen, buttons not responding).',
+  'Lỗi xảy ra mỗi lần hay thỉnh thoảng, và là lần đầu hay đã bị nhiều lần.':'Whether it happens every time or only sometimes, and whether it is the first time or has happened often.',
+  '📷 Nếu được, hãy chụp hình màn hình chỗ bị lỗi (bấm phím Windows + Shift + S, hoặc chụp màn hình bằng điện thoại) rồi gửi kèm vào nhóm. Càng nhiều hình càng dễ tìm ra lỗi.':'📷 If you can, take a screenshot of where the problem is (press Windows + Shift + S, or photograph the screen with a phone) and send it to the group. The more pictures, the easier it is to find the problem.',
+  '📎 Nhớ gửi kèm file lỗi đã lưu vào nhóm.':'📎 Remember to send the saved error file to the group.',
+  'Bạn chưa lưu file lỗi. Hãy bấm QUAY LẠI, chọn LƯU FILE LỖI trước rồi mới mở nhóm Zalo.':'You have not saved the error file yet. Click GO BACK, choose SAVE ERROR FILE first, and then open the Zalo group.',
+  'QUAY LẠI':'GO BACK', 'ĐÃ HIỂU, MỞ ZALO':'GOT IT, OPEN ZALO'
+}, [
+  [/^Không tạo được file báo lỗi: (.*)$/, 'Could not create the error file: $1'],
+  [/^Không mở được\. Hãy tự mở địa chỉ này: (.*)$/, 'Could not open it. Please open this address yourself: $1']
+]);
+
+/* Gởi báo lỗi — Hỗ trợ từ xa (HopToDesk) */
+SfidesI18n.add({
+  '🖥 HỖ TRỢ TỪ XA':'🖥 REMOTE SUPPORT', '🖥 HỖ TRỢ TỪ XA':'🖥 REMOTE SUPPORT', '⬇ TẢI HOPTODESK':'⬇ DOWNLOAD HOPTODESK',
+  'Bấm TẢI HOPTODESK. Ở trang vừa mở, chọn Windows (64-bit) để tải file về.':'Click DOWNLOAD HOPTODESK. On the page that opens, choose Windows (64-bit) to download the file.',
+  'Mở file vừa tải (thường nằm trong thư mục Downloads). Nếu Windows hỏi có cho chạy không, chọn Yes (Có).':'Open the downloaded file (usually in the Downloads folder). If Windows asks whether to allow it, choose Yes.',
+  'Có thể dùng ngay, không bắt buộc cài. Muốn cài hẳn vào máy thì bấm nút Cài đặt (Install) trong cửa sổ HopToDesk.':'You can use it right away; installing is optional. To install it permanently, click Install in the HopToDesk window.',
+  'Trên cửa sổ HopToDesk có ID và Mật khẩu của máy này. Chụp hình hoặc chép lại cả hai.':'The HopToDesk window shows this computer’s ID and Password. Take a photo or write down both.',
+  'Gửi ID và Mật khẩu vào nhóm hỗ trợ (Zalo hoặc Facebook), rồi để máy bật, chờ người hỗ trợ kết nối.':'Send the ID and Password to the support group (Zalo or Facebook), then leave the computer on and wait for the support person to connect.',
+  '⚠ Ai có ID và Mật khẩu đều điều khiển được máy. Chỉ cho người quản trị nhóm hỗ trợ kết nối, và tắt HopToDesk ngay khi hỗ trợ xong.':'⚠ Anyone with the ID and Password can control this computer. Only let the support group’s administrator connect, and close HopToDesk as soon as the support is done.'
+});

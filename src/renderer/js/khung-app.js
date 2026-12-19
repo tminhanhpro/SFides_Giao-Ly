@@ -39,6 +39,7 @@
       if(SECTIONS.indexOf(key) >= 0){ press('#glTopTabs [data-gl-section="' + key + '"]'); return; }
       /* hành động mở hộp thoại: mục đang xem giữ nguyên */
       var keep = current; shell.setActive(keep);
+      if(key === 'baoloi'){ if(window.SfidesBugReport) window.SfidesBugReport.open(); return; }
       if(ACTIONS[key]) press(ACTIONS[key]);
     });
     var current = 'lop';
