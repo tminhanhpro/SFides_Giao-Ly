@@ -16,7 +16,7 @@ assert.strictEqual(b.mode, 'portable'); assert.strictEqual(b.dir, path.join(usb,
 /* 0.4 — chạy từ thư mục tạm (WinRAR/7-Zip/Explorer): lưu vào AppData + báo, không ghi vào thư mục tạm */
 for (const t of ['C:\\Users\\An\\AppData\\Local\\Temp\\Rar$EXa12345.678', 'C:\\Users\\An\\AppData\\Local\\Temp\\7zOA1B2C3D4', 'C:\\Users\\An\\AppData\\Local\\Temp\\Temp1_SFides.zip\\SFides', 'D:\\Rar$DIa123.45\\SFides', 'c:/users/an/appdata/local/temp/x']) {
   const w = DD.pick({ ...base, env: { PORTABLE_EXECUTABLE_DIR: t }, execPath: 'C:\\x\\SFides.exe', canWrite: () => { throw new Error('không được ghi thử vào thư mục tạm'); } });
-  assert.strictEqual(w.mode, 'temp', t); assert.strictEqual(w.dir, base.defaultDir); assert.strictEqual(w.legacy, ''); assert(w.warning.includes('WinRAR') && w.warning.includes(base.defaultDir) && w.warning.includes(t), 'cảnh báo phải nêu nguyên nhân + nơi lưu');
+  assert.strictEqual(w.mode, 'temp', t); assert.strictEqual(w.dir, base.defaultDir); assert.strictEqual(w.legacy, ''); assert(w.warning.includes('WinRAR') && w.warning.includes(base.defaultDir) && w.warning.includes(path.join(t, 'SFides-data')), 'cảnh báo phải nêu nguyên nhân + nơi lưu');
   assert.strictEqual(DD.migrate(w), '', 'chế độ tạm không chép dữ liệu');
 }
 assert.strictEqual(DD.pick({ ...base, env: {}, execPath: 'C:/Users/An/AppData/Local/Temp/Rar$EXa1.2/SFides.exe' }).mode, 'temp', 'bản cài chạy trong thư mục tạm');
