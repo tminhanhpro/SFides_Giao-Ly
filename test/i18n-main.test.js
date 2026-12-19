@@ -50,7 +50,9 @@ assert.strictEqual(build(en, false)[2].submenu.find(i => i.role === 'zoomOut').l
 assert.strictEqual(build(en, true)[4].submenu.find(i => i.role === 'minimize').label, 'Minimize');
 
 /* 4) thông báo dựng sẵn ở datadir / store / syncdir: dịch hết, giữ nguyên đường dẫn và tên tệp */
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfmain-')), mk = n => { const d = path.join(tmp, n); fs.mkdirSync(d, { recursive: true }); return d; };
+/* Không dùng os.tmpdir(): trên Windows đó là ...\AppData\Local\Temp nên DD.pick() trả về chế độ 'temp' thay vì 'fallback'. */
+const sandbox = path.join(__dirname, '..', 'test-output'); fs.mkdirSync(sandbox, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(sandbox, 'sfmain-')), mk = n => { const d = path.join(tmp, n); fs.mkdirSync(d, { recursive: true }); return d; };
 const defaultDir = mk('appdata/SFides'), base = { platform: 'win32', packaged: true, env: {}, defaultDir };
 const warnTemp = DD.pick({ ...base, env: { PORTABLE_EXECUTABLE_DIR: 'C:\\Users\\An\\AppData\\Local\\Temp\\Rar$EXa1.2' }, execPath: 'C:\\x\\SFides.exe' }).warning;
 const file0 = path.join(tmp, 'la-tep'); fs.writeFileSync(file0, 'x');

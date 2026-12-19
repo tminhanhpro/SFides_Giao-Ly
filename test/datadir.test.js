@@ -2,7 +2,9 @@
  * Cộng với tập lệnh NSIS: mặc định cài ổ D.. (không phải C), gỡ cài đặt không xóa thư mục data. */
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const DD = require('../src/main/datadir.js');
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sfdd-')), mk = n => { const d = path.join(tmp, n); fs.mkdirSync(d, { recursive: true }); return d; };
+/* Không dùng os.tmpdir(): trên Windows (GitHub runner, máy người dùng) đó là ...\AppData\Local\Temp nên isTemp() coi mọi thư mục thử là thư mục tạm. */
+const sandbox = path.join(__dirname, '..', 'test-output'); fs.mkdirSync(sandbox, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(sandbox, 'sfdd-')), mk = n => { const d = path.join(tmp, n); fs.mkdirSync(d, { recursive: true }); return d; };
 const base = { platform: 'win32', packaged: true, env: {}, defaultDir: mk('appdata/SFides') };
 
 /* bản cài đặt */
