@@ -7,7 +7,12 @@
 <title>SFides</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="vendor/tailwind.css">
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/goc.css">
+<link rel="stylesheet" href="css/dark-fix.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/khung.css">
+<link rel="stylesheet" href="css/auth.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="bg-background text-foreground font-sans">
@@ -25,6 +30,8 @@
     </div>
     <div id="glLopSection">
       <div id="glTabsBar" class="p-5 mb-4"></div>
+      <div id="glStats" class="sf-stats hidden" aria-live="polite"></div>
+      <div id="glSubTabs" class="sf-tabs" role="tablist" aria-label="Chức năng của lớp"></div>
       <div id="glAttendanceArea" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
       <div id="glLessonCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
       <div id="glStudentCard" class="rounded-lg bg-parish-surface p-5 shadow-sm mb-4"></div>
@@ -39,6 +46,7 @@
       <div id="skDetailView" class="hidden"></div>
     </div>
     <div id="dkglSection" class="hidden">
+      <div class="dk-head"><div><h2 class="dk-head__title">Đăng Ký Học Giáo Lý</h2><p class="dk-head__sub">Đơn đã duyệt, đang chờ xếp vào lớp.</p></div><div id="dkHeadActions" class="dk-head__actions"></div></div>
       <div id="dkglClusters"></div>
     </div>
   </div>
@@ -55,6 +63,10 @@
 <script src="js/localdb.js"></script>
 <script src="js/sync.js"></script>
 <script src="js/files.js"></script>
+<script src="js/ui-settings.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n-tu-dien.js"></script>
 <script src="js/rpc.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/policy.js"></script>
@@ -66,6 +78,7 @@
 <script src="js/setup-ui.js"></script>
 <script src="js/login-ui.js"></script>
 <script src="js/core.js"></script>
+<script src="js/hop-thoai.js"></script>
 <script src="js/giaoly/01-hoc-vien-chung.js"></script>
 <script src="js/giaoly/02-qr-diem-danh.js"></script>
 <script src="js/giaoly/03-lop.js"></script>
@@ -91,6 +104,8 @@
 <script src="js/sync-folder-ui.js"></script>
 <script src="js/sync-import-ui.js"></script>
 <script src="js/may-test.js"></script>
+<script src="js/khung.js"></script>
+<script src="js/khung-app.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

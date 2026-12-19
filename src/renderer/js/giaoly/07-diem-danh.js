@@ -74,7 +74,7 @@
               : '<span class="text-[18px] font-bold text-parish-danger">Vắng'+(a.co_phep?' (P)':'')+'</span>');
           return '<tr class="border-b border-parish-border/60 '+(i%2===1?'bg-foreground/[0.02]':'')+'">'+
             '<td class="w-12 py-2 pr-2">'+(i+1)+'</td>'+
-            '<td class="py-2 pr-2 font-bold">'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()||'(Không tên)')+'</td>'+
+            '<td class="py-2 pr-2 font-bold">'+(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()?'<span data-no-i18n>'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim())+'</span>':'(Không tên)')+'</td>'+
             '<td class="w-40 py-2 pr-2">'+st+'</td>'+
             '<td class="w-28 py-2"><button type="button" data-gl-att-hist="'+esc(r.id)+'" class="text-parish-power hover:bg-parish-power/10 p-1.5 rounded-md inline-flex items-center gap-1 text-[18px] font-medium">📝 Lịch Sử</button></td>'+
           '</tr>';
@@ -143,7 +143,7 @@
       var mat = a ? !!a.co_mat : true;
       var phep = a ? (a.co_phep !== false) : true;
       return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-md px-2 py-1.5 hover:bg-muted">'+
-        '<span class="text-[13px] font-semibold">'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()||'(Không tên)')+'</span>'+
+        '<span class="text-[13px] font-semibold">'+(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()?'<span data-no-i18n>'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim())+'</span>':'(Không tên)')+'</span>'+
         '<span class="flex items-center gap-3">'+
           '<label class="inline-flex items-center gap-1.5 text-[13px]"><input type="checkbox" data-qa-mat="'+esc(r.id)+'" '+(mat?'checked':'')+' class="h-4 w-4 accent-[#16a34a]"> Có Mặt</label>'+
           '<label data-qa-perm-wrap="'+esc(r.id)+'" class="'+(mat?'hidden ':'')+'inline-flex items-center gap-1.5 text-[13px] text-muted-foreground"><input type="checkbox" data-qa-perm="'+esc(r.id)+'" '+(phep?'checked':'')+' class="h-4 w-4 accent-[#d97706]"> Có phép</label>'+

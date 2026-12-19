@@ -1,0 +1,21 @@
+'use strict';
+/* 7.8b — Kiểm tra máy: bài 1 Camera và bài 2 Thư mục chung dùng nút / thanh báo / vòng quay chung; đóng hộp thì camera đang mở dở cũng bị tắt; nút khóa khi đang làm; giữ id, data-*, hàm. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const s = rd('src/renderer/js/may-test.js'), css = rd('src/renderer/css/components.css');
+const I = require('../src/renderer/js/i18n.js'); vm.runInNewContext(rd('src/renderer/js/i18n-tu-dien.js'), { SfidesI18n: I });
+const cam = s.slice(s.indexOf('/* ---------- 1. camera'), s.indexOf('/* ---------- 2. thư mục chung')), drv = s.slice(s.indexOf('/* ---------- 2. thư mục chung'), s.indexOf('/* ---------- 3. in giấy'));
+const op = s.slice(s.indexOf('function open()'), s.indexOf('window.SfidesDeviceTest ='));
+assert(!/text-parish|bg-parish|text-\[13px\]|px-3 py-2/.test(cam + drv), 'bài 1 và 2 không còn lớp Tailwind cũ');
+assert(/var camSeq = 0/.test(cam) && /camSeq\+\+/.test(cam) && /my !== camSeq \|\| !live\(g\)/.test(cam) && /s\.getTracks\(\)\.forEach\(function\(t\)\{ t\.stop\(\); \}\)/.test(cam), 'luồng camera đến muộn (đóng hộp / Tắt / Bật lại) bị tắt ngay');
+assert(/busy\('camera', true\)/.test(cam) && /noteBusy\('camera','Đang mở camera…'\)/.test(cam) && /data-cam-go data-lock/.test(op), 'đang mở camera: khóa nút Bật, có vòng quay');
+assert(/gen\+\+/.test(s) && /function live\(g\)/.test(s), 'mỗi lần mở / đóng hộp đổi `gen`');
+assert(/function driveRun\(/.test(drv) && /driveBusy === g/.test(drv) && /busy\('drive', true\)/.test(drv), 'bài thư mục: khóa khi đang làm');
+for (const k of ['data-drive-pick data-lock', 'data-drive-write data-lock', 'data-drive-find data-lock', 'data-drive-clean data-lock']) assert(op.includes(k), 'nút khóa: ' + k);
+assert(/sf-btn sf-btn--primary">Bật camera/.test(op) && /sf-btn sf-btn--primary">Ghi và đọc thử/.test(op) && !/'\+BTN\+'|'\+BLUE\+'/.test(op.slice(op.indexOf("data-body=\"camera\""), op.indexOf("data-body=\"print\""))), 'nút chính / phụ dùng .sf-btn');
+assert(/sync__path dev__path/.test(op) && /data-drive-hint/.test(op) && /alertHtml\('warning'/.test(drv) && /dev__log-ok/.test(s) && /dev__log-err/.test(s), 'ô đường dẫn, cảnh báo, danh sách ✓ / ✗');
+for (const k of ['data-cam-go', 'data-cam-stop', 'data-cam-qr', 'data-cam-video', 'data-qr-out', 'data-drive-path', 'data-drive-pick', 'data-drive-write', 'data-drive-find', 'data-drive-clean', 'SfidesDeviceTest', 'open:open, close:close, report:report']) assert(s.includes(k), 'giữ ' + k);
+const tail = css.slice(css.indexOf('7.8b Kiểm tra máy'));
+assert(/\.dev__camview--on/.test(tail) && /\.dev__qr--on/.test(tail) && /\.dev__log-err/.test(tail) && !/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(tail), 'CSS 7.8b chỉ dùng token');
+for (const [k, v] of Object.entries({ 'Khung hình camera sẽ hiện ở đây.': 'The camera view will appear here.', 'Đang ghi và đọc thử…': 'Writing and reading the test file…', 'Đang tìm tệp của máy khác…': 'Looking for the other device’s file…', 'Đang xóa tệp thử…': 'Deleting the test files…', 'Đang chọn thư mục…': 'Choosing the folder…', 'Đang mở camera…': 'Opening camera…' })) assert(I.translate(k) === v, k + ' → ' + I.translate(k));
+console.log('OK may-test-camera-thumuc');

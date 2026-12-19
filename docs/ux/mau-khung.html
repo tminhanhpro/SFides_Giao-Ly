@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFides — trang mẫu khung app (bước 3.1)</title>
+<!-- Trang mẫu khung app: menu trái + thanh đầu trang. Mở thẳng bằng trình duyệt; cần đã chạy `npm run vendor`.
+     ?tinh = tắt chuyển động · ?toi / ?sang = ép chế độ · ?rail = menu thu gọn · ?muc=sukien = chọn mục đang mở · ?menu = mở sẵn menu người dùng. -->
+<link rel="stylesheet" href="../../src/renderer/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../../src/renderer/vendor/tailwind.css">
+<link rel="stylesheet" href="../../src/renderer/css/tokens.css">
+<link rel="stylesheet" href="../../src/renderer/css/goc.css">
+<link rel="stylesheet" href="../../src/renderer/css/dark-fix.css">
+<link rel="stylesheet" href="../../src/renderer/css/components.css">
+<link rel="stylesheet" href="../../src/renderer/css/khung.css">
+<style>
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:var(--sp-4); box-shadow:var(--shadow-1); margin-bottom:var(--sp-4); }
+  .card h2{ margin:0 0 var(--sp-2); font-size:var(--fs-lg); } .card p{ margin:0; color:var(--text-muted); }
+  html.mau-tinh *, html.mau-tinh *::before, html.mau-tinh *::after{ animation:none !important; transition:none !important; caret-color:transparent !important; }
+</style>
+</head>
+<body>
+<script src="../../src/renderer/vendor/lucide.js"></script>
+<script src="../../src/renderer/js/khung.js"></script>
+<script>
+(function(){
+  var q = location.search, H = document.documentElement;
+  if(/(^|[?&])tinh/.test(q)) H.classList.add('mau-tinh');
+  if(/(^|[?&])toi/.test(q)) H.classList.add('dark');
+  else if(!/(^|[?&])sang/.test(q) && matchMedia('(prefers-color-scheme: dark)').matches) H.classList.add('dark');
+  var mm = q.match(/[?&]muc=([a-z]+)/), mucs = SfidesShell.ITEMS.map(function(i){ return i.key; });
+  var shell = SfidesShell.create(document, { parish:'Giáo xứ Mẫu', user:'Nguyễn Văn An', logo:'../../src/renderer/img/logo.png', foot:'SFides · bản mẫu khung', active: mm && mucs.indexOf(mm[1])>=0 ? mm[1] : 'lop', collapsed:/(^|[?&])rail/.test(q) });
+  shell.setBadge('dangky', 3);
+  /* chỗ đặt công cụ đầu trang: ở 3.3 mới có nút thật; ở đây chỉ để thấy bố cục */
+  var t = document.createElement('button'); t.type='button'; t.className='sf-btn sf-btn--secondary sf-btn--sm'; t.id='mauTheme';
+  t.addEventListener('click', function(){ H.classList.toggle('dark'); paint(); });
+  function paint(){ t.textContent = H.classList.contains('dark') ? '☀️ Sáng' : '🌙 Tối'; } paint();
+  /* nút ngôn ngữ có chỗ sẵn nhưng ẩn trong app tới bước 4.1; trang mẫu bật lên để thấy bố cục */
+  shell.top.lang.hidden = false; shell.top.lang.textContent = '🌐 VI';
+  shell.top.tools.appendChild(t);
+  shell.onUserAction(function(k){ window.__act = (window.__act || []).concat(k); });
+  var label = function(k){ return SfidesShell.ITEMS.filter(function(i){ return i.key===k; })[0].label; };
+  function page(k){
+    shell.main.innerHTML = '<div class="card"><h2></h2><p>Đây là vùng nội dung. Bước 3.2 sẽ đặt màn hình thật (Lớp Giáo Lý, Sự Kiện…) vào đây.</p></div>'
+      + '<div class="card"><h2>Thẻ mẫu</h2><p>Khung rộng tối thiểu 900 px; nội dung dài tối đa 1280 px và nằm giữa.</p></div>';
+    shell.main.querySelector('h2').textContent = label(k);
+  }
+  shell.onNavigate(page); page(shell.getActive());
+  document.body.appendChild(shell.el);
+  lucide.createIcons();
+  if(/(^|[?&])menu/.test(q)) shell.openUserMenu(false);
+  window.mauShell = shell;
+})();
+</script>
+</body>
+</html>

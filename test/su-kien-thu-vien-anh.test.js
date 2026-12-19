@@ -1,0 +1,21 @@
+'use strict';
+/* 7.3f3 — Sự Kiện › Thư Viện Ảnh/Video: thẻ .sf-card.sk-al, lưới, nút .sf-btn, ô ảnh là nút thật; giữ id/class/data-* cũ; chống tải/xoá dồn; báo lỗi tải thư viện. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css'), dic = rd('src/renderer/js/i18n-tu-dien.js');
+const al = sk.slice(sk.indexOf('async function buildAlbumBlock('), sk.indexOf('async function uploadMedia('));
+for (const k of ['skAlbumFile', 'skAlbumGrid']) assert(al.includes('id="' + k + '"'), 'giữ #' + k);
+assert(/skAlbumThumb/.test(al) && /data-url="/.test(al) && /data-loai="/.test(al), 'giữ .skAlbumThumb + data-url + data-loai');
+assert(/skAlbumDel sf-btn sf-btn--icon/.test(al) && /data-id="/.test(al) && /aria-label="Xoá ảnh\/video này"/.test(al), 'giữ .skAlbumDel, nút biểu tượng có aria-label');
+assert(/sf-card sf-card--flush sk-al/.test(al) && /sf-btn sf-btn--primary sf-btn--sm sk-al__up/.test(al), 'thẻ + nút Tải Lên dùng thành phần chung');
+assert(/<button type="button" class="sk-al__open" aria-label="'\+openLbl/.test(al), 'ô ảnh có nút thật để bàn phím mở');
+assert(/sf-state sf-state--compact/.test(al) && /sf-state--error" role="alert"/.test(al) && /r\.error/.test(al), 'rỗng + lỗi tải dùng sf-state, không nuốt lỗi');
+assert(/AL_BUSY/.test(al) && /catch\(exU\)/.test(al) && /catch\(exD\)/.test(al) && /finally/.test(al), 'chặn tải/xoá dồn, bắt ngoại lệ, nhả cờ');
+assert(/uploadMedia\(f, 'album'\)/.test(al) && /giao_ly_su_kien_thu_vien/.test(al) && /openMediaSigned/.test(al) && /sukien-media/.test(al), 'giữ truy vấn, uploadMedia, openMediaSigned, kho sukien-media');
+assert(/data-no-i18n>'\+items\.length/.test(al), 'số lượng data-no-i18n');
+assert(!/text-\[1[0-9]px\]|bg-parish-|rounded-lg bg-|rounded-md|text-white|border-parish|aspect-square|grid-cols-3/.test(al), 'không còn class Tailwind cũ');
+assert(dic.includes("'Mở ảnh':'Open photo'") && dic.includes("'Mở video':'Open video'") && /Không tải được Thư Viện Ảnh/.test(dic), 'từ điển có chữ mới');
+const c = css.slice(css.indexOf('7.3f3 Sự Kiện'));
+for (const k of ['.sk-al__grid{', '.sk-al__item{', '.sk-al__open{', '.sk-al__open:focus-visible{', '.sk-al__del{', '.sk-al__file{', '.sk-al__up:focus-within{']) assert(c.includes(k), 'CSS có ' + k);
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3f3 dùng token');
+console.log('OK su-kien-thu-vien-anh');

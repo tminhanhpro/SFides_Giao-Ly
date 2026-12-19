@@ -1,0 +1,132 @@
+/* SFides — khung.css (bước 3.1): khung app = menu trái + thanh đầu trang + vùng nội dung.
+ * Viết bằng token (tokens.css) nên tự đổi sáng/tối. Tiền tố "sf-" như components.css.
+ * 3.1 CHỈ dựng khung (xem docs/ux/mau-khung.html); chưa gắn vào app thật — bước 3.2 mới nối menu vào nút cũ.
+ * Cấu trúc:
+ *   .sf-shell
+ *     aside.sf-side  > .sf-side__brand + nav.sf-nav (.sf-nav__group > .sf-nav__item) + .sf-side__foot
+ *     header.sf-top  > .sf-top__menu + .sf-top__title + .sf-top__spacer + .sf-top__tools + .sf-top__user
+ *     main.sf-main   > .sf-content
+ * Thu gọn: thêm .sf-shell--rail (menu chỉ còn biểu tượng, 64px). Hiện tại: .sf-nav__item[aria-current="page"]. */
+.sf-shell{
+  --_side:var(--sidebar-w);
+  display:grid; grid-template-columns:var(--_side) minmax(0,1fr); grid-template-rows:var(--topbar-h) minmax(0,1fr);
+  grid-template-areas:"side top" "side main"; height:100vh; min-width:900px;
+  background:var(--bg); color:var(--text); font-family:inherit; font-size:var(--fs-sm); line-height:var(--lh-normal);
+}
+.sf-shell--rail{ --_side:64px; }
+
+/* ----- 8.3 Bàn phím: liên kết bỏ qua menu + viền focus thống nhất ----- */
+.sf-skip{ position:fixed; top:var(--sp-2); left:var(--sp-2); z-index:1000; padding:var(--sp-2) var(--sp-4); border-radius:var(--radius-md); background:var(--primary); color:var(--on-primary); font-weight:var(--fw-semibold); text-decoration:none; transform:translateY(-200%); }
+.sf-skip:focus{ transform:none; outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-main:focus{ outline:none; }
+:where(button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+
+/* ----- Menu trái ----- */
+.sf-side{
+  grid-area:side; display:flex; flex-direction:column; min-height:0; box-sizing:border-box;
+  background:var(--surface); border-right:1px solid var(--border);
+}
+.sf-side__brand{
+  display:flex; align-items:center; gap:var(--sp-3); height:var(--topbar-h); flex:none; box-sizing:border-box;
+  padding:0 var(--sp-4); border-bottom:1px solid var(--border); overflow:hidden;
+}
+.sf-side__logo{ flex:none; width:32px; height:32px; border-radius:var(--radius-md); object-fit:contain; }
+.sf-side__name{ font-size:var(--fs-md); font-weight:var(--fw-bold); color:var(--primary-text); white-space:nowrap; }
+.sf-nav{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:var(--sp-3) var(--sp-2); }
+.sf-nav__group{ display:flex; flex-direction:column; gap:2px; }
+.sf-nav__group + .sf-nav__group{ margin-top:var(--sp-3); padding-top:var(--sp-3); border-top:1px solid var(--border); }
+.sf-nav__title{
+  margin:0 0 var(--sp-1); padding:0 var(--sp-3); font-size:var(--fs-xs); font-weight:var(--fw-semibold);
+  letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); white-space:nowrap; overflow:hidden;
+}
+.sf-nav__item{
+  position:relative; display:flex; align-items:center; gap:var(--sp-3); width:100%; box-sizing:border-box; min-height:40px;
+  padding:0 var(--sp-3); font:var(--fw-medium) var(--fs-sm)/var(--lh-tight) inherit; font-family:inherit; text-align:left; white-space:nowrap;
+  color:var(--text-muted); background:transparent; border:0; border-radius:var(--radius-md); cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.sf-nav__item:hover{ background:var(--surface-muted); color:var(--text); }
+.sf-nav__item:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:-2px; }
+.sf-nav__item > svg, .sf-nav__item > i{ flex:none; width:20px; height:20px; }
+.sf-nav__label{ overflow:hidden; text-overflow:ellipsis; }
+.sf-nav__item[aria-current="page"]{ background:var(--primary-soft); color:var(--primary-text); font-weight:var(--fw-semibold); }
+.sf-nav__item[aria-current="page"]::before{
+  content:""; position:absolute; left:0; top:9px; bottom:9px; width:3px; border-radius:var(--radius-full); background:var(--primary);
+}
+.sf-nav__item[hidden]{ display:none; }
+.sf-nav__badge{
+  margin-left:auto; flex:none; min-width:20px; padding:0 6px; box-sizing:border-box; text-align:center;
+  font-size:var(--fs-xs); font-weight:var(--fw-semibold); line-height:20px; color:var(--on-primary); background:var(--primary); border-radius:var(--radius-full);
+}
+.sf-side__foot{ flex:none; padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--border); font-size:var(--fs-xs); color:var(--text-faint); white-space:nowrap; overflow:hidden; }
+
+/* Thu gọn: chỉ còn biểu tượng */
+.sf-shell--rail .sf-side__name, .sf-shell--rail .sf-nav__label, .sf-shell--rail .sf-nav__title, .sf-shell--rail .sf-side__foot, .sf-shell--rail .sf-nav__badge{ display:none; }
+.sf-shell--rail .sf-side__brand{ justify-content:center; padding:0; }
+.sf-shell--rail .sf-nav__item{ justify-content:center; padding:0; }
+
+/* ----- Thanh đầu trang ----- */
+.sf-top{
+  grid-area:top; display:flex; align-items:center; gap:var(--sp-3); min-width:0; box-sizing:border-box; padding:0 var(--sp-5);
+  background:var(--surface); border-bottom:1px solid var(--border);
+}
+.sf-top__menu{ flex:none; }
+.sf-top__title{ min-width:0; margin:0; font-size:var(--fs-md); font-weight:var(--fw-bold); color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sf-top__sub{ font-weight:var(--fw-normal); color:var(--text-muted); }
+.sf-top__spacer{ flex:1 1 auto; }
+.sf-top__tools{ display:flex; align-items:center; gap:var(--sp-2); flex:none; }
+.sf-top__userwrap{ position:relative; flex:none; margin-left:var(--sp-1); padding-left:var(--sp-3); border-left:1px solid var(--border); }
+.sf-top__userwrap[hidden]{ display:none; }
+.sf-top__user{
+  display:flex; align-items:center; gap:var(--sp-2); max-width:260px; box-sizing:border-box; min-height:40px; padding:0 var(--sp-2);
+  font:var(--fw-semibold) var(--fs-sm)/var(--lh-tight) inherit; font-family:inherit; white-space:nowrap; color:var(--text);
+  background:transparent; border:0; border-radius:var(--radius-md); cursor:pointer;
+}
+.sf-top__user:hover, .sf-top__user[aria-expanded="true"]{ background:var(--surface-muted); }
+.sf-top__user:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-top__uname{ overflow:hidden; text-overflow:ellipsis; }
+.sf-top__chev{ flex:none; width:16px; height:16px; color:var(--text-muted); }
+
+/* Menu nhỏ thả xuống (menu người dùng) */
+.sf-menu{
+  position:absolute; right:0; top:calc(100% + var(--sp-2)); z-index:30; min-width:200px; box-sizing:border-box; padding:var(--sp-1);
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-3);
+}
+.sf-menu[hidden]{ display:none; }
+.sf-menu__item{
+  display:flex; align-items:center; gap:var(--sp-3); width:100%; box-sizing:border-box; min-height:36px; padding:0 var(--sp-3);
+  font:var(--fw-medium) var(--fs-sm)/var(--lh-tight) inherit; font-family:inherit; text-align:left; color:var(--text);
+  background:transparent; border:0; border-radius:var(--radius-md); cursor:pointer;
+}
+.sf-menu__item > svg, .sf-menu__item > i{ flex:none; width:16px; height:16px; color:var(--text-muted); }
+.sf-menu__item:hover, .sf-menu__item:focus-visible{ background:var(--surface-muted); outline:none; }
+.sf-menu__item:focus-visible{ box-shadow:inset 0 0 0 2px var(--focus-ring); }
+.sf-menu__item--danger, .sf-menu__item--danger > svg, .sf-menu__item--danger > i{ color:var(--danger); }
+.sf-top__avatar{
+  flex:none; display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; box-sizing:border-box;
+  font-size:var(--fs-xs); font-weight:var(--fw-bold); color:var(--primary-text); background:var(--primary-soft); border-radius:var(--radius-full);
+}
+
+/* ----- Vùng nội dung ----- */
+.sf-main{ grid-area:main; min-width:0; min-height:0; overflow:auto; background:var(--bg); }
+.sf-content{ box-sizing:border-box; max-width:var(--content-max); margin:0 auto; padding:var(--sp-6); }
+
+/* 3.2: các nút/thanh cũ vẫn nằm trong trang (giữ id, bộ xử lý) nhưng ẩn; menu mới gọi .click() lên chúng */
+.sf-legacy{ display:none !important; }
+
+@media (prefers-reduced-motion:reduce){ .sf-nav__item{ transition:none; } }
+@media print{ .sf-side, .sf-top{ display:none !important; } .sf-shell{ display:block; height:auto; min-width:0; } .sf-main{ overflow:visible; } }
+
+/* ----- 8.5 Chuyển cảnh nhẹ -----
+ * Chỉ dùng opacity + transform (GPU, không làm bố cục lại): đổi mục menu → vùng nội dung hiện dần (.sf-view-in, khung.js gắn lại mỗi lần chọn);
+ * đổi tab con của Lớp Giáo Lý → thẻ vừa hiện trượt nhẹ lên. Không có chuyển động nào lặp mãi trừ vòng quay đang tải.
+ * Giảm chuyển động của Windows (prefers-reduced-motion) hoặc máy yếu (html.sf-lite: ≤ 2 nhân CPU hoặc ≤ 2 GB RAM) → tắt hết, hiện ngay. */
+@keyframes sf-view-in{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+.sf-view-in,
+#glAttendanceArea:not(.sf-subtab-off), #glLessonCard:not(.sf-subtab-off), #glStudentCard:not(.sf-subtab-off),
+#glGradeCard:not(.sf-subtab-off), #glExamCard:not(.sf-subtab-off), #glScheduleCard:not(.sf-subtab-off){ animation:sf-view-in var(--dur-base) var(--ease) both; }
+@media (prefers-reduced-motion:reduce){
+  *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+html.sf-lite *, html.sf-lite *::before, html.sf-lite *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+html.sf-lite .sf-spinner{ animation:sf-spin 1.2s linear infinite !important; }

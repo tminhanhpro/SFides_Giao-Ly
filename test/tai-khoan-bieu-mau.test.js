@@ -1,0 +1,21 @@
+'use strict';
+/* 7.6b — Tài khoản: biểu mẫu Thêm / Sửa / Đặt lại mật khẩu dùng thành phần chung, nhãn thật, lỗi dưới ô, chống bấm đôi; giữ tên ô và lệnh ghi. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const s = rd('src/renderer/js/accounts-ui.js'), css = rd('src/renderer/css/components.css');
+const I = require('../src/renderer/js/i18n.js'); vm.runInNewContext(rd('src/renderer/js/i18n-tu-dien.js'), { SfidesI18n: I });
+const man = s.slice(s.indexOf('function manage(db)'), s.indexOf('window.SfidesAccountsUI'));
+const frm = man.slice(man.indexOf('function fld('), man.indexOf("m.addEventListener('click'"));
+assert(/sf-form-section acc__sec/.test(frm) && /sf-form-grid acc__f/.test(frm) && /sf-form-section__title/.test(frm) && /novalidate/.test(frm), 'mục biểu mẫu + lưới chung + novalidate');
+assert(/<label class="sf-label/.test(frm) && /for="'\+id/.test(frm) && /sf-label--req/.test(frm) && /sf-field__error/.test(frm) && /aria-invalid/.test(frm) && /aria-describedby/.test(frm), 'nhãn thật + lỗi dưới ô + aria-invalid');
+assert(/class="sf-input"/.test(frm) && /class="sf-select"/.test(frm) && /sf-btn sf-btn--primary/.test(frm) && /sf-btn sf-btn--secondary/.test(frm), 'ô nhập / ô chọn / nút chung');
+assert(/if\(busy \|\| closed\) return/.test(frm) && /setBusy\(/.test(frm) && /aria-busy/.test(frm) && /catch\(e\)/.test(frm), 'chống bấm đôi, aria-busy, bắt ngoại lệ');
+assert(/'Vui lòng điền ô này\.'/.test(frm) && /fieldOf\(/.test(frm) && /data-ferr/.test(frm), 'lỗi bắt buộc dưới ô, ánh xạ thông báo → ô, lỗi chung [data-ferr]');
+assert(/n==='password' \? !v\[n\]/.test(frm), 'mật khẩu không bị trim (giữ cách kiểm cũ)');
+for (const n of ['password', 'full_name', 'username', 'phone', 'role']) assert(frm.includes("'" + n + "'") || frm.includes('name="' + n + '"') || frm.includes("fld('" + n + "'"), 'giữ tên ô ' + n);
+assert(/A\(\)\.create\(db, v\)/.test(frm) && /A\(\)\.update\(db, id, v\)/.test(frm) && /A\(\)\.resetPassword\(db, id, v\.password\)/.test(frm), 'giữ lệnh ghi');
+assert(/data-act="cancel"/.test(frm) && /Đặt lại mật khẩu cho <span data-no-i18n>/.test(frm) && /esc\(p\.full_name\)/.test(frm), 'giữ nút Hủy và tiêu đề có tên (data-no-i18n)');
+assert(/ro:self/.test(frm) && /readonly aria-readonly/.test(frm), 'tên đăng nhập của chính mình chỉ đọc (update() vốn bỏ qua)');
+assert(/7\.6b/.test(css) && /\.acc__sec/.test(css) && !/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(css.slice(css.indexOf('7.6b Tài khoản'))), 'CSS 7.6b chỉ dùng token');
+for (const [k, v] of Object.entries({ 'Vui lòng điền ô này.': 'Please fill in this field.', 'Điện thoại': 'Phone', 'Tên đăng nhập': 'Username', 'Vai trò': 'Role', 'Mật khẩu tạm': 'Temporary password', 'Họ tên': 'Full name' })) assert.strictEqual(I.translate(k), v, k);
+console.log('OK tai-khoan-bieu-mau');

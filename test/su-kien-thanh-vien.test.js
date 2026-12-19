@@ -1,0 +1,23 @@
+'use strict';
+/* 7.3d1 — Sự Kiện › tab Thành Viên & Điểm Danh (nhân sự): sf-card + thanh công cụ + sf-table + sf-badge + sf-btn; giữ id/class/data-*. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css'), dic = rd('src/renderer/js/i18n-tu-dien.js');
+const ro = sk.slice(sk.indexOf('async function renderRosterTab('), sk.indexOf('function wireRosterEvents('));
+for (const id of ['skBtnQR', 'skBtnPrintQR', 'skBtnBulkHt', 'skBtnAddMember', 'skLuotSelect', 'skRosterCkAll', 'skOfflineBadge']) assert(ro.includes('id=\\"' + id + '\\"'), 'giữ id #' + id);
+for (const k of ['skRosterCk', 'skBtnThuPhi', 'skBtnYte', 'skBtnAssignHT', 'skBtnCheckin', 'skBtnBaoThieu']) assert(ro.includes(k), 'giữ class .' + k);
+assert(/data-st=\\"co_mat\\"/.test(ro) && /data-st=\\"vang\\"/.test(ro) && /data-st=\\"don_som\\"/.test(ro) && /<tr data-tv=/.test(ro), 'giữ data-st / data-tv');
+assert(/sf-card sk-ro/.test(ro) && /sf-table sf-table--striped sf-table--compact sf-table--sticky/.test(ro) && /sf-badge sf-badge--/.test(ro), 'thẻ + bảng + huy hiệu dùng thành phần chung');
+assert(/id=\\"skLuotSelect\\" class=\\"sf-select/.test(ro) && /aria-label=\\"Lượt điểm danh\\"/.test(ro), 'ô chọn lượt sf-select + aria-label');
+assert(/aria-label=\\"Chọn tất cả\\"/.test(ro) && /aria-label=\\"Chọn học viên\\"/.test(ro), 'ô tick có aria-label');
+assert(/role=\\"progressbar\\"/.test(ro) && /aria-valuenow/.test(ro), 'thanh tiến độ điểm danh có role/aria');
+assert(/paneError\(pane, 'Tải roster thất bại: '/.test(ro) && /sf-state sf-state--compact/.test(ro), 'trạng thái lỗi (khối lỗi chung paneError, 7.3g) + rỗng');
+assert(!/text-\[1[0-9]px\]|text-\[11px\]|bg-parish-|rounded-lg bg-|text-white|border-parish/.test(ro), 'không còn class Tailwind cũ');
+assert(/data-no-i18n class=\\"sk-ro__name\\"/.test(ro), 'tên học viên data-no-i18n');
+const dc = sk.slice(sk.indexOf('async function doCheckin('), sk.indexOf('function queueOffline('));
+assert(/again\.focus\(\)/.test(dc), 'điểm danh xong trả tiêu điểm');
+for (const s of ['Lượt điểm danh', 'Chọn học viên', 'Chưa có học viên nào trong hoạt động này.']) assert(dic.includes("'" + s + "':'"), 'từ điển có ' + s);
+const c = css.slice(css.indexOf('7.3d1 Sự Kiện'));
+for (const k of ['.sk-ro__bar{', '.sk-ro__sum{', '.sk-ro__acts{', '.sk-chip{', '.sk-offline{']) assert(c.includes(k), 'CSS có ' + k);
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3d1 dùng token');
+console.log('OK su-kien-thanh-vien');

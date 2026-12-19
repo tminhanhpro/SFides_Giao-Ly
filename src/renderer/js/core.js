@@ -195,3 +195,9 @@ window.sfPrompt = function(message){
     input.focus();
   });
 };
+/* 6.3 — mã Giáo Lý (giaoly/02-qr-diem-danh.js…) mở hộp thoại bằng SfidesModal do js/hop-thoai.js cung cấp (nạp SAU core.js và ghi đè tên này).
+   Đây là bản giữ chỗ để hợp đồng tên toàn cục (tools/core-contract.json) đủ ngay từ core.js và để báo lỗi rõ ràng nếu hop-thoai.js chưa được nạp. */
+window.SfidesModal = window.SfidesModal || {
+  open: function(){ throw new Error('SfidesModal not loaded: js/hop-thoai.js must come after core.js'); },
+  depth: function(){ return 0; }
+};

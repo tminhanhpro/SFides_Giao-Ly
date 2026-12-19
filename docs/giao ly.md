@@ -1,6 +1,7 @@
 # SFides — Kế hoạch tách "Lớp Giáo Lý" thành app riêng (Windows + macOS)
 
-> Cập nhật: 17/12/2026 · Trạng thái: **xong đến 7.5; đang 8.1 (workflow macOS, chờ chạy trên GitHub); xong 8.3, 9.1, 9.2 và 9.3; chờ thử bản Windows (6.5)**
+> Cập nhật: 19/12/2026 · **Đổi giao diện (plan_UX): Bước 0–8 xong** — menu trái, sáng/tối, Việt/Anh, tab con Lớp Giáo Lý, co giãn, bàn phím, tương phản, bảng kiểm cuối 8.6, hướng dẫn sử dụng 2 ngôn ngữ 8.7 (xem `docs/ux/KE-HOACH-CHIA-BUOC.md`; hướng dẫn: `HUONG-DAN-SU-DUNG.md`, `HUONG-DAN-SU-DUNG.en.md`). Phím tắt: Alt+1…Alt+6, mũi tên đổi tab con, Esc.
+> Trạng thái giai đoạn đóng gói (ghi từ 17/12/2026): **xong đến 7.6b; đang 8.1 (workflow macOS, chờ chạy trên GitHub); xong 8.3, 9.1, 9.2 và 9.3; chờ thử bản Windows (6.5)**
 > Nguồn: `GIAO_XU.zip` (app QLGX tổng, 1 file HTML ~2,4 MB, dùng Supabase)
 > Ký hiệu: `[x]` đã xong · `[ ]` chưa làm · `[~]` đang làm
 

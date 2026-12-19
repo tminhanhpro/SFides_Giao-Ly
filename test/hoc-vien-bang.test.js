@@ -1,0 +1,21 @@
+'use strict';
+/* 5.5 — bảng học viên: sf-table (đầu bảng cố định, hàng xen màu, bấm hàng), thanh lọc cố định; giữ nguyên data-gl-edit/del/cert/pick và #glPickAll. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const hv = rd('src/renderer/js/giaoly/05-hoc-vien.js'), css = rd('src/renderer/css/components.css'), dict = rd('src/renderer/js/i18n-tu-dien.js'), mau = rd('docs/ux/mau-thanh-phan.html');
+assert(/sf-table sf-table--striped sf-table--sticky/.test(hv) && /sf-table-wrap/.test(hv), 'bảng dùng sf-table: xen màu + đầu bảng cố định, trong sf-table-wrap');
+assert(/sf-table--clickable/.test(hv) && /data-gl-row=/.test(hv), 'hàng bấm được (data-gl-row)');
+['data-gl-edit', 'data-gl-del', 'data-gl-cert', 'data-gl-pick', 'id="glPickAll"', 'id="glStudentBody"', 'id="glBtnAddStudent"', 'id="glBtnCertBatch"', 'id="glBtnPrintQr"', 'id="glBtnPrintStudents"'].forEach(k => assert(hv.includes(k), 'còn nguyên ' + k));
+['glStudentFilter', 'glStudentSearch', 'glStudentZone', 'glStudentGroup', 'glStudentFilterClear'].forEach(k => assert(hv.includes('id="' + k + '"'), 'có ' + k));
+assert(/class="sf-filterbar"[^']*role="search"/.test(hv), 'thanh lọc dùng .sf-filterbar, role=search');
+assert(hv.indexOf('id="glStudentFilter"') < hv.indexOf('id="glStudentBody"'), 'thanh lọc nằm trên (ngoài) vùng bảng');
+assert(/function fold\(/.test(hv) && /normalize\('NFD'\)/.test(hv), 'tìm không phân biệt dấu');
+assert(/openRow/.test(hv) && /\[data-hoso\]/.test(hv) && /closest\('button,a,input,select,textarea,label'\)/.test(hv), 'bấm hàng mở nút Hồ sơ (data-hoso), bỏ qua ô tick/nút');
+assert(/e\.key==='Enter'/.test(hv) && /tabindex="0"/.test(hv), 'bàn phím: Enter/Space mở hồ sơ');
+assert(!/overflow-x-auto"><table class="w-full text-left/.test(hv), 'bảng Tailwind cũ đã bỏ');
+assert(/\.sf-filterbar\{ position:sticky; top:0;/.test(css) && /\.sf-filterbar\[hidden\], \.sf-filterbar \.sf-btn\[hidden\]\{ display:none; \}/.test(css), 'CSS .sf-filterbar dính đầu thẻ, hỗ trợ [hidden]');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('5.5 Thanh lọc'))), 'CSS thanh lọc dùng token');
+assert(mau.includes('sf-filterbar'), 'trang mẫu có thanh lọc');
+['Tìm học viên', 'Tất cả giáo khu', 'Tất cả tổ', 'Xóa lọc', 'Không có học viên khớp bộ lọc.', 'Lọc học viên'].forEach(k => assert(dict.includes("'" + k + "':"), 'từ điển có "' + k + '"'));
+assert(dict.includes('Hiển thị: (\\d+)\\/(\\d+) học viên'), 'từ điển có mẫu "Hiển thị: x/y"');
+console.log('OK hoc-vien-bang');

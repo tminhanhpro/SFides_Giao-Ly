@@ -1,0 +1,20 @@
+'use strict';
+/* 7.3b — Sự Kiện › tab Tổng Quan dùng .sf-card / .sf-btn / .sf-input / .sf-state; giữ id cũ; chống gửi tin đôi. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css');
+const ov = sk.slice(sk.indexOf('async function renderOverviewTab('), sk.indexOf('var NOTICE_LABEL_MAP'));
+for (const id of ['skBtnSendNotice', 'skNoteInput', 'skNoteSend']) assert(ov.includes('id=\\"' + id + '\\"'), 'giữ id #' + id);
+assert(/sf-card sk-ov__card/.test(ov) && /sf-card__header/.test(ov) && /sf-card__title/.test(ov), 'thẻ dùng sf-card');
+assert(/sf-btn sf-btn--primary sf-btn--sm/.test(ov) && /id=\\"skNoteSend\\" class=\\"sf-btn sf-btn--primary\\"/.test(ov), 'nút dùng sf-btn');
+assert(/id=\\"skNoteInput\\"[^>]*class=\\"sf-input\\"/.test(ov) && /aria-label=\\"Nhắn cho cả nhóm…\\"/.test(ov), 'ô nhập sf-input + aria-label');
+assert(/sf-state sf-state--compact/.test(ov), 'trạng thái rỗng dùng sf-state');
+assert(/aria-labelledby=\\"skOvDescT\\"/.test(ov) && /aria-labelledby=\\"skOvNoticeT\\"/.test(ov) && /aria-labelledby=\\"skOvBoardT\\"/.test(ov), 'mỗi thẻ có nhãn aria');
+assert(!/text-\[18px\]|bg-parish-|rounded-lg bg-|text-white|border-parish/.test(ov), 'không còn class Tailwind cũ');
+assert(/sending/.test(ov) && /aria-busy/.test(ov) && /isComposing/.test(ov), 'chống gửi đôi + không gửi khi đang gõ Telex/VNI');
+assert(/data-no-i18n>'\+esc\(n\.noi_dung\)/.test(ov) && /data-no-i18n>'\+esc\(row\.mo_ta\)/.test(ov), 'nội dung người nhập giữ data-no-i18n');
+assert(/giao_ly_su_kien_bang_tin/.test(ov) && /sk_notify_parents|openSendNoticeModal/.test(ov), 'giữ truy vấn / hộp gửi thông báo');
+const c = css.slice(css.indexOf('7.3b Sự Kiện'));
+for (const k of ['.sk-ov{', '.sk-ov__top{', '.sk-log__row{', '.sk-note-form{', '.sk-note{']) assert(c.includes(k), 'CSS có ' + k);
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3b dùng token');
+console.log('OK su-kien-tong-quan');

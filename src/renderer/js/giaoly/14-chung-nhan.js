@@ -38,10 +38,7 @@
      được hay không (writeLogsWithRetry chạy SAU khi đã in/lưu PDF xong, không chặn). */
   function isCertStaff(){ return isAdminBHG() || hasRole('truong_khu','truong_ban_giao_ly','pho_ban_giao_ly','giao_ly_vien'); }
 
-  var LABEL   = 'mb-1 block text-[12px] font-semibold text-muted-foreground';
-  var INPUT   = 'h-10 w-full rounded-md border border-parish-border bg-transparent px-3 text-[15px] outline-none focus:border-parish-blue';
   var BTN_MAIN= 'inline-flex items-center justify-center h-10 rounded-md bg-parish-blue px-4 text-[14px] font-semibold text-white hover:opacity-90';
-  var BTN_SEC = 'inline-flex items-center justify-center h-10 rounded-md border border-parish-border px-4 text-[14px] font-semibold hover:bg-foreground/5';
 
   /* ---- Bí tích đã ghi nhận trên hồ sơ — lặp lại tối thiểu từ SAC_KEYS của Sổ Giáo Xứ, chỉ để
      cảnh báo mềm, không phải logic nghiệp vụ trùng lặp (đúng tiền lệ esc()/sb()/... lặp lại). ---- */
@@ -147,7 +144,7 @@
       : '';
     var addrLine = address ? ' <span style="font-size:11px;font-style:italic;">('+esc(address)+')</span>' : '';
     return ''
-      +'<div class="gxCertPage"><div class="gxCertFrame">'
+      +'<div class="gxCertPage" data-no-i18n><div class="gxCertFrame">'
         +'<div class="gxCertCorner gxCertCornerTL"></div><div class="gxCertCorner gxCertCornerTR"></div>'
         +'<div class="gxCertCorner gxCertCornerBL"></div><div class="gxCertCorner gxCertCornerBR"></div>'
         +'<div class="gxCertInner">'
@@ -179,28 +176,32 @@
     window.openPrintView({ bodyHtml: arr.join(''), rawBody: true, pageSize: 'A4 landscape' });
   };
 
-  /* ---- Modal cấp giấy: 2 bước trong CÙNG 1 modal (đổi hidden/hiện, không tạo 2 modal riêng). ---- */
-  function ensureModal(){
-    if(D.getElementById('gxCertModal')) return;
-    var d = D.createElement('div');
-    d.innerHTML = (''
-      +'<div id="gxCertModal" class="fixed inset-0 z-[9500] hidden items-center justify-center bg-black/50 p-4">'
-        +'<div id="gxCertBox" class="w-full max-w-lg rounded-lg bg-parish-surface shadow-xl max-h-[92vh] overflow-y-auto">'
-          +'<div class="flex items-center justify-between border-b border-parish-border p-4">'
-            +'<h3 class="text-[16px] font-bold text-parish-blue">🏅 Cấp Giấy Chứng Nhận</h3>'
-            +'<button type="button" id="gxCertCloseBtn" class="text-[22px] leading-none text-muted-foreground hover:text-foreground">&times;</button>'
-          +'</div>'
-          +'<div id="gxCertStep1" class="space-y-3 p-5"></div>'
-          +'<div id="gxCertStep2" class="hidden space-y-3 p-5"></div>'
-        +'</div>'
-      +'</div>').trim();
-    D.body.appendChild(d.firstElementChild);
-    D.getElementById('gxCertCloseBtn').addEventListener('click', closeModal);
+  /* ---- Hộp cấp giấy (6.6a): .sf-modal dùng SfidesModal (6.1). 2 bước trong CÙNG 1 hộp (đổi hidden, không tạo 2 hộp): bước 1 cỡ vừa,
+     bước 2 (xem trước) cỡ rất lớn. Chân hộp luôn thấy; lỗi hiện ngay dưới ô; không đóng khi bấm nền mờ, chỉ đóng bằng Esc / ✕ / Hủy. ---- */
+  var MODAL = null;
+  function modalBox(){ return (MODAL && !MODAL._closed) ? MODAL : null; }
+  function hid(el, h){ if(el) el.hidden = !!h; return el; }
+  function showErr(id, t){ var e = D.getElementById(id); if(!e) return; e.textContent = t || ''; e.hidden = !t; }
+  function alertHtml(kind, inner){ return '<div class="sf-alert sf-alert--'+kind+'" role="'+(kind==='error'?'alert':'status')+'"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body">'+inner+'</div></div>'; }
+  function setSize(box, big){ box.classList.toggle('sf-modal--md', !big); box.classList.toggle('sf-modal--xl', !!big); }
+  function setFoot(html){ var f = D.getElementById('gxCertFoot'); if(f) f.innerHTML = html; }
+  function focusEl(sel){ var root = D.getElementById('gxCertModal'), e = typeof sel === 'string' ? (root && root.querySelector(sel)) : sel; if(e && e.focus){ try{ e.focus({ preventScroll:true }); }catch(_){ } } }
+  function openShell(){
+    if(MODAL && MODAL._h) MODAL._h.close('replace');
+    var box = D.createElement('div');
+    box.id = 'gxCertModal'; box.className = 'sf-modal__box sf-modal--md';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','gxCertModalHeading');
+    box.innerHTML = ''
+      +'<header class="sf-modal__header"><h2 id="gxCertModalHeading" class="sf-modal__title">🏅 Cấp Giấy Chứng Nhận</h2>'
+        +'<button type="button" id="gxCertCloseBtn" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'
+      +'<div class="sf-modal__body" id="gxCertBox" data-body><div id="gxCertStep1"></div><div id="gxCertStep2" hidden></div></div>'
+      +'<footer class="sf-modal__footer" id="gxCertFoot" data-foot></footer>';
+    var h = window.SfidesModal.open(box, { onClose:function(){ box._closed = true; if(MODAL === box){ MODAL = null; CTX = null; } } });
+    box._h = h; MODAL = box;
+    D.getElementById('gxCertCloseBtn').onclick = function(){ h.close('x'); };
+    return box;
   }
-  function closeModal(){
-    var m = D.getElementById('gxCertModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); }
-    CTX = null;
-  }
+  function closeModal(){ if(MODAL && MODAL._h) MODAL._h.close('code'); CTX = null; }
 
   var CTX = null; /* { people:[{__source,recordId,fullName,saintName,birthDate,gender,sacraments,__danhXung,__include}], typeCodes:[...], secondPerson } */
 
@@ -212,10 +213,11 @@
     return out.length ? out : (activeTypes()[0] ? [activeTypes()[0]] : []);
   }
 
-  function renderStep1(){
-    var box = D.getElementById('gxCertBox'); if(box) box.className = 'w-full max-w-lg rounded-lg bg-parish-surface shadow-xl max-h-[92vh] overflow-y-auto';
-    D.getElementById('gxCertStep1').classList.remove('hidden');
-    D.getElementById('gxCertStep2').classList.add('hidden');
+  /* focusSel: chọn phần tử cần trả focus sau khi vẽ lại (hàm nhận hoặc chuỗi selector trong hộp); focusCode: mã loại vừa tick */
+  function renderStep1(focusSel, focusCode){
+    var box = modalBox(); if(!box || !CTX) return;
+    setSize(box, false);
+    hid(D.getElementById('gxCertStep2'), true); hid(D.getElementById('gxCertStep1'), false);
     var active = activeTypes();
     var types = selectedTypes();
     var batch = CTX.people.length > 1;
@@ -223,50 +225,59 @@
     if(!batch){
       var missing = types.filter(function(t){ return t.sacrament_key && !hasSacrament(CTX.people[0].sacraments, t.sacrament_key); });
       if(missing.length){
-        warn = '<p class="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">⚠️ Chưa ghi nhận đã lãnh '+missing.map(function(t){ return esc(SAC_LABELS[t.sacrament_key]||''); }).join(', ')+' trong hồ sơ — vẫn có thể tiếp tục nếu chắc chắn.</p>';
+        warn = alertHtml('warning', 'Chưa ghi nhận đã lãnh '+missing.map(function(t){ return esc(SAC_LABELS[t.sacrament_key]||''); }).join(', ')+' trong hồ sơ — vẫn có thể tiếp tục nếu chắc chắn.');
       }
     }
-    var middleHtml;
-    if(batch){
-      middleHtml = '<div><span class="'+LABEL+'">Danh sách sẽ cấp giấy ('+CTX.people.length+' người)</span>'
-        +'<div class="max-h-40 overflow-y-auto rounded-md border border-parish-border p-2 space-y-1">'
-        + CTX.people.map(function(p,i){
-            return '<label class="flex items-center gap-2 text-[13px]"><input type="checkbox" data-cert-pick="'+i+'" '+(p.__include!==false?'checked':'')+'> '+esc(p.fullName||'')+'</label>';
-          }).join('')
-        +'</div></div>';
-    } else {
-      middleHtml = ''
-        +'<label class="block"><span class="'+LABEL+'">Danh xưng</span>'
-          +'<select id="gxCertDanhXung" class="'+INPUT+'">'
-            + ['Em','Anh','Chị'].map(function(x){ return '<option '+(x===CTX.people[0].__danhXung?'selected':'')+'>'+x+'</option>'; }).join('')
-          +'</select></label>'
-        +'<p class="text-[13px] text-muted-foreground">'+esc(CTX.people[0].fullName||'')+'</p>';
-    }
-    var secondPersonField = types.some(function(t){ return t.show_second_person; })
-      ? '<label class="block"><span class="'+LABEL+'">Người phối ngẫu (không bắt buộc, có thể để trống viết tay sau)</span><input id="gxCertSecondPerson" class="'+INPUT+'" value="'+esc(CTX.secondPerson||'')+'"></label>'
-      : '';
     var selectedCodes = types.map(function(t){ return t.code; });
-    D.getElementById('gxCertStep1').innerHTML = ''
-      +'<div><span class="'+LABEL+'">Loại Chứng Nhận (chọn 1 hoặc nhiều — chọn nhiều sẽ gộp chung vào 1 giấy)</span>'
-        +'<div class="max-h-36 overflow-y-auto rounded-md border border-parish-border p-2 space-y-1">'
-        + active.map(function(t){
-            return '<label class="flex items-center gap-2 text-[13px]"><input type="checkbox" data-cert-type="'+esc(t.code)+'" '+(selectedCodes.indexOf(t.code)>=0?'checked':'')+'> '+esc(t.display_name)+'</label>';
-          }).join('')
-        +'</div></div>'
-      + middleHtml
-      + warn
-      + secondPersonField
-      + '<div class="flex gap-3 pt-2">'
-        + '<button type="button" id="gxCertCancelBtn" class="'+BTN_SEC+' flex-1">Hủy</button>'
-        + '<button type="button" id="gxCertPreviewBtn" class="'+BTN_MAIN+' flex-1">Xem trước</button>'
-      +'</div>';
+    var typeSec = ''
+      +'<section class="sf-form-section" aria-labelledby="gxCertSecType">'
+        +'<h3 class="sf-form-section__title" id="gxCertSecType">Loại Chứng Nhận</h3>'
+        +'<p class="sf-field__hint sf-cert__hint" id="gxCertTypeHint">Chọn 1 hoặc nhiều — chọn nhiều sẽ gộp chung vào 1 giấy</p>'
+        +'<div class="sf-check-group sf-cert__list" role="group" aria-labelledby="gxCertSecType" aria-describedby="gxCertTypeHint gxCertTypeErr">'
+          + active.map(function(t){
+              return '<label class="sf-check"><input type="checkbox" class="sf-check__input" data-cert-type="'+esc(t.code)+'"'+(selectedCodes.indexOf(t.code)>=0?' checked':'')+'><span>'+esc(t.display_name)+'</span></label>';
+            }).join('')
+        +'</div>'
+        +'<p class="sf-field__error" id="gxCertTypeErr" role="alert" hidden></p>'
+      +'</section>';
+    var whoSec;
+    var secondPerson = types.some(function(t){ return t.show_second_person; })
+      ? '<div class="sf-field sf-cert__field"><label class="sf-label" for="gxCertSecondPerson">Người phối ngẫu (không bắt buộc, có thể để trống viết tay sau)</label><input id="gxCertSecondPerson" class="sf-input" value="'+esc(CTX.secondPerson||'')+'"></div>'
+      : '';
+    if(batch){
+      whoSec = ''
+        +'<section class="sf-form-section" aria-labelledby="gxCertSecWho">'
+          +'<h3 class="sf-form-section__title" id="gxCertSecWho">Danh sách sẽ cấp giấy ('+CTX.people.length+' người)</h3>'
+          +'<div class="sf-check-group sf-cert__list" role="group" aria-labelledby="gxCertSecWho" aria-describedby="gxCertPickErr">'
+            + CTX.people.map(function(p,i){
+                return '<label class="sf-check"><input type="checkbox" class="sf-check__input" data-cert-pick="'+i+'"'+(p.__include!==false?' checked':'')+'><span data-no-i18n>'+esc(p.fullName||'')+'</span></label>';
+              }).join('')
+          +'</div>'
+          +'<p class="sf-field__error" id="gxCertPickErr" role="alert" hidden></p>'
+          + secondPerson
+        +'</section>';
+    } else {
+      whoSec = ''
+        +'<section class="sf-form-section" aria-labelledby="gxCertSecWho">'
+          +'<h3 class="sf-form-section__title" id="gxCertSecWho">Người nhận</h3>'
+          +'<p class="sf-cert__who" data-no-i18n>'+esc(CTX.people[0].fullName||'')+'</p>'
+          +'<div class="sf-field"><label class="sf-label" for="gxCertDanhXung">Danh xưng</label>'
+            +'<select id="gxCertDanhXung" class="sf-select">'
+              + ['Em','Anh','Chị'].map(function(x){ return '<option '+(x===CTX.people[0].__danhXung?'selected':'')+'>'+x+'</option>'; }).join('')
+            +'</select></div>'
+          + secondPerson
+        +'</section>';
+    }
+    D.getElementById('gxCertStep1').innerHTML = warn + typeSec + whoSec;
+    setFoot('<button type="button" id="gxCertCancelBtn" class="sf-btn sf-btn--secondary">Hủy</button>'
+          + '<button type="button" id="gxCertPreviewBtn" class="sf-btn sf-btn--primary">Xem trước</button>');
     ic();
-    Array.prototype.forEach.call(D.querySelectorAll('[data-cert-type]'), function(cb){
+    Array.prototype.forEach.call(D.querySelectorAll('#gxCertModal [data-cert-type]'), function(cb){
       cb.addEventListener('change', function(){
-        var checked = Array.prototype.slice.call(D.querySelectorAll('[data-cert-type]:checked')).map(function(x){ return x.getAttribute('data-cert-type'); });
-        if(!checked.length){ cb.checked = true; T('Cần chọn ít nhất 1 loại chứng nhận.','warning'); return; }
+        var checked = Array.prototype.slice.call(D.querySelectorAll('#gxCertModal [data-cert-type]:checked')).map(function(x){ return x.getAttribute('data-cert-type'); });
+        if(!checked.length){ cb.checked = true; cb.setAttribute('aria-invalid','true'); showErr('gxCertTypeErr','Cần chọn ít nhất 1 loại chứng nhận.'); return; }
         CTX.typeCodes = checked;
-        renderStep1();
+        renderStep1(null, cb.getAttribute('data-cert-type'));
       });
     });
     D.getElementById('gxCertCancelBtn').addEventListener('click', closeModal);
@@ -274,12 +285,18 @@
     if(!batch){
       D.getElementById('gxCertDanhXung').addEventListener('change', function(){ CTX.people[0].__danhXung = this.value; });
     } else {
-      Array.prototype.forEach.call(D.querySelectorAll('[data-cert-pick]'), function(cb){
-        cb.addEventListener('change', function(){ CTX.people[parseInt(cb.getAttribute('data-cert-pick'),10)].__include = cb.checked; });
+      Array.prototype.forEach.call(D.querySelectorAll('#gxCertModal [data-cert-pick]'), function(cb){
+        cb.addEventListener('change', function(){
+          CTX.people[parseInt(cb.getAttribute('data-cert-pick'),10)].__include = cb.checked;
+          if(cb.checked) showErr('gxCertPickErr','');
+        });
       });
     }
     var spInput = D.getElementById('gxCertSecondPerson');
     if(spInput) spInput.addEventListener('input', function(){ CTX.secondPerson = this.value; });
+    if(focusCode != null){
+      focusEl(Array.prototype.filter.call(D.querySelectorAll('#gxCertModal [data-cert-type]'), function(x){ return x.getAttribute('data-cert-type') === focusCode; })[0]);
+    } else if(focusSel){ focusEl(focusSel); }
   }
 
   /* [FIX_PLAN_2 JS-58] certificate_logs được ghi cho MỌI lần in/lưu PDF (writeLogs(), phía dưới)
@@ -310,47 +327,49 @@
     return out;
   }
   async function onPreview(){
-    var people = CTX.people.filter(function(p){ return p.__include !== false; });
-    if(!people.length){ T('Chưa chọn người nào.','warning'); return; }
+    var ctx = CTX, box = modalBox(); if(!ctx || !box) return;
+    var pvBtn = D.getElementById('gxCertPreviewBtn'); if(pvBtn && pvBtn.disabled) return;
+    var people = ctx.people.filter(function(p){ return p.__include !== false; });
+    if(!people.length){ showErr('gxCertPickErr','Chưa chọn người nào.'); focusEl('[data-cert-pick]'); return; }
     var types = selectedTypes();
-    if(!types.length){ T('Chưa chọn loại chứng nhận nào.','warning'); return; }
-    people.forEach(function(p){ if(!p.__danhXung) p.__danhXung = suggestTitle(p); if(types.some(function(t){return t.show_second_person;})) p.__secondPerson = CTX.secondPerson||''; });
+    if(!types.length){ showErr('gxCertTypeErr','Chưa chọn loại chứng nhận nào.'); focusEl('[data-cert-type]'); return; }
+    if(pvBtn){ pvBtn.disabled = true; pvBtn.setAttribute('aria-busy','true'); }
+    people.forEach(function(p){ if(!p.__danhXung) p.__danhXung = suggestTitle(p); if(types.some(function(t){return t.show_second_person;})) p.__secondPerson = ctx.secondPerson||''; });
     ensureCertStyle();
     var htmls = people.map(function(p){ return buildCertHtml(types, p); });
-    CTX.__previewHtmls = htmls; CTX.__previewPeople = people; CTX.__previewTypes = types;
+    ctx.__previewHtmls = htmls; ctx.__previewPeople = people; ctx.__previewTypes = types;
     var already = await checkAlreadyIssued(types, people);
+    if(box._closed || CTX !== ctx) return; /* hộp đã đóng trong lúc tra nhật ký: không vẽ tiếp */
     var dupLines = [];
     people.forEach(function(p){
       types.forEach(function(t){
         var key = (p.__source||'out_parish')+':'+p.recordId+':'+t.code;
-        if(already[key]) dupLines.push(esc(p.fullName||'')+' — '+esc(t.display_name)+' (đã cấp ngày '+vn(already[key])+')');
+        if(already[key]) dupLines.push('<li><span data-no-i18n>'+esc(p.fullName||'')+'</span> — <span>'+esc(t.display_name)+'</span> (<span>đã cấp ngày</span> '+vn(already[key])+')</li>');
       });
     });
     var dupWarn = dupLines.length
-      ? '<p class="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[12.5px] text-amber-800">⚠️ ĐÃ TỪNG CẤP GIẤY trước đó cho: '+dupLines.join('; ')+'. Vẫn có thể tiếp tục nếu chắc chắn cần cấp lại (thất lạc, in lại...).</p>'
+      ? alertHtml('warning', '<strong>ĐÃ TỪNG CẤP GIẤY trước đó cho:</strong><ul class="sf-cert__dups">'+dupLines.join('')+'</ul><span>Vẫn có thể tiếp tục nếu chắc chắn cần cấp lại (thất lạc, in lại...).</span>')
       : '';
-    var box = D.getElementById('gxCertBox'); if(box) box.className = 'w-full max-w-4xl rounded-lg bg-parish-surface shadow-xl max-h-[92vh] overflow-y-auto';
-    D.getElementById('gxCertStep1').classList.add('hidden');
-    var s2 = D.getElementById('gxCertStep2');
-    s2.classList.remove('hidden');
+    setSize(box, true);
+    hid(D.getElementById('gxCertStep1'), true);
+    var s2 = hid(D.getElementById('gxCertStep2'), false);
     s2.innerHTML = ''
-      + '<div class="rounded-md border border-parish-border bg-[#f4f1e8] p-2" style="max-height:60vh;overflow-y:auto;">'
-      + htmls.map(function(h){ return '<div style="margin-bottom:10px;">'+h+'</div>'; }).join('')
-      + '</div>'
       + dupWarn
-      + '<p class="text-[12px] text-muted-foreground">Các dòng để trống (chủ tế, cha mẹ đỡ đầu, ngày cấp, chữ ký, con dấu...) sẽ được điền tay sau khi in.</p>'
-      + '<div class="flex gap-3 pt-2">'
-        + '<button type="button" id="gxCertBackBtn" class="'+BTN_SEC+' flex-1">← Quay lại</button>'
-        + '<button type="button" id="gxCertPrintBtn" class="'+BTN_MAIN+' flex-1">🖨️ In</button>'
-        + '<button type="button" id="gxCertPdfBtn" class="'+BTN_MAIN+' flex-1">💾 Lưu PDF</button>'
-      +'</div>';
-    D.getElementById('gxCertBackBtn').addEventListener('click', function(){
-      var box2 = D.getElementById('gxCertBox'); if(box2) box2.className = 'w-full max-w-lg rounded-lg bg-parish-surface shadow-xl max-h-[92vh] overflow-y-auto';
-      D.getElementById('gxCertStep2').classList.add('hidden');
-      D.getElementById('gxCertStep1').classList.remove('hidden');
-    });
+      + '<section class="sf-form-section" aria-labelledby="gxCertSecPrev">'
+        + '<h3 class="sf-form-section__title" id="gxCertSecPrev">Xem trước</h3>'
+        + '<div class="sf-cert__preview" tabindex="0" role="region" aria-labelledby="gxCertSecPrev">'
+          + htmls.map(function(h){ return '<div class="sf-cert__page">'+h+'</div>'; }).join('')
+        + '</div>'
+        + '<p class="sf-field__hint sf-cert__note">Các dòng để trống (chủ tế, cha mẹ đỡ đầu, ngày cấp, chữ ký, con dấu...) sẽ được điền tay sau khi in.</p>'
+      + '</section>';
+    setFoot('<button type="button" id="gxCertBackBtn" class="sf-btn sf-btn--secondary">← Quay lại</button>'
+          + '<button type="button" id="gxCertPdfBtn" class="sf-btn sf-btn--secondary">💾 Lưu PDF</button>'
+          + '<button type="button" id="gxCertPrintBtn" class="sf-btn sf-btn--primary">🖨️ In</button>');
+    D.getElementById('gxCertBackBtn').addEventListener('click', function(){ renderStep1('#gxCertPreviewBtn'); });
     D.getElementById('gxCertPrintBtn').addEventListener('click', onPrintConfirm);
     D.getElementById('gxCertPdfBtn').addEventListener('click', onPdfConfirm);
+    D.getElementById('gxCertBox').scrollTop = 0;
+    focusEl('.sf-cert__preview');
   }
 
   /* [VÁ #14] Tách "In / Lưu PDF" thành 2 nút riêng theo yêu cầu chủ dự án: "In" giữ nguyên hành
@@ -360,29 +379,36 @@
      xuống" trong cài đặt trình duyệt — đây là giới hạn của giải pháp không-server đã chốt từ Bước
      13 (BUOC_13_GIAY_CHUNG_NHAN.md), không có cách nào ép trình duyệt luôn hiện hộp thoại chọn nơi
      lưu bằng JavaScript thuần. */
+  function closeIf(box){ if(box && !box._closed && box._h) box._h.close('code'); }
   async function onPrintConfirm(){
-    /* [FIX_PLAN_2 JS-58] Trước đây không khoá nút "In" (khác onPdfConfirm() ngay bên dưới đã có
-       disabled) — bấm đúp trong khoảng thời gian ngắn trước khi closeModal() dọn DOM ghi 2 dòng
+    /* [FIX_PLAN_2 JS-58] Khoá nút "In" ngay khi bấm — bấm đúp trước khi hộp đóng sẽ ghi 2 dòng
        certificate_logs cho đúng 1 lần cấp giấy. */
+    var ctx = CTX, box = modalBox(); if(!ctx || !box) return;
     var btn = D.getElementById('gxCertPrintBtn');
     if(btn && btn.disabled) return;
     if(btn) btn.disabled = true;
-    window.gxCertPrint(CTX.__previewHtmls);
-    /* [FIX_PLAN JS-15] Chụp types/people TRƯỚC khi closeModal() xoá sạch CTX — writeLogsWithRetry()
-       chạy nền, không chặn đóng modal, tự hiện hộp thoại "Thử Lại" nếu ghi nhật ký thất bại. */
-    writeLogsWithRetry(CTX.__previewTypes, CTX.__previewPeople);
-    closeModal();
+    window.gxCertPrint(ctx.__previewHtmls);
+    /* [FIX_PLAN JS-15] types/people đã nằm trong ctx (đóng hộp xoá CTX) — writeLogsWithRetry() chạy nền,
+       không chặn đóng hộp, tự hiện hộp thoại "Thử Lại" nếu ghi nhật ký thất bại. */
+    writeLogsWithRetry(ctx.__previewTypes, ctx.__previewPeople);
+    closeIf(box);
   }
   async function onPdfConfirm(){
+    var ctx = CTX, box = modalBox(); if(!ctx || !box) return;
     if(typeof window.html2pdf !== 'function'){ T('Chưa tải xong thư viện PDF, vui lòng thử lại sau giây lát hoặc dùng nút In.','warning'); return; }
-    var btn = D.getElementById('gxCertPdfBtn');
-    if(btn){ btn.disabled = true; btn.textContent = 'Đang xuất PDF...'; }
+    var btn = D.getElementById('gxCertPdfBtn'), pb = D.getElementById('gxCertPrintBtn');
+    if(btn && btn.disabled) return;
+    if(btn){ btn.disabled = true; btn.setAttribute('aria-busy','true'); btn.textContent = 'Đang xuất PDF...'; }
+    if(pb) pb.disabled = true;
     try{
-      await window.gxCertSavePdf(CTX.__previewHtmls);
-      writeLogsWithRetry(CTX.__previewTypes, CTX.__previewPeople);
-      closeModal();
+      await window.gxCertSavePdf(ctx.__previewHtmls);
+      writeLogsWithRetry(ctx.__previewTypes, ctx.__previewPeople);
+      closeIf(box);
     }catch(ex){ T('Xuất PDF lỗi: '+(ex&&ex.message?ex.message:ex),'error'); }
-    finally{ if(btn){ btn.disabled = false; btn.textContent = '💾 Lưu PDF'; } }
+    finally{
+      if(btn && D.contains(btn)){ btn.disabled = false; btn.removeAttribute('aria-busy'); btn.textContent = '💾 Lưu PDF'; }
+      if(pb && D.contains(pb)) pb.disabled = false;
+    }
   }
   /* [VÁ #15 — lần 2] "position:fixed;z-index:-1" (bản vá trước, theo đúng mẫu gxLedgerExportPdf)
      VẪN ra PDF trắng trên trình duyệt thật — đúng cảnh báo đã có sẵn trong chính file này ở
@@ -503,13 +529,12 @@
   /* ---- Điểm vào dùng chung — luôn tự tải dữ liệu THẬT theo id từ CSDL, không phụ thuộc cache
      nội bộ của Sổ Giáo Xứ/Lớp Giáo Lý (giảm tối đa mức độ đụng chạm sang 2 module đó — đúng R1). ---- */
   function openWith(people){
-    ensureModal();
     loadTypes().then(function(){
       if(!activeTypes().length){ T('Chưa có Loại Chứng Nhận nào đang bật — vào Cấu Hình để thêm.','warning'); return; }
       people.forEach(function(p){ p.__danhXung = suggestTitle(p); p.__include = true; });
+      openShell(); /* mở lại khi đang mở: hộp cũ bị thay, luôn chỉ 1 hộp */
       CTX = { people: people, typeCodes: [activeTypes()[0].code], secondPerson: '' };
-      renderStep1();
-      var m = D.getElementById('gxCertModal'); m.classList.remove('hidden'); m.classList.add('flex');
+      renderStep1('[data-cert-type]');
       ic();
     });
   }
@@ -636,45 +661,59 @@
     });
   }
 
-  function ensureTypeFormModal(){
-    if(D.getElementById('gxCertTypeFormModal')) return;
-    var d = D.createElement('div');
-    d.innerHTML = (''
-      +'<div id="gxCertTypeFormModal" class="fixed inset-0 z-[9600] hidden items-center justify-center bg-black/50 p-4">'
-        +'<div class="w-full max-w-lg rounded-lg bg-parish-surface shadow-xl max-h-[92vh] overflow-y-auto">'
-          +'<div class="flex items-center justify-between border-b border-parish-border p-4">'
-            +'<h3 id="gxCertFormTitle" class="text-[16px] font-bold text-parish-blue">Thêm Loại Chứng Nhận</h3>'
-            +'<button type="button" id="gxCertFormCloseBtn" class="text-[22px] leading-none text-muted-foreground hover:text-foreground">&times;</button>'
-          +'</div>'
-          +'<form id="gxCertTypeForm" class="space-y-3 p-5">'
-            +'<label class="block"><span class="'+LABEL+'">Tên hiển thị (trong danh sách chọn) *</span><input required id="ctfName" class="'+INPUT+'" placeholder="VD: Rửa Tội Trẻ Sơ Sinh"></label>'
-            +'<label class="block"><span class="'+LABEL+'">Tiêu đề in trên giấy *</span><input required id="ctfTitle" class="'+INPUT+'" placeholder="VD: GIẤY CHỨNG NHẬN BÍ TÍCH RỬA TỘI"></label>'
-            +'<label class="block"><span class="'+LABEL+'">Dòng phụ tiếng Anh (không bắt buộc)</span><input id="ctfEn" class="'+INPUT+'" placeholder="VD: Baptism Certificate"></label>'
-            +'<label class="block"><span class="'+LABEL+'">Câu mô tả đã hoàn thành *</span><textarea required id="ctfCompletion" class="'+INPUT+' min-h-[64px]" placeholder="VD: Đã lãnh nhận Bí Tích Rửa Tội"></textarea></label>'
-            +'<label class="flex items-center gap-2 text-[13px]"><input type="checkbox" id="ctfSponsor"> In dòng "Cha mẹ đỡ đầu"</label>'
-            +'<label class="flex items-center gap-2 text-[13px]"><input type="checkbox" id="ctfSecond"> In dòng "Người phối ngẫu" (dùng cho Hôn Phối)</label>'
-            +'<label class="flex items-center gap-2 text-[13px]"><input type="checkbox" id="ctfActive" checked> Đang bật (hiện trong danh sách chọn)</label>'
-            +'<label class="block"><span class="'+LABEL+'">Thứ tự hiển thị</span><input type="number" id="ctfSort" class="'+INPUT+'" value="9"></label>'
-            +'<div class="flex gap-3 pt-2">'
-              +'<button type="button" id="ctfCancelBtn" class="'+BTN_SEC+' flex-1">Hủy</button>'
-              +'<button type="submit" class="'+BTN_MAIN+' flex-1">Lưu</button>'
-            +'</div>'
-          +'</form>'
-        +'</div>'
-      +'</div>').trim();
-    D.body.appendChild(d.firstElementChild);
-    D.getElementById('gxCertFormCloseBtn').addEventListener('click', closeTypeForm);
-    D.getElementById('ctfCancelBtn').addEventListener('click', closeTypeForm);
-    D.getElementById('gxCertTypeForm').addEventListener('submit', onSubmitTypeForm);
+  /* ---- 6.6b1: form "Loại Chứng Nhận" — .sf-modal cỡ vừa dùng SfidesModal (6.1): đầu hộp + ✕, thân 3 nhóm, chân Hủy / Lưu cố định;
+     lỗi báo ngay dưới từng ô bắt buộc; chống bấm Lưu hai lần; hộp dựng lúc mở và gỡ lúc đóng (id cũ giữ nguyên). ---- */
+  var TFORM = null, FORM_EDIT_ID = null;
+  var CTF_IDS = { name:'ctfName', title:'ctfTitle', completion:'ctfCompletion' };
+  var CTF_MSG = { name:'Cần nhập tên hiển thị.', title:'Cần nhập tiêu đề in trên giấy.', completion:'Cần nhập câu mô tả đã hoàn thành.' };
+  function ctfField(key, id, label, req, ctl){
+    return '<div class="sf-field"><label class="sf-label'+(req?' sf-label--req':'')+'" for="'+id+'">'+label+'</label>'+ctl
+      +(req ? '<p class="sf-field__error" id="ctfErr_'+key+'" data-err-for="'+key+'" role="alert" hidden></p>' : '')+'</div>';
   }
-  function closeTypeForm(){
-    var m = D.getElementById('gxCertTypeFormModal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); }
-    FORM_EDIT_ID = null;
+  function ctfSetErr(key, msg){
+    var e = D.getElementById('ctfErr_'+key), c = D.getElementById(CTF_IDS[key]);
+    if(e){ e.textContent = msg || ''; e.hidden = !msg; }
+    if(c){ if(msg) c.setAttribute('aria-invalid','true'); else c.removeAttribute('aria-invalid'); }
   }
-  var FORM_EDIT_ID = null;
+  function ctfClearAll(){
+    Object.keys(CTF_IDS).forEach(function(k){ ctfSetErr(k, ''); });
+    var g = D.getElementById('ctfSaveErr'); if(g){ g.textContent = ''; g.hidden = true; }
+  }
+  function closeTypeForm(){ var m = TFORM || D.getElementById('gxCertTypeFormModal'); if(m && m._h) m._h.close('code'); }
   function openTypeForm(t){
-    ensureTypeFormModal();
+    if(TFORM && TFORM._h && !TFORM._closed) TFORM._h.close('replace');
     FORM_EDIT_ID = t ? t.id : null;
+    var box = D.createElement('div');
+    box.id = 'gxCertTypeFormModal'; box.className = 'sf-modal__box sf-modal--md';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','gxCertFormTitle');
+    box.innerHTML = ''
+      +'<header class="sf-modal__header"><h2 id="gxCertFormTitle" class="sf-modal__title"></h2>'
+        +'<button type="button" id="gxCertFormCloseBtn" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'
+      +'<form id="gxCertTypeForm" class="sf-modal__body" data-body novalidate>'
+        +'<section class="sf-form-section" aria-labelledby="ctfSecPaper"><h3 class="sf-form-section__title" id="ctfSecPaper">Nội dung trên giấy</h3>'
+          + ctfField('name','ctfName','Tên hiển thị (trong danh sách chọn)',true,'<input id="ctfName" class="sf-input" autocomplete="off" aria-describedby="ctfErr_name" placeholder="VD: Rửa Tội Trẻ Sơ Sinh">')
+          + ctfField('title','ctfTitle','Tiêu đề in trên giấy',true,'<input id="ctfTitle" class="sf-input" autocomplete="off" aria-describedby="ctfErr_title" placeholder="VD: GIẤY CHỨNG NHẬN BÍ TÍCH RỬA TỘI">')
+          + ctfField('en','ctfEn','Dòng phụ tiếng Anh (không bắt buộc)',false,'<input id="ctfEn" class="sf-input" autocomplete="off" placeholder="VD: Baptism Certificate">')
+          + ctfField('completion','ctfCompletion','Câu mô tả đã hoàn thành',true,'<textarea id="ctfCompletion" class="sf-textarea" rows="3" aria-describedby="ctfErr_completion" placeholder="VD: Đã lãnh nhận Bí Tích Rửa Tội"></textarea>')
+        +'</section>'
+        +'<section class="sf-form-section" aria-labelledby="ctfSecPrint"><h3 class="sf-form-section__title" id="ctfSecPrint">Tùy chọn in</h3>'
+          +'<div class="sf-check-group" role="group" aria-labelledby="ctfSecPrint">'
+            +'<label class="sf-check"><input type="checkbox" class="sf-check__input" id="ctfSponsor"><span>In dòng "Cha mẹ đỡ đầu"</span></label>'
+            +'<label class="sf-check"><input type="checkbox" class="sf-check__input" id="ctfSecond"><span>In dòng "Người phối ngẫu" (dùng cho Hôn Phối)</span></label>'
+          +'</div>'
+        +'</section>'
+        +'<section class="sf-form-section" aria-labelledby="ctfSecShow"><h3 class="sf-form-section__title" id="ctfSecShow">Hiển thị</h3>'
+          +'<div class="sf-check-group" role="group" aria-labelledby="ctfSecShow">'
+            +'<label class="sf-check"><input type="checkbox" class="sf-check__input" id="ctfActive"><span>Đang bật (hiện trong danh sách chọn)</span></label>'
+          +'</div>'
+          +'<div class="sf-field sf-cert__order"><label class="sf-label" for="ctfSort">Thứ tự hiển thị</label><input type="number" id="ctfSort" class="sf-input" aria-describedby="ctfSortHint">'
+            +'<p class="sf-field__hint" id="ctfSortHint">Số nhỏ hiện trước trong danh sách chọn.</p></div>'
+        +'</section>'
+      +'</form>'
+      +'<footer class="sf-modal__footer" data-foot><p id="ctfSaveErr" class="sf-field__error sf-cert__formerr" role="alert" hidden></p>'
+        +'<button type="button" id="ctfCancelBtn" class="sf-btn sf-btn--secondary">Hủy</button>'
+        +'<button type="submit" id="ctfSaveBtn" form="gxCertTypeForm" class="sf-btn sf-btn--primary">Lưu</button></footer>';
+    D.body.appendChild(box); /* gắn tạm để gán giá trị bằng DOM (không phải escape HTML) rồi để SfidesModal chuyển vào lớp phủ */
     D.getElementById('gxCertFormTitle').textContent = t ? 'Sửa Loại Chứng Nhận' : 'Thêm Loại Chứng Nhận';
     D.getElementById('ctfName').value = t ? (t.display_name||'') : '';
     D.getElementById('ctfTitle').value = t ? (t.print_title||'') : '';
@@ -684,14 +723,33 @@
     D.getElementById('ctfSecond').checked = t ? !!t.show_second_person : false;
     D.getElementById('ctfActive').checked = t ? !!t.active : true;
     D.getElementById('ctfSort').value = t ? (t.sort_order||9) : (TYPES.length+1);
-    var m = D.getElementById('gxCertTypeFormModal'); m.classList.remove('hidden'); m.classList.add('flex');
+    var form = D.getElementById('gxCertTypeForm');
+    form.addEventListener('submit', onSubmitTypeForm);
+    form.addEventListener('input', function(ev){
+      var id = ev.target && ev.target.id;
+      Object.keys(CTF_IDS).forEach(function(k){ if(CTF_IDS[k] === id) ctfSetErr(k, ''); });
+      var g = D.getElementById('ctfSaveErr'); if(g){ g.textContent = ''; g.hidden = true; }
+    });
+    var h = window.SfidesModal.open(box, { focus:'#ctfName', onClose:function(){ box._closed = true; if(TFORM === box){ TFORM = null; FORM_EDIT_ID = null; } } });
+    box._h = h; TFORM = box;
+    D.getElementById('gxCertFormCloseBtn').onclick = function(){ h.close('x'); };
+    D.getElementById('ctfCancelBtn').onclick = function(){ h.close('cancel'); };
   }
   async function onSubmitTypeForm(e){
-    e.preventDefault();
+    if(e && e.preventDefault) e.preventDefault();
+    var box = TFORM; if(!box || box._closed || box._saving) return;
+    var editId = FORM_EDIT_ID;
+    ctfClearAll();
     var name = D.getElementById('ctfName').value.trim();
     var title = D.getElementById('ctfTitle').value.trim();
     var completion = D.getElementById('ctfCompletion').value.trim();
-    if(!name || !title || !completion){ T('Vui lòng nhập đủ các ô bắt buộc (*).','warning'); return; }
+    var vals = { name:name, title:title, completion:completion }, first = null;
+    Object.keys(CTF_IDS).forEach(function(k){ if(!vals[k]){ ctfSetErr(k, CTF_MSG[k]); if(!first) first = k; } });
+    if(first){
+      T('Vui lòng nhập đủ các ô bắt buộc (*).','warning');
+      var fe = D.getElementById(CTF_IDS[first]); if(fe) fe.focus();
+      return;
+    }
     var payload = {
       display_name: name, print_title: title,
       subtitle_en: D.getElementById('ctfEn').value.trim() || null,
@@ -702,18 +760,34 @@
       sort_order: parseInt(D.getElementById('ctfSort').value,10) || 9
     };
     var c = sb(); if(!c) return;
+    var saveBtn = D.getElementById('ctfSaveBtn');
+    box._saving = true; box.setAttribute('aria-busy','true'); if(saveBtn) saveBtn.disabled = true;
     var r;
-    if(FORM_EDIT_ID){
-      r = await c.from('certificate_types').update(payload).eq('id', FORM_EDIT_ID);
-    } else {
-      var code = fold(name).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || ('ct_'+Date.now());
-      payload.code = code; payload.is_default = false;
-      r = await c.from('certificate_types').insert(payload);
+    try{
+      if(editId){
+        r = await c.from('certificate_types').update(payload).eq('id', editId);
+      } else {
+        var code = fold(name).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'') || ('ct_'+Date.now());
+        payload.code = code; payload.is_default = false;
+        r = await c.from('certificate_types').insert(payload);
+      }
+    }catch(ex){ r = { error:{ message:(ex && ex.message) || String(ex) } }; }
+    box._saving = false; box.removeAttribute('aria-busy'); if(saveBtn) saveBtn.disabled = false;
+    if(r.error){
+      T('Lưu thất bại: '+r.error.message,'error');
+      var ge = D.getElementById('ctfSaveErr');
+      if(!box._closed && ge){ ge.textContent = 'Lưu thất bại: '+r.error.message; ge.hidden = false; }
+      return;
     }
-    if(r.error){ T('Lưu thất bại: '+r.error.message,'error'); return; }
     T('Đã lưu "'+name+'".','success');
-    closeTypeForm();
-    renderAdminList();
+    if(!box._closed) box._h.close('saved');
+    await renderAdminList();
+    /* danh sách vừa vẽ lại nên nút đã mở hộp có thể không còn: trả focus về nút tương ứng nếu focus đang trôi */
+    var ae = D.activeElement;
+    if(!ae || ae === D.body){
+      var back = editId ? D.querySelector('[data-cert-edit="'+editId+'"]') : D.getElementById('gxCertAddTypeBtn');
+      if(back && back.focus){ try{ back.focus({ preventScroll:true }); }catch(_){ } }
+    }
   }
 
   setInterval(ensureAdminCard, 1500);

@@ -1,0 +1,22 @@
+'use strict';
+/* 7.6c — Tài khoản: hộp Đổi mật khẩu (#sfPwd) dùng hộp thoại chung SfidesModal, nhãn thật, lỗi dưới ô, chống bấm đôi, bản bắt buộc khóa; giữ tên ô và lệnh ghi. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const s = rd('src/renderer/js/accounts-ui.js'), css = rd('src/renderer/css/components.css'), ht = rd('src/renderer/js/hop-thoai.js');
+const I = require('../src/renderer/js/i18n.js'); vm.runInNewContext(rd('src/renderer/js/i18n-tu-dien.js'), { SfidesI18n: I });
+const pw = s.slice(s.indexOf('function pwdField('), s.indexOf('function toast('));
+assert(/createElement\('form'\)/.test(pw) && /m\.id = 'sfPwd'/.test(pw) && /sf-modal__box sf-modal--sm/.test(pw) && /role','dialog'/.test(pw) && /aria-modal/.test(pw) && /aria-labelledby/.test(pw), 'hộp #sfPwd: form .sf-modal__box --sm, role dialog, aria-modal, aria-labelledby');
+assert(/SfidesModal\.open\(m, \{ focus:'\[name=old\]', locked: !!force/.test(pw), 'mở bằng SfidesModal, tiêu điểm vào ô mật khẩu hiện tại, bản bắt buộc locked');
+assert(/sf-modal__header/.test(pw) && /sf-modal__body/.test(pw) && /sf-modal__footer/.test(pw), 'đầu · thân · chân cố định');
+assert(/<label class="sf-label sf-label--req" for="/.test(pw) && /class="sf-input"/.test(pw) && /sf-field__error/.test(pw) && /aria-invalid/.test(pw) && /aria-describedby/.test(pw), 'nhãn thật, ô nhập chung, lỗi dưới ô, aria-invalid');
+for (const n of ["pwdField('old'", "pwdField('new'", "pwdField('new2'"]) assert(pw.includes(n), 'giữ tên ô ' + n);
+assert(/A\(\)\.changeOwnPassword\(db, m\.elements\.old\.value, m\.elements\.new\.value\)/.test(pw), 'giữ lệnh ghi changeOwnPassword');
+assert(/if\(busy \|\| closed\) return/.test(pw) && /setBusy\(/.test(pw) && /aria-busy/.test(pw) && /catch\(e\)/.test(pw), 'chống bấm đôi, aria-busy, bắt ngoại lệ');
+assert(/'Vui lòng điền ô này\.'/.test(pw) && /'Mật khẩu nhập lại không khớp\.'/.test(pw) && /pwdFieldOf\(/.test(pw) && /data-msg/.test(pw), 'lỗi bắt buộc / không khớp dưới ô, ánh xạ thông báo → ô, lỗi chung [data-msg]');
+assert(/force \? '' : '<button type="button" data-close/.test(pw) && /force \? '' : '<button type="button" data-close class="sf-btn sf-btn--secondary">Hủy/.test(pw), 'bản bắt buộc không có ✕ / Hủy; bản thường có [data-close]');
+assert(/getElementById\('sfPwd'\)\) return resolve\(false\)/.test(pw), 'không nhân đôi hộp');
+assert(/locked/.test(ht) && /if\(!top\.locked\) top\.close\('esc'\)/.test(ht) && /opts\.backdrop && !opts\.locked/.test(ht), 'hop-thoai.js: hộp locked không đóng bằng Esc / nền mờ');
+assert(!/fixed inset-0/.test(pw) && !/function modal\(/.test(s), 'không còn hộp Tailwind cũ cho Đổi mật khẩu');
+assert(/7\.6c/.test(css) && /#sfPwd/.test(css) && !/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(css.slice(css.indexOf('7.6c Tài khoản'))), 'CSS 7.6c chỉ dùng token');
+for (const [k, v] of Object.entries({ 'Đổi mật khẩu': 'Change password', 'Mật khẩu hiện tại': 'Current password', 'Nhập lại mật khẩu mới': 'Repeat new password', 'Mật khẩu nhập lại không khớp.': 'The passwords do not match.', 'Vui lòng điền ô này.': 'Please fill in this field.', 'Mật khẩu hiện tại không đúng.': 'The current password is wrong.', 'Mật khẩu của bạn do quản trị viên đặt. Hãy đổi sang mật khẩu riêng để tiếp tục.': 'Your password was set by an administrator. Change it to your own password to continue.' })) assert(I.translate(k) === v || I.translate(k).startsWith(v.slice(0, 20)), k + ' → ' + I.translate(k));
+console.log('OK tai-khoan-doi-mat-khau');

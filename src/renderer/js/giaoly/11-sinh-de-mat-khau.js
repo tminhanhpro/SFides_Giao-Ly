@@ -226,76 +226,79 @@
     return a;
   }
 
-  /* ---- Modal ---- */
+  /* ---- Hộp thoại (6.4): .sf-modal cỡ rất lớn dùng SfidesModal; giữ nguyên mọi id cũ ---- */
+  var _box=null, _modal=null, _running=false;
+  function setHidden(el, hide){ if(el) el.hidden=!!hide; return el; }
+  function F(forId, label, ctl, cls){ return '<div class="sf-field'+(cls?' '+cls:'')+'"><label class="sf-label" for="'+forId+'">'+label+'</label>'+ctl+'</div>'; }
   function ensureModal(){
-    var m=D.getElementById('examGeneratorModal');
-    if(m) return m;
-    m=D.createElement('div');
-    m.id='examGeneratorModal';
-    m.className='fixed inset-0 z-[9985] hidden items-center justify-center bg-black/50 p-4';
-    m.innerHTML=
-      '<div class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-lg bg-parish-surface p-5 shadow-sm">'+
-        '<div class="mb-3 flex items-center justify-between gap-2">'+
-          '<h3 class="text-[17px] font-bold text-parish-purple">🎲 Tạo Đề Thi Tự Động</h3>'+
-          '<button type="button" id="egClose" class="rounded-md border border-parish-border px-3 py-1.5 text-[12px] font-semibold">Đóng</button>'+
-        '</div>'+
-        '<div class="grid gap-4 md:grid-cols-2">'+
-          '<div class="space-y-3">'+
-            '<div><label class="'+LABEL+'">Tên bài thi</label><input id="egTitle" class="'+INPUT+'" placeholder="Kiểm tra Giáo lý học kỳ I" /></div>'+
-            '<div class="grid grid-cols-2 gap-2">'+
-              '<div><label class="'+LABEL+'">Khối</label><select id="egNganh" class="'+INPUT+'"></select></div>'+
-              '<div><label class="'+LABEL+'">Lớp</label><select id="egKhoi" class="'+INPUT+'"></select></div>'+
-            '</div>'+
-            '<div><label class="'+LABEL+'">Bài (chọn nhiều)</label><select id="egBai" multiple size="5" class="w-full rounded-md border border-parish-border bg-parish-surface px-3 py-2 text-[15px] outline-none focus:border-parish-blue"></select><p class="'+NOTE+'">Bỏ trống = tất cả các bài của khối/lớp.</p></div>'+
-            '<div class="grid grid-cols-2 gap-2">'+
-              '<div><label class="'+LABEL+'">Số câu trắc nghiệm</label><input id="egNTN" type="number" min="0" value="10" class="'+INPUT+'" /></div>'+
-              '<div><label class="'+LABEL+'">Tổng điểm phần TN</label><input id="egDTN" type="number" min="0" step="0.25" value="6" class="'+INPUT+'" /></div>'+
-              '<div><label class="'+LABEL+'">Số câu tự luận</label><input id="egNTL" type="number" min="0" value="2" class="'+INPUT+'" /></div>'+
-              '<div><label class="'+LABEL+'">Tổng điểm phần TL</label><input id="egDTL" type="number" min="0" step="0.25" value="4" class="'+INPUT+'" /></div>'+
-            '</div>'+
-            '<div><label class="'+LABEL+'">Tỷ lệ độ khó (%)</label>'+
-              '<div class="grid grid-cols-3 gap-2">'+
-                '<input id="egPde" type="number" min="0" max="100" value="40" class="'+INPUT+'" placeholder="Dễ" />'+
-                '<input id="egPtb" type="number" min="0" max="100" value="40" class="'+INPUT+'" placeholder="TB" />'+
-                '<input id="egPkho" type="number" min="0" max="100" value="20" class="'+INPUT+'" placeholder="Khó" />'+
-              '</div>'+
-              '<p id="egPctErr" class="mt-1 hidden text-[13px] font-semibold text-parish-danger">Tổng tỷ lệ phải bằng 100%.</p>'+
-            '</div>'+
-            '<div class="grid grid-cols-2 gap-2">'+
-              '<div><label class="'+LABEL+'">Thời gian (phút)</label><input id="egTime" type="number" min="1" value="45" class="'+INPUT+'" /></div>'+
-              '<div><label class="'+LABEL+'">Số mã đề</label><input id="egN" type="number" min="1" max="20" value="2" class="'+INPUT+'" /></div>'+
-            '</div>'+
+    if(_box) return _box;
+    var old=D.getElementById('examGeneratorModal'); if(old) { _box=old; return old; }
+    var box=D.createElement('div');
+    box.id='examGeneratorModal';
+    box.className='sf-modal__box sf-modal--xl';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','egHeading');
+    box.innerHTML=
+      '<header class="sf-modal__header"><h2 id="egHeading" class="sf-modal__title">🎲 Tạo Đề Thi Tự Động</h2>'+
+        '<button type="button" id="egClose" class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'+
+      '<div class="sf-modal__body">'+
+        '<div class="sf-eg">'+
+          '<div class="sf-eg__form">'+
+            '<section class="sf-form-section" aria-labelledby="egG1"><h3 class="sf-form-section__title" id="egG1">Thông tin đề</h3><div class="sf-form-grid">'+
+              F('egTitle','Tên bài thi','<input id="egTitle" class="sf-input" autocomplete="off" placeholder="Kiểm tra Giáo lý học kỳ I" />','sf-field--wide')+
+              F('egNganh','Khối','<select id="egNganh" class="sf-select"></select>')+
+              F('egKhoi','Lớp','<select id="egKhoi" class="sf-select"></select>')+
+              F('egBai','Bài (chọn nhiều)','<select id="egBai" multiple size="5" class="sf-select" aria-describedby="egBaiHint"></select><p id="egBaiHint" class="sf-field__hint">Bỏ trống = tất cả các bài của khối/lớp.</p>','sf-field--wide')+
+            '</div></section>'+
+            '<section class="sf-form-section" aria-labelledby="egG2"><h3 class="sf-form-section__title" id="egG2">Số câu và điểm</h3><div class="sf-form-grid">'+
+              F('egNTN','Số câu trắc nghiệm','<input id="egNTN" type="number" class="sf-input" min="0" value="10" aria-describedby="egCntErr" />')+
+              F('egDTN','Tổng điểm phần TN','<input id="egDTN" type="number" class="sf-input" min="0" step="0.25" value="6" />')+
+              F('egNTL','Số câu tự luận','<input id="egNTL" type="number" class="sf-input" min="0" value="2" aria-describedby="egCntErr" />')+
+              F('egDTL','Tổng điểm phần TL','<input id="egDTL" type="number" class="sf-input" min="0" step="0.25" value="4" />')+
+              '<p id="egCntErr" class="sf-field__error sf-field--wide" role="alert" hidden>Cần ít nhất 1 câu hỏi.</p>'+
+            '</div></section>'+
+            '<section class="sf-form-section" aria-labelledby="egG3"><h3 class="sf-form-section__title" id="egG3">Độ khó và thời gian</h3><div class="sf-form-grid">'+
+              '<div class="sf-field sf-field--wide"><label class="sf-label" for="egPde">Tỷ lệ độ khó (%)</label>'+
+                '<div class="sf-eg__trio">'+
+                  '<input id="egPde" type="number" class="sf-input" min="0" max="100" value="40" placeholder="Dễ" aria-label="Dễ" aria-describedby="egPctErr" />'+
+                  '<input id="egPtb" type="number" class="sf-input" min="0" max="100" value="40" placeholder="TB" aria-label="TB" aria-describedby="egPctErr" />'+
+                  '<input id="egPkho" type="number" class="sf-input" min="0" max="100" value="20" placeholder="Khó" aria-label="Khó" aria-describedby="egPctErr" />'+
+                '</div>'+
+                '<p id="egPctErr" class="sf-field__error" role="alert" hidden>Tổng tỷ lệ phải bằng 100%.</p></div>'+
+              F('egTime','Thời gian (phút)','<input id="egTime" type="number" class="sf-input" min="1" value="45" />')+
+              F('egN','Số mã đề','<input id="egN" type="number" class="sf-input" min="1" max="20" value="2" />')+
+            '</div></section>'+
           '</div>'+
-          '<div class="space-y-3">'+
-            '<div class="rounded-lg border border-parish-border p-4">'+
-              '<h4 class="mb-2 text-[14px] font-bold text-parish-blue">Ngân hàng hiện có</h4>'+
-              '<p id="egStat" class="text-[13px] font-semibold">Dễ 0 / TB 0 / Khó 0</p>'+
-              '<p id="egStat2" class="'+NOTE+'"></p>'+
-              '<p id="egWarn" class="mt-2 hidden text-[13px] font-semibold text-parish-danger"></p>'+
-            '</div>'+
-            '<div class="flex flex-wrap gap-2">'+
-              '<button type="button" id="egRun" class="bg-parish-purple hover:opacity-90 text-white h-10 text-[14px] font-semibold px-4 rounded-md shadow-sm">Sinh Đề</button>'+
-              '<button type="button" id="egPdfDe" class="bg-parish-purple text-white text-[12px] px-3 py-2 rounded-md">📥 Tải PDF Đề Thi</button>'+
-              '<button type="button" id="egPdfDa" class="bg-foreground/80 text-white text-[12px] px-3 py-2 rounded-md">📥 Tải PDF Đáp Án</button>'+
-            '</div>'+
-            '<div id="egTabs" class="flex flex-wrap gap-2"></div>'+
-          '</div>'+
+          '<aside class="sf-eg__side" aria-labelledby="egG4">'+
+            '<h3 class="sf-form-section__title" id="egG4">Ngân hàng hiện có</h3>'+
+            '<p id="egStat" class="sf-eg__stat" aria-live="polite">Dễ 0 / TB 0 / Khó 0</p>'+
+            '<p id="egStat2" class="sf-field__hint"></p>'+
+            '<p id="egWarn" class="sf-eg__warn" role="alert" hidden></p>'+
+          '</aside>'+
         '</div>'+
-        '<div id="egPreview" class="mt-4"></div>'+
-      '</div>';
-    D.body.appendChild(m);
-    D.getElementById('egClose').onclick=function(){ m.classList.add('hidden'); m.classList.remove('flex'); };
+        '<section id="egResult" class="sf-eg__result" aria-labelledby="egG5" hidden><h3 class="sf-form-section__title" id="egG5">Xem trước đề</h3>'+
+          '<div id="egTabs" class="sf-tabs" role="tablist" aria-label="Mã đề"></div>'+
+          '<div id="egPreview" role="tabpanel"></div></section>'+
+      '</div>'+
+      '<footer class="sf-modal__footer sf-modal__footer--split">'+
+        '<div class="sf-eg__actions"><button type="button" id="egPdfDe" class="sf-btn sf-btn--secondary">📥 Tải PDF Đề Thi</button>'+
+          '<button type="button" id="egPdfDa" class="sf-btn sf-btn--secondary">📥 Tải PDF Đáp Án</button></div>'+
+        '<div class="sf-eg__actions"><button type="button" data-x class="sf-btn sf-btn--secondary">Đóng</button>'+
+          '<button type="button" id="egRun" class="sf-btn sf-btn--primary">Sinh Đề</button></div>'+
+      '</footer>';
+    function closeIt(){ if(_modal) _modal.close('close'); }
+    box.querySelector('[data-x]').onclick=closeIt;
     ['egNganh','egKhoi','egBai','egNTN','egNTL','egPde','egPtb','egPkho'].forEach(function(id){
-      var e=D.getElementById(id); if(e) e.onchange=e.oninput=function(){
+      var e=box.querySelector('#'+id); if(e) e.onchange=e.oninput=function(){
         if(id==='egNganh'){ fillKhoi(); }
         if(id==='egNganh'||id==='egKhoi'){ fillBai(); }
         refreshStat();
       };
     });
-    D.getElementById('egRun').onclick=runGenerate;
-    D.getElementById('egPdfDe').onclick=function(){ exportPDF(false); };
-    D.getElementById('egPdfDa').onclick=function(){ exportPDF(true); };
-    return m;
+    box.querySelector('#egRun').onclick=runGenerate;
+    box.querySelector('#egPdfDe').onclick=function(){ exportPDF(false); };
+    box.querySelector('#egPdfDa').onclick=function(){ exportPDF(true); };
+    _box=box;
+    return box;
   }
 
   /* B7 (V39.14): Khối = cột nganh, Lớp = cột khoi (đúng nhãn của 2 popup nhập). */
@@ -365,10 +368,9 @@
     var ok = Math.round(t)===100;
     ['egPde','egPtb','egPkho'].forEach(function(id){
       var e=D.getElementById(id); if(!e) return;
-      e.classList.toggle('border-parish-danger', !ok);
-      e.classList.toggle('border-2', !ok);
+      if(ok) e.removeAttribute('aria-invalid'); else e.setAttribute('aria-invalid','true');
     });
-    var er=D.getElementById('egPctErr'); if(er) er.classList.toggle('hidden', ok);
+    setHidden(D.getElementById('egPctErr'), ok);
     return ok;
   }
   var MUCLBL={de:'Dễ',tb:'TB',kho:'Khó'};
@@ -398,11 +400,16 @@
     var w=D.getElementById('egWarn'), run=D.getElementById('egRun');
     var bad = !okPct || miss.length>0;
     if(w){
-      if(miss.length){ w.textContent=miss.join(' · '); w.classList.remove('hidden'); }
-      else if(!okPct){ w.textContent='Tổng tỷ lệ độ khó phải bằng 100%.'; w.classList.remove('hidden'); }
-      else w.classList.add('hidden');
+      if(miss.length){ w.textContent=miss.join(' · '); w.hidden=false; }
+      else if(!okPct){ w.textContent='Tổng tỷ lệ độ khó phải bằng 100%.'; w.hidden=false; }
+      else w.hidden=true;
     }
-    if(run){ run.disabled=bad; run.classList.toggle('opacity-50', bad); run.classList.toggle('cursor-not-allowed', bad); }
+    if(run && !_running) run.disabled=bad;
+    if(Math.round(num('egNTN',0))+Math.round(num('egNTL',0))>0) cntErr(false);
+  }
+  function cntErr(on){
+    setHidden(D.getElementById('egCntErr'), !on);
+    ['egNTN','egNTL'].forEach(function(id){ var e=D.getElementById(id); if(!e) return; if(on) e.setAttribute('aria-invalid','true'); else e.removeAttribute('aria-invalid'); });
   }
 
   function pickN(list, n, used){
@@ -452,6 +459,7 @@
   }
 
   async function runGenerate(){
+    if(_running) return;   /* 6.4: chống bấm Sinh Đề hai lần (mỗi lần bấm lưu thêm một bộ mã đề) */
     if(!pctOk()){ T('Tổng tỷ lệ độ khó phải bằng 100%.','warning'); return; }
     var miss=shortage();
     if(miss.length){ T(miss[0],'warning'); return; }
@@ -464,35 +472,56 @@
       dTN:num('egDTN',0), dTL:num('egDTL',0),
       time:Math.max(1,Math.round(num('egTime',45)))
     };
-    if(!cfg.nTN && !cfg.nTL){ T('Cần ít nhất 1 câu hỏi.','warning'); return; }
-    var N=Math.max(1,Math.min(20,Math.round(num('egN',1))));
-    var list=[];
-    for(var i=0;i<N;i++) list.push(buildOne(101+i, cfg));
-    var s=sbx();
-    if(s){
-      var r=await s.from(ET).insert(list).select();
-      if(r.error){ T('Lưu đề thi thất bại: '+r.error.message,'error'); }
-      else { T('Đã sinh và lưu '+N+' mã đề.','success'); }
-    } else {
-      T('Đã sinh '+N+' mã đề (chưa kết nối dữ liệu).','warning');
+    if(!cfg.nTN && !cfg.nTL){
+      cntErr(true);
+      var f0=D.getElementById('egNTN'); if(f0){ try{ f0.focus(); }catch(_){ } }
+      T('Cần ít nhất 1 câu hỏi.','warning'); return;
     }
-    _exams=list;
-    await loadParish();
-    renderTabsPreview(0);
+    cntErr(false);
+    var N=Math.max(1,Math.min(20,Math.round(num('egN',1))));
+    var runBtn=D.getElementById('egRun');
+    _running=true; if(runBtn){ runBtn.disabled=true; runBtn.setAttribute('aria-busy','true'); }
+    try{
+      var list=[];
+      for(var i=0;i<N;i++) list.push(buildOne(101+i, cfg));
+      var s=sbx();
+      if(s){
+        var r=await s.from(ET).insert(list).select();
+        if(r.error){ T('Lưu đề thi thất bại: '+r.error.message,'error'); }
+        else { T('Đã sinh và lưu '+N+' mã đề.','success'); }
+      } else {
+        T('Đã sinh '+N+' mã đề (chưa kết nối dữ liệu).','warning');
+      }
+      _exams=list;
+      await loadParish();
+      renderTabsPreview(0, true);
+    } finally {
+      _running=false;
+      var rb=D.getElementById('egRun'); if(rb) rb.removeAttribute('aria-busy');
+      refreshStat();
+    }
   }
 
-  function renderTabsPreview(active){
+  /* 6.4: thẻ mã đề là .sf-tab (tablist); bấm thẻ vẽ lại nên đưa focus về đúng thẻ vừa chọn */
+  function renderTabsPreview(active, focusTab){
     var tabs=D.getElementById('egTabs'), box=D.getElementById('egPreview');
     if(!tabs||!box) return;
+    setHidden(D.getElementById('egResult'), !_exams.length);
     if(!_exams.length){ tabs.innerHTML=''; box.innerHTML=''; return; }
     tabs.innerHTML=_exams.map(function(e,i){
       var on=(i===active);
-      return '<button type="button" data-eg-tab="'+i+'" class="'+(on?'bg-parish-purple text-white':'border border-parish-border text-muted-foreground')+' text-[12px] font-semibold px-3 py-2 rounded-md">Mã đề '+e.ma_de+'</button>';
+      return '<button type="button" role="tab" data-eg-tab="'+i+'" class="sf-tab'+(on?' is-active':'')+'" aria-selected="'+(on?'true':'false')+'" tabindex="'+(on?'0':'-1')+'">Mã đề '+e.ma_de+'</button>';
     }).join('');
     Array.prototype.forEach.call(tabs.querySelectorAll('[data-eg-tab]'), function(b){
-      b.onclick=function(){ renderTabsPreview(parseInt(b.getAttribute('data-eg-tab'),10)); };
+      b.onclick=function(){ renderTabsPreview(parseInt(b.getAttribute('data-eg-tab'),10), true); };
+      b.onkeydown=function(ev){
+        var k=ev.key, n=_exams.length, cur=parseInt(b.getAttribute('data-eg-tab'),10), to=-1;
+        if(k==='ArrowRight') to=(cur+1)%n; else if(k==='ArrowLeft') to=(cur-1+n)%n; else if(k==='Home') to=0; else if(k==='End') to=n-1;
+        if(to>=0){ ev.preventDefault(); renderTabsPreview(to, true); }
+      };
     });
-    box.innerHTML='<div class="rounded-lg border border-parish-border p-4">'+examHTML(_exams[active], false)+'</div>';
+    box.innerHTML='<div data-no-i18n class="sf-eg__paper">'+examHTML(_exams[active], false)+'</div>';
+    if(focusTab){ var t=tabs.querySelector('[data-eg-tab="'+active+'"]'); if(t){ try{ t.focus(); }catch(_){ } } }
   }
 
   function headerHTML(e){
@@ -578,6 +607,7 @@
     btns.forEach(function(b){ if(b){ b.disabled=true; b.textContent='\u0110ang t\u1ea1o PDF\u2026'; } });
     var host=D.createElement('div');
     host.setAttribute('aria-hidden','true');
+    host.setAttribute('data-no-i18n','');   /* đề in luôn tiếng Việt */
     /* [V39.14] Đã kiểm chứng: html2canvas chụp RỖNG với mọi container
        position:fixed/absolute hoặc opacity thấp. Chỉ container nằm trong
        luồng (in-flow), hiển thị thật, đủ chiều cao mới cho ra PDF có nội dung.
@@ -622,7 +652,12 @@
      vừa sao chép có mặt ngay, không cần F5. */
   async function openGenerator(){
     var m=ensureModal();
-    m.classList.remove('hidden'); m.classList.add('flex');
+    if(_modal){ var f=m.querySelector('#egTitle'); if(f) f.focus(); }
+    else {
+      var h=window.SfidesModal.open(m, { focus:'#egTitle', onClose:function(){ if(_modal===h) _modal=null; } });
+      _modal=h;
+    }
+    var cl=D.getElementById('egClose'); if(cl) cl.onclick=function(){ if(_modal) _modal.close('close'); };
     var st=D.getElementById('egStat'); if(st) st.textContent='Đang tải ngân hàng câu hỏi…';
     await loadBank();
     await loadParish();

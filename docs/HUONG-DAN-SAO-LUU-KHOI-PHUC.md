@@ -104,3 +104,6 @@ Hãy giữ **cả hai**. Khóa khôi phục cấp lại bằng **Tài khoản �
 - [ ] Trước lên lớp cuối năm, trước nhập gói đồng bộ, trước cập nhật app: có bản sao lưu mới
 - [ ] Thỉnh thoảng thử mở một bản sao lưu để chắc rằng nó dùng được
 - [ ] Biết đường dẫn thư mục dữ liệu trên máy mình (mục 1)
+
+## Mở SFides thẳng từ trong WinRAR / 7-Zip
+Nếu bấm đúp tệp `.exe` ngay trong cửa sổ WinRAR, 7-Zip hoặc Explorer (chưa giải nén), Windows chỉ bung nó vào thư mục tạm rồi xóa đi. SFides nhận ra điều này, lưu dữ liệu vào `%APPDATA%\SFides` để không bị mất và hiện thông báo. Cách dùng đúng: giải nén SFides ra một thư mục thường (ví dụ ổ D) rồi chạy từ đó; dữ liệu đã nhập sẽ tự chuyển sang thư mục mới.

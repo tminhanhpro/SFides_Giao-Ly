@@ -66,13 +66,18 @@
     db.persist();
   }
 
-  window.SFIDES = { db:db, writeFile: function(k,b){ return adapter.write(k,b); }, backup: function(){ db.flush(); return disk && disk.backup ? disk.backup() : ''; }, readFile: function(k){ return disk ? disk.read(k) : idb.then(function(){ return mem[k]; }); } };
+  window.SFIDES = { db:db, ui:SfidesUiSettings.create(db), writeFile: function(k,b){ return adapter.write(k,b); }, backup: function(){ db.flush(); return disk && disk.backup ? disk.backup() : ''; }, readFile: function(k){ return disk ? disk.read(k) : idb.then(function(){ return mem[k]; }); } };
+  /* 1.4: áp chế độ sáng/tối ngay từ đầu (cả màn cài đặt/đăng nhập); nút đổi nằm ở thanh người dùng. */
+  window.SFIDES.theme = SfidesTheme.attach(window.SFIDES.ui, window);
+  /* 4.1: ngôn ngữ giao diện, áp từ màn cài đặt/đăng nhập trở đi */
+  window.SFIDES.i18n = SfidesI18n.attach(window.SFIDES.ui, window);
   window.addEventListener('beforeunload', function(){ db.flush(); });
 
   function start(profile){
     var user = SfidesAuth.publicUser(profile);
     db.setUser(user); SfidesCore.setUser(user);
     try{ SfidesLoginUI.mountBar(user, db); }catch(e){ console.error(e); }
+    try{ SfidesShellApp.mount(user, db); }catch(e){ console.error(e); }
     if(typeof window.loadGiaoLyTabs === 'function') window.loadGiaoLyTabs();
     icon();
     if(profile.must_change_password) SfidesAccountsUI.changePassword(db, true);

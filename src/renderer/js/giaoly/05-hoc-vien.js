@@ -27,12 +27,17 @@
   var _rows = [], _chan = null, _chanLop = null, _shellLop = null, _hh = [], _mem = [];
 
   /* ================= SHELL ================= */
+  /* [5.5] bộ lọc bảng học viên (chỉ ẩn/hiện hàng, không đổi dữ liệu) */
+  var _fq = '', _fz = '', _fg = '';
+  function fold(x){ return String(x==null?'':x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase(); }
+
   function shell(lop){
     var el = document.getElementById('glStudentCard'); if(!el) return null;
     if(!canSee()){ el.classList.add('hidden'); el.innerHTML=''; _shellLop=null; return null; }
     el.classList.remove('hidden');
     if(_shellLop === String(lop && lop.id) && el.querySelector('#glStudentBody')) return el;
     _shellLop = String(lop && lop.id);
+    _fq = ''; _fz = ''; _fg = '';
     el.innerHTML =
       '<div class="mb-3 flex flex-wrap items-center justify-between gap-2">'+
         '<h3 class="flex items-center gap-2 text-base font-bold text-parish-blue"><i data-lucide="users" class="h-5 w-5"></i>Học Viên</h3>'+
@@ -43,6 +48,13 @@
           (lop ? '<button type="button" id="glBtnPrintStudents" class="bg-parish-blue hover:opacity-90 text-white text-[14px] font-semibold px-4 py-2 rounded-md"><span class="md:hidden">🖨️</span><span class="hidden md:inline">🖨️ In Danh Sách Lớp</span></button>' : '')+
         '</div>'+
       '</div>'+
+      /* [5.5] Thanh lọc cố định (nằm ngoài vùng cuộn của bảng, dính đầu thẻ khi cuộn trang) */
+      (lop ? '<div id="glStudentFilter" class="sf-filterbar" role="search" aria-label="Lọc học viên" hidden>'+
+        '<div class="sf-field"><label class="sf-label" for="glStudentSearch">Tìm học viên</label><input id="glStudentSearch" type="search" class="sf-input" placeholder="Tìm theo tên, tên Thánh, hộ gia đình…" autocomplete="off"></div>'+
+        '<div class="sf-field"><label class="sf-label" for="glStudentZone">Giáo Khu</label><select id="glStudentZone" class="sf-select"></select></div>'+
+        '<div class="sf-field"><label class="sf-label" for="glStudentGroup">Tổ</label><select id="glStudentGroup" class="sf-select"></select></div>'+
+        '<button type="button" id="glStudentFilterClear" class="sf-btn sf-btn--ghost" hidden>Xóa lọc</button>'+
+      '</div>' : '')+
       '<div id="glStudentBody"><p class="text-[13px] text-muted-foreground">Đang tải học viên...</p></div>';
     var b1=document.getElementById('glBtnAddStudent'); if(b1) b1.onclick=openAdd;
     var b2=document.getElementById('glBtnPrintStudents'); if(b2) b2.onclick=printList;
@@ -53,47 +65,83 @@
       if(typeof window.gxGlPrintQrCards!=='function'){ T('Chưa nạp được module in thẻ QR.','error'); return; }
       window.gxGlPrintQrCards(_rows, lop ? (lop.ten_lop||'') : '');
     };
+    bindFilter();
     ic();
     return el;
   }
 
-  function paint(err){
+  /* [5.5] bảng dùng thành phần sf-table: đầu bảng cố định khi cuộn, hàng xen màu, bấm hàng mở hồ sơ */
+  function uniq(fn){
+    var m = {}; _rows.forEach(function(r){ var v = String(fn(r)||'').trim(); if(v) m[v] = 1; });
+    return Object.keys(m).sort(function(a,b){ return a.localeCompare(b, 'vi', {numeric:true}); });
+  }
+  function fillSelect(id, allLabel, vals, cur){
+    var sel = document.getElementById(id); if(!sel) return cur;
+    if(cur && vals.indexOf(cur) < 0) cur = '';
+    sel.innerHTML = '<option value="">'+esc(allLabel)+'</option>'+vals.map(function(v){
+      return '<option value="'+esc(v)+'" data-no-i18n'+(v===cur?' selected':'')+'>'+esc(v)+'</option>';
+    }).join('');
+    sel.value = cur; return cur;
+  }
+  function filtered(){
+    var q = fold(_fq).trim();
+    return _rows.map(function(r,i){ return { r:r, i:i }; }).filter(function(x){
+      var r = x.r;
+      if(_fz && String(zoneOf(r)||'').trim() !== _fz) return false;
+      if(_fg && String(groupOf(r)||'').trim() !== _fg) return false;
+      if(!q) return true;
+      return fold([saintOf(r), nameOf(r), r.household_code, zoneOf(r), groupOf(r)].join(' ')).indexOf(q) >= 0;
+    });
+  }
+  function bindFilter(){
+    var q = document.getElementById('glStudentSearch'), z = document.getElementById('glStudentZone'), g = document.getElementById('glStudentGroup'), c = document.getElementById('glStudentFilterClear');
+    if(q) q.oninput = function(){ _fq = q.value; paint(null, true); };
+    if(z) z.onchange = function(){ _fz = z.value; paint(null, true); };
+    if(g) g.onchange = function(){ _fg = g.value; paint(null, true); };
+    if(c) c.onclick = function(){ _fq = ''; _fz = ''; _fg = ''; if(q) q.value = ''; paint(null, true); if(q) q.focus(); };
+  }
+
+  function paint(err, keepPicks){
     var body = document.getElementById('glStudentBody'); if(!body) return;
-    if(err){ body.innerHTML = '<p class="text-[13px] text-parish-danger">Lỗi tải học viên: '+esc(err.message||err)+'</p>'; return; }
-    if(!_rows.length){ body.innerHTML = '<p class="text-[13px] text-muted-foreground">Chưa có học viên trong lớp này.</p>'; return; }
-    var admin = canEdit();
+    var bar = document.getElementById('glStudentFilter');
+    if(err){ if(bar) bar.hidden = true; body.innerHTML = '<p class="text-[13px] text-parish-danger">Lỗi tải học viên: '+esc(err.message||err)+'</p>'; return; }
+    if(!_rows.length){ if(bar) bar.hidden = true; body.innerHTML = '<p class="text-[13px] text-muted-foreground">Chưa có học viên trong lớp này.</p>'; return; }
+    var keep = keepPicks ? pickedIds() : [];
+    if(bar){
+      bar.hidden = false;
+      _fz = fillSelect('glStudentZone', 'Tất cả giáo khu', uniq(zoneOf), _fz);
+      _fg = fillSelect('glStudentGroup', 'Tất cả tổ', uniq(groupOf), _fg);
+      var clr = document.getElementById('glStudentFilterClear'); if(clr) clr.hidden = !(_fq || _fz || _fg);
+    }
+    var admin = canEdit(), view = filtered();
+    var rowsHtml = view.map(function(x){
+      var r = x.r, i = x.i;
+      return '<tr data-gl-row="'+esc(r.id)+'"'+(admin?' tabindex="0"':'')+'>'+
+        (admin?'<td><input type="checkbox" data-gl-pick="'+esc(r.id)+'"></td>':'')+
+        '<td>'+(i+1)+'</td>'+
+        '<td class="font-semibold">'+esc(saintOf(r))+'</td>'+
+        '<td class="font-bold" style="min-width:11rem">'+'<span data-no-i18n>'+esc(nameOf(r))+'</span>'+(r.is_manual?' <span class="text-[12px] font-normal text-muted-foreground">(ngoài xứ)</span>':'')+'</td>'+
+        '<td class="whitespace-nowrap">'+esc(vn(dobOf(r)))+'</td>'+
+        '<td class="whitespace-nowrap">'+esc(zoneOf(r))+'</td>'+
+        '<td class="whitespace-nowrap">'+esc(groupOf(r))+'</td>'+
+        '<td class="whitespace-nowrap">'+esc(r.household_code||'')+'</td>'+
+        (admin?('<td class="sf-actions"><div class="flex items-center gap-1">'+
+          '<button type="button" data-gl-edit="'+esc(r.id)+'" title="Sửa" class="text-parish-gold hover:bg-parish-gold/10 p-1.5 rounded-md"><i data-lucide="pen" class="h-4 w-4 pointer-events-none"></i></button>'+
+          '<button type="button" data-gl-del="'+esc(r.id)+'" title="Xoá" class="text-parish-danger hover:bg-parish-danger/10 p-1.5 rounded-md"><i data-lucide="trash-2" class="h-4 w-4 pointer-events-none"></i></button>'+
+          '<button type="button" data-gl-cert="'+esc(r.id)+'" title="Chứng Nhận" class="text-parish-blue hover:bg-parish-blue/10 p-1.5 rounded-md"><i data-lucide="award" class="h-4 w-4 pointer-events-none"></i></button>'+
+        '</div></td>'):'')+
+      '</tr>';
+    }).join('');
     body.innerHTML =
-      '<div class="overflow-x-auto"><table class="w-full text-left text-[13px]">'+
-      '<thead><tr class="border-b border-parish-border text-[12px] text-muted-foreground">'+
-        (admin?'<th class="w-8 py-2 pr-1"><input type="checkbox" id="glPickAll"></th>':'')+
-        '<th class="w-12 py-2 pr-2">STT</th>'+
-        '<th class="w-28 py-2 pr-2">Tên Thánh</th>'+
-        '<th class="w-44 py-2 pr-2">Họ và Tên</th>'+
-        '<th class="w-28 py-2 pr-2">Ngày Sinh</th>'+
-        '<th class="w-28 py-2 pr-2">Giáo Khu</th>'+
-        '<th class="w-20 py-2 pr-2">Tổ</th>'+
-        '<th class="w-36 py-2 pr-2">Hộ Gia Đình</th>'+
-        (admin?'<th class="w-40 py-2">Thao Tác</th>':'')+
-      '</tr></thead><tbody>'+
-      _rows.map(function(r,i){
-        return '<tr class="border-b border-parish-border/60 '+(i%2===1?'bg-foreground/[0.02]':'')+'">'+
-          (admin?'<td class="w-8 py-2 pr-1"><input type="checkbox" data-gl-pick="'+esc(r.id)+'"></td>':'')+
-          '<td class="w-12 py-2 pr-2">'+(i+1)+'</td>'+
-          '<td class="w-28 py-2 pr-2 font-semibold">'+esc(saintOf(r))+'</td>'+
-          '<td class="w-44 py-2 pr-2 font-bold">'+esc(nameOf(r))+(r.is_manual?' <span class="text-[12px] font-normal text-muted-foreground">(ngoài xứ)</span>':'')+'</td>'+
-          '<td class="w-28 py-2 pr-2 whitespace-nowrap">'+esc(vn(dobOf(r)))+'</td>'+
-          '<td class="w-28 py-2 pr-2">'+esc(zoneOf(r))+'</td>'+
-          '<td class="w-20 py-2 pr-2">'+esc(groupOf(r))+'</td>'+
-          '<td class="w-36 py-2 pr-2">'+esc(r.household_code||'')+'</td>'+
-          (admin?('<td class="w-40 py-2"><div class="flex items-center gap-1">'+
-            '<button type="button" data-gl-edit="'+esc(r.id)+'" title="Sửa" class="text-parish-gold hover:bg-parish-gold/10 p-1.5 rounded-md"><i data-lucide="pen" class="h-4 w-4 pointer-events-none"></i></button>'+
-            '<button type="button" data-gl-del="'+esc(r.id)+'" title="Xoá" class="text-parish-danger hover:bg-parish-danger/10 p-1.5 rounded-md"><i data-lucide="trash-2" class="h-4 w-4 pointer-events-none"></i></button>'+
-            '<button type="button" data-gl-cert="'+esc(r.id)+'" title="Chứng Nhận" class="text-parish-blue hover:bg-parish-blue/10 p-1.5 rounded-md"><i data-lucide="award" class="h-4 w-4 pointer-events-none"></i></button>'+
-          '</div></td>'):'')+
-        '</tr>';
-      }).join('')+
-      '</tbody></table></div>'+
-      '<p class="mt-2 text-[12px] text-muted-foreground">Tổng: '+_rows.length+' học viên.</p>';
+      '<div class="sf-table-wrap" style="--sf-table-h:min(60vh,640px)"><table class="sf-table sf-table--striped sf-table--sticky'+(admin?' sf-table--clickable':'')+'">'+
+      '<thead><tr>'+
+        (admin?'<th><input type="checkbox" id="glPickAll"></th>':'')+
+        '<th>STT</th><th>Tên Thánh</th><th>Họ và Tên</th><th>Ngày Sinh</th><th>Giáo Khu</th><th>Tổ</th><th>Hộ Gia Đình</th>'+
+        (admin?'<th>Thao Tác</th>':'')+
+      '</tr></thead><tbody>'+rowsHtml+'</tbody></table></div>'+
+      (view.length ? '' : '<p class="mt-3 text-[13px] text-muted-foreground">Không có học viên khớp bộ lọc.</p>')+
+      '<p class="mt-2 text-[12px] text-muted-foreground">'+(view.length===_rows.length ? 'Tổng: '+_rows.length+' học viên.' : 'Hiển thị: '+view.length+'/'+_rows.length+' học viên.')+'</p>';
+    if(keep.length) keep.forEach(function(id){ var cb = body.querySelector('[data-gl-pick="'+String(id).replace(/"/g,'\\"')+'"]'); if(cb) cb.checked = true; });
     ic();
     updateCertBatchBtn();
   }
@@ -120,6 +168,15 @@
     else T('Chưa nạp được module Giấy Chứng Nhận.','error');
   }
 
+  /* [5.5] mở hồ sơ của hàng: dùng nút "Hồ sơ" (data-hoso) do hocvien-hoso.js gắn; không có thì mở form sửa nhanh */
+  function openRow(row){
+    if(!canEdit()) return;
+    var b = row.querySelector('[data-hoso]');
+    if(b) b.click(); else openEdit(row.getAttribute('data-gl-row'));
+  }
+  document.addEventListener('keydown', function(e){
+    if((e.key==='Enter' || e.key===' ') && e.target && e.target.matches && e.target.matches('#glStudentBody tr[data-gl-row]')){ e.preventDefault(); openRow(e.target); }
+  });
   document.addEventListener('click', function(e){
     var t = e.target && e.target.closest ? e.target.closest('[data-gl-edit],[data-gl-del],[data-gl-cert]') : null;
     if(t){
@@ -127,6 +184,13 @@
       if(idE) openEdit(idE);
       else if(idD) removeStudent(idD);
       else if(idC){ if(typeof window.gxCertOpenStudent==='function') window.gxCertOpenStudent(idC); else T('Chưa nạp được module Giấy Chứng Nhận.','error'); }
+      return;
+    }
+    /* [5.5] bấm vào hàng (không phải ô tick/nút) → mở hồ sơ đầy đủ; không làm gì nếu đang bôi chọn chữ */
+    var row = e.target && e.target.closest ? e.target.closest('#glStudentBody tr[data-gl-row]') : null;
+    if(row && !e.target.closest('button,a,input,select,textarea,label')){
+      var sel = document.getSelection ? String(document.getSelection()) : '';
+      if(!sel) openRow(row);
       return;
     }
     if(e.target && e.target.id==='glPickAll'){
@@ -296,7 +360,7 @@
       var age = ageOf(dobOf(m));
       return '<label class="flex items-center gap-2 py-1">'+
         '<input type="checkbox" class="h-4 w-4 accent-[#1e3a8a]" data-as-mem="'+esc(m.id)+'"'+(has?' disabled':'')+'>'+
-        '<span class="'+(has?'text-muted-foreground':'')+'">'+esc(((saintOf(m)?saintOf(m)+' ':'')+nameOf(m)).trim())+
+        '<span class="'+(has?'text-muted-foreground':'')+'">'+'<span data-no-i18n>'+esc(((saintOf(m)?saintOf(m)+' ':'')+nameOf(m)).trim())+'</span>'+
         (age!==null?' <span class="text-[12px] text-muted-foreground">('+age+' tuổi)</span>':'')+
         (has?' <span class="text-[12px] text-muted-foreground">(đã có)</span>':'')+'</span></label>';
     }).join('');

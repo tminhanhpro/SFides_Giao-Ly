@@ -3,12 +3,19 @@ App quản lý lớp giáo lý chạy offline (Windows trước, sau đó macOS)
 
 ## Hướng dẫn cho người dùng
 - `docs/HUONG-DAN-SU-DUNG.md` — hướng dẫn sử dụng nhanh (có ảnh minh họa)
+- `docs/HUONG-DAN-SU-DUNG.en.md` — bản tiếng Anh của hướng dẫn sử dụng (ảnh trong `docs/anh/en/`)
 - `docs/HUONG-DAN-SAO-LUU-KHOI-PHUC.md` — sao lưu và khôi phục dữ liệu
 - `docs/BANG-KIEM-CUOI.md` — bảng kiểm cuối: nút đã thử, kết quả, việc còn phải thử tay (tạo lại: `sh tools/chay-kiem-nut.sh`)
 - `docs/HUONG-DAN-CAP-NHAT.md` — cập nhật phiên bản mà không mất dữ liệu
 - `docs/HUONG-DAN-MO-APP-LAN-DAU.md` — cảnh báo khi mở app lần đầu (Windows/Mac)
 
-Chụp lại ảnh minh họa sau khi giao diện đổi: `python3 tools/chup-anh-huong-dan.py` (cần Playwright + `npm run vendor`).
+**Giao diện mới (menu trái, sáng/tối, Việt/Anh):** Bước 0–8 của kế hoạch đổi giao diện đã xong; tiến độ từng bước ở `docs/ux/KE-HOACH-CHIA-BUOC.md`, ghi chú bàn giao ở `docs/ux/TIEP-THEO.md`.
+
+**Phím tắt:** Tab (lần đầu) → "Chuyển tới nội dung chính" · Alt+1…Alt+6 mở các mục menu theo thứ tự đang hiện · ← → đổi tab con (Home/End về đầu/cuối) · Esc đóng hộp thoại. Nút sáng/tối và nút 🌐 đổi ngôn ngữ ở góc phải thanh đầu trang (lưu theo máy). Chi tiết: mục 3 trong hướng dẫn sử dụng.
+
+Chụp lại ảnh minh họa sau khi giao diện đổi (cần Playwright, `npm install --ignore-scripts`, `npm run vendor`, `npm run build`):
+- `python3 tools/chup-anh-huong-dan.py` → ảnh tiếng Việt vào `docs/anh/`
+- `python3 tools/chup-anh-huong-dan.py en` → ảnh tiếng Anh vào `docs/anh/en/`
 
 ## Thử giao diện (chưa cần Electron)
 Đẩy mã lên GitHub → tab Actions → lượt "Kiem thu" → tải `sfides-ban-thu` → giải nén → mở `index.html` bằng Chrome/Edge.

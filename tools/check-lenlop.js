@@ -20,7 +20,7 @@ const path=require('path'), {chromium}=require('playwright');
     SFIDES.db.flush(); });
   await p.reload(); await wait();
   const T=(n)=>p.evaluate(n=>SFIDES.db.table(n),n);
-  const openLop=async()=>{ await p.click('[data-gl-section="lop"]'); await wait(); await p.getByText('Lớp 1').first().click(); await wait(1500); };
+  const openLop=async()=>{ await p.click('[data-nav="lop"]'); await wait(); await p.selectOption('#glClassSelect',{label:'Lớp 1'}); await wait(1500); await p.click('[data-gl-subtab="student"]'); await wait(300); }; /* 5.3: thẻ Học Viên nay là tab con */
   await step('mở lớp 1',async()=>{ await openLop(); await p.locator('#gxBtnSacSync').waitFor(); });
   await step('đồng bộ Rửa Tội vào Sổ Hộ',async()=>{
     await p.click('#gxBtnSacSync'); await wait(); await p.selectOption('#sySac','rua_toi'); await p.fill('#syDate','2026-04-04');

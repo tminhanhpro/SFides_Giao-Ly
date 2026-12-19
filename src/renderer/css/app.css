@@ -1,2 +1,6 @@
 /* App chỉ có 1 màn hình Giáo Lý: luôn hiện (app tổng ẩn/hiện theo menu) */
 section[data-view="giaoly"]{display:block !important}
+
+/* 1.4: ô nhập, thanh cuộn, hộp chọn gốc của hệ điều hành theo chế độ đang dùng */
+html{ color-scheme:light; }
+html.dark{ color-scheme:dark; }

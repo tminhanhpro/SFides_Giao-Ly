@@ -15,12 +15,12 @@
   function normalize(input){
     var d = {};
     KEYS.forEach(function(k){ var v = String(input[k]==null?'':input[k]).trim().replace(/\s+/g,' '); d[k] = v || null; });
-    if(!d.full_name) return { error:'Vui lòng nhập họ và tên.' };
-    var bad = ['dob','ngay_rua_toi'].some(function(k){ return d[k] && (!/^\d{4}-\d{2}-\d{2}$/.test(d[k]) || d[k] > today()); });
-    if(bad) return { error:'Ngày không hợp lệ (không được ở tương lai).' };
-    if(d.dob && d.ngay_rua_toi && d.ngay_rua_toi < d.dob) return { error:'Ngày rửa tội không thể trước ngày sinh.' };
-    var phone = ['sdt_cha','sdt_me','sdt_giam_ho'].some(function(k){ return d[k] && !/^\+?[\d .\-]{8,18}$/.test(d[k]); });
-    if(phone) return { error:'Số điện thoại không hợp lệ.' };
+    if(!d.full_name) return { error:'Vui lòng nhập họ và tên.', field:'full_name' };
+    var bad = ['dob','ngay_rua_toi'].filter(function(k){ return d[k] && (!/^\d{4}-\d{2}-\d{2}$/.test(d[k]) || d[k] > today()); })[0];
+    if(bad) return { error:'Ngày không hợp lệ (không được ở tương lai).', field:bad };
+    if(d.dob && d.ngay_rua_toi && d.ngay_rua_toi < d.dob) return { error:'Ngày rửa tội không thể trước ngày sinh.', field:'ngay_rua_toi' };
+    var phone = ['sdt_cha','sdt_me','sdt_giam_ho'].filter(function(k){ return d[k] && !/^\+?[\d .\-]{8,18}$/.test(d[k]); })[0];
+    if(phone) return { error:'Số điện thoại không hợp lệ.', field:phone };
     /* Cột song song mà mã Giáo Lý gốc đang đọc */
     d.ho_ten = d.full_name; d.ten_thanh = d.saint_name; d.ngay_sinh = d.dob; d.giao_khu = d.zone; d.to = d.group_unit;
     return { data:d };
@@ -46,6 +46,19 @@
     return { data:r.data[0] };
   }
 
+  /* 6.1: hộp thoại .sf-modal (cỡ lớn), chia nhóm, báo lỗi ngay dưới từng ô, nút Lưu cố định ở đáy */
+  var WIDE = { dia_chi:1, ghi_chu:1 }, AREA = { ghi_chu:1 };
+  function fieldHtml(f){
+    var key = f[0], type = f[2], req = / \*$/.test(f[1]), label = f[1].replace(/ \*$/, ''), id = 'hs-' + key;
+    var ctl = type === 'sex'
+      ? '<select id="'+id+'" name="'+key+'" class="sf-select" aria-describedby="hs-err-'+key+'"><option value="">—</option><option>Nam</option><option>Nữ</option></select>'
+      : AREA[key]
+        ? '<textarea id="'+id+'" name="'+key+'" class="sf-textarea" rows="3" aria-describedby="hs-err-'+key+'"></textarea>'
+        : '<input id="'+id+'" name="'+key+'" type="'+(type||'text')+'" class="sf-input" autocomplete="off"'+(type==='tel'?' inputmode="tel"':'')+' aria-describedby="hs-err-'+key+'">';
+    return '<div class="sf-field'+(WIDE[key]?' sf-field--wide':'')+'"><label class="sf-label'+(req?' sf-label--req':'')+'" for="'+id+'">'+label+'</label>'+ctl+
+      '<p class="sf-field__error" id="hs-err-'+key+'" data-err-for="'+key+'" role="alert"></p></div>';
+  }
+
   async function open(id){
     var db = root.SFIDES.db.client, lop = root.__glLop;
     if(!lop) return;
@@ -57,49 +70,61 @@
       var alt = { full_name:'ho_ten', saint_name:'ten_thanh', dob:'ngay_sinh', zone:'giao_khu', group_unit:'to' };
       Object.keys(alt).forEach(function(k){ row[k] = row[k] || row[alt[k]]; });
     }
-    var el = document.createElement('div');
-    el.className = 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4';
-    el.innerHTML = '<form class="my-6 w-full max-w-2xl rounded-xl bg-parish-surface p-5 shadow-2xl"><h3 class="mb-3 text-[17px] font-bold text-parish-blue">Hồ sơ học viên</h3>' +
-      GROUPS.map(function(g){
-        return '<fieldset class="mb-4"><legend class="mb-2 font-semibold">'+g[0]+'</legend><div class="grid grid-cols-1 gap-3 md:grid-cols-2">' +
-          g[1].map(function(f){
-            var cls = 'mt-1 w-full rounded-md border border-parish-border bg-transparent px-3 py-2';
-            var field = f[2]==='sex'
-              ? '<select name="'+f[0]+'" class="'+cls+'"><option value="">—</option><option>Nam</option><option>Nữ</option></select>'
-              : '<input name="'+f[0]+'" type="'+(f[2]||'text')+'" class="'+cls+'">';
-            return '<label class="block text-[13px]">'+f[1]+field+'</label>';
-          }).join('') + '</div></fieldset>';
-      }).join('') +
-      '<p data-err class="mb-2 text-[13px] text-parish-danger"></p><div class="flex gap-3"><button type="button" data-x class="flex-1 rounded-md border border-parish-border py-2">Hủy</button><button type="submit" class="flex-1 rounded-md bg-parish-blue py-2 font-semibold text-white">Lưu</button></div></form>';
-    var form = el.firstChild;
+    var form = document.createElement('form');
+    form.className = 'sf-modal__box sf-modal--lg'; form.noValidate = true;
+    form.setAttribute('role', 'dialog'); form.setAttribute('aria-modal', 'true'); form.setAttribute('aria-labelledby', 'hsTitle');
+    form.innerHTML = '<header class="sf-modal__header"><h2 id="hsTitle" class="sf-modal__title">Hồ sơ học viên</h2>' +
+      '<button type="button" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>' +
+      '<div class="sf-modal__body">' + GROUPS.map(function(g, i){
+        return '<section class="sf-form-section" aria-labelledby="hsG'+i+'"><h3 class="sf-form-section__title" id="hsG'+i+'">'+g[0]+'</h3><div class="sf-form-grid">' + g[1].map(fieldHtml).join('') + '</div></section>';
+      }).join('') + '</div>' +
+      '<footer class="sf-modal__footer"><p data-err class="sf-field__error" role="alert" style="flex:1 1 auto;margin:0"></p>' +
+      '<button type="button" data-x class="sf-btn sf-btn--secondary">Hủy</button><button type="submit" class="sf-btn sf-btn--primary">Lưu</button></footer>';
     KEYS.forEach(function(k){ form.elements[k].value = row[k] || ''; });
-    var link = {}, warned = '';
-    if(!id && root.SfidesSoHo) pickFromHouse(form, link);
-    el.querySelector('[data-x]').onclick = function(){ el.remove(); };
+    var link = {}, warned = '', busy = false, general = form.querySelector('[data-err]');
+    function clearErr(k){
+      var p = form.querySelector('[data-err-for="'+k+'"]'), c = form.elements[k];
+      if(p) p.textContent = ''; if(c) c.removeAttribute('aria-invalid');
+    }
+    function clearAll(){ KEYS.forEach(clearErr); general.textContent = ''; }
+    function showErr(field, msg){
+      clearAll();
+      var p = field && form.querySelector('[data-err-for="'+field+'"]'), c = field && form.elements[field];
+      if(p && c){ p.textContent = msg; c.setAttribute('aria-invalid', 'true'); c.focus(); } else general.textContent = msg;
+    }
+    form.addEventListener('input', function(ev){ var n = ev.target && ev.target.name; if(n && KEYS.indexOf(n) >= 0){ clearErr(n); general.textContent = ''; } });
+    form.addEventListener('change', function(ev){ var n = ev.target && ev.target.name; if(n && KEYS.indexOf(n) >= 0) clearErr(n); });
+    var modal = root.SfidesModal.open(form, { focus:'[name=full_name]' });
+    [].forEach.call(form.querySelectorAll('[data-x]'), function(b){ b.onclick = function(){ modal.close('cancel'); }; });
+    if(!id && root.SfidesSoHo) pickFromHouse(form, link, clearAll);
     form.onsubmit = async function(ev){
-      ev.preventDefault();
-      var btn = form.querySelector('[type=submit]'); btn.disabled = true;
+      ev.preventDefault(); if(busy) return;
       var v = {}; KEYS.forEach(function(k){ v[k] = form.elements[k].value; });
       Object.assign(v, link);
-      var key = dupKey(v.full_name, v.dob);
-      if(warned !== key && (await classKeys(root.SFIDES.db.client, lop.id, id))[key]){
-        warned = key; btn.disabled = false;
-        el.querySelector('[data-err]').textContent = 'Lớp đã có học viên cùng họ tên và ngày sinh. Bấm Lưu lần nữa nếu vẫn muốn lưu.';
-        return;
-      }
-      var res = await save(db, v, lop, id);
-      if(res.error){ el.querySelector('[data-err]').textContent = res.error; btn.disabled = false; return; }
-      el.remove();
+      var n = normalize(v); if(n.error){ showErr(n.field, n.error); return; }
+      var btn = form.querySelector('[type=submit]'); busy = true; btn.disabled = true;
+      try{
+        var key = dupKey(v.full_name, v.dob);
+        if(warned !== key && (await classKeys(root.SFIDES.db.client, lop.id, id))[key]){
+          warned = key; showErr('full_name', 'Lớp đã có học viên cùng họ tên và ngày sinh. Bấm Lưu lần nữa nếu vẫn muốn lưu.');
+          return;
+        }
+        var res = await save(db, v, lop, id);
+        if(res.error){ showErr(res.field, res.error); return; }
+        modal.close('saved');
+      } finally { busy = false; btn.disabled = false; }
     };
-    document.body.appendChild(el);
   }
 
-  /* 4.3: chọn một thành viên trong sổ hộ thì tự điền hồ sơ */
-  async function pickFromHouse(form, link){
+  /* 4.3: chọn một thành viên trong sổ hộ thì tự điền hồ sơ (6.1: thành nhóm đầu hộp thoại) */
+  async function pickFromHouse(form, link, clearAll){
     var S = root.SfidesSoHo, hos = await S.households(); if(!hos.length) return;
-    var box = document.createElement('div'); box.className = 'mb-3 grid grid-cols-1 gap-2 md:grid-cols-2';
+    var body = form.querySelector('.sf-modal__body'); if(!body) return;
+    var box = document.createElement('section'); box.className = 'sf-form-section'; box.setAttribute('aria-labelledby', 'hsPickT');
+    box.innerHTML = '<h3 class="sf-form-section__title" id="hsPickT">Điền nhanh từ Sổ Hộ</h3><div class="sf-form-grid"></div>';
     var h = document.createElement('select'), m = document.createElement('select'), list = [];
-    h.className = m.className = 'rounded-md border border-parish-border bg-transparent px-3 py-2';
+    h.className = m.className = 'sf-select';
+    h.setAttribute('aria-label', 'Điền từ sổ hộ: chọn hộ'); m.setAttribute('aria-label', 'Chọn thành viên');
     h.add(new Option('Điền từ sổ hộ: chọn hộ', '')); m.add(new Option('Chọn thành viên', ''));
     hos.forEach(function(x){ h.add(new Option(x.household_code+' — '+x.head_name, x.id)); });
     h.onchange = async function(){
@@ -111,8 +136,9 @@
       var d = S.fromMember(hos.find(function(x){ return x.id===h.value; }), list, tv);
       KEYS.forEach(function(k){ form.elements[k].value = d[k] || ''; });
       link.member_id = d.member_id; link.household_id = d.household_id;
+      if(clearAll) clearAll();
     };
-    box.append(h, m); form.insertBefore(box, form.children[1]);
+    box.lastChild.append(h, m); body.insertBefore(box, body.firstChild);
   }
 
   /* 4.4: cảnh báo cả ở form "Thêm học viên" gốc (nhập thủ công). Chặn ở pha capture, hỏi xong mới gửi lại. */

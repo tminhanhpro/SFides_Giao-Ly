@@ -10,7 +10,7 @@ const path=require('path'), fs=require('fs'), {chromium}=require('playwright'), 
   await p.goto('file://'+path.join(__dirname,'../src/renderer/index.html'));
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]');
-  await p.click('#sfSyncBtn'); await p.click('#sfSync [data-imp]');
+  await p.click('[data-nav="dongbo"]'); await p.click('#sfSync [data-imp]');
   await p.setInputFiles('#sfSync [data-file]', pkgFile);
   await p.waitForSelector('#sfSync [data-go]');
   const txt=await p.innerText('#sfSync');
@@ -23,6 +23,6 @@ const path=require('path'), fs=require('fs'), {chromium}=require('playwright'), 
   const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('sfides_db')).tables.giao_ly_lop.map(r=>r.ten_lop));
   console.log('Đã lưu vào kho:', saved);
   /* nhập lại cùng gói → không còn gì */
-  await p.waitForSelector('#sfSyncBtn'); await p.click('#sfSyncBtn').catch(()=>{});
+  await p.waitForSelector('[data-nav="dongbo"]'); await p.click('[data-nav="dongbo"]').catch(()=>{});
   console.log('Lỗi trang:',errs); await b.close();
 })();

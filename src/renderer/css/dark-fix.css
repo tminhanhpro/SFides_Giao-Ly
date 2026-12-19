@@ -1,0 +1,16 @@
+/* SFides — dark-fix.css (bước 1.5): vá màu cứng còn sót ở chế độ tối, tìm ra bằng tools/kiem-tuong-phan.js (chữ/nền < 4.5).
+ * Chỉ nằm dưới html.dark → chế độ sáng không đổi. Không đổi giá trị biến --parish-* (bước 1.2 đã khóa), chỉ đổi cách dùng theo class.
+ * Không đụng bản in / chứng nhận (#a4-print-sheet, #gxPrintView luôn nền giấy). Nạp SAU goc.css. */
+
+/* Chữ màu trên nền tối (thẻ #1e293b / #0f172a): dùng bậc sáng hơn của cùng tông.
+ * Ngoại lệ: nút nền trắng chữ đỏ (trong hộp thoại đỏ) giữ màu gốc vì nền của nó vẫn trắng. */
+html.dark .text-parish-power:not(#a4-print-sheet *, #gxPrintView *){ color:#60a5fa; }
+html.dark .text-parish-danger:not(.bg-white, #a4-print-sheet *, #gxPrintView *){ color:#f87171; }
+html.dark .text-parish-purple:not(#a4-print-sheet *, #gxPrintView *){ color:#c084fc; }
+html.dark .bg-muted.text-muted-foreground:not(#a4-print-sheet *, #gxPrintView *){ color:#cbd5e1; }
+
+/* Nút nền màu + chữ trắng: nền đậm hơn để chữ trắng đọc được (≥ 4.5) */
+html.dark .bg-parish-green:not(#a4-print-sheet *, #gxPrintView *){ background-color:#15803d; }
+html.dark .bg-parish-gold:not(#a4-print-sheet *, #gxPrintView *){ background-color:#b45309; }
+html.dark .bg-parish-purple:not(#a4-print-sheet *, #gxPrintView *){ background-color:#7e22ce; }
+html.dark .bg-parish-danger:not(#a4-print-sheet *, #gxPrintView *){ background-color:#b91c1c; }

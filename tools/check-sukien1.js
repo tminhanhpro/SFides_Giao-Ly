@@ -12,7 +12,7 @@ const path=require('path'), {chromium}=require('playwright');
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
   await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
-  const tab=async()=>{ await p.click('[data-gl-section="sukien"]'); await wait(); await wait(); await patch(); };
+  const tab=async()=>{ await p.click('[data-nav="sukien"]'); await wait(); await wait(); await patch(); };
   await tab();
   const E=()=>p.evaluate(()=>SFIDES.db.table('giao_ly_su_kien').map(e=>[e.ten,e.loai,e.dia_diem,e.phi_tham_gia,e.is_deleted?'ĐÃ XÓA':''].join('|')));
   const A=()=>p.evaluate(()=>SFIDES.db.table('giao_ly_su_kien_chuong_trinh').sort((a,b)=>a.thu_tu-b.thu_term||a.thu_tu-b.thu_tu).map(x=>x.noi_dung+'#'+x.thu_tu));

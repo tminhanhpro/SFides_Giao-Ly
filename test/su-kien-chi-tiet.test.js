@@ -1,0 +1,23 @@
+'use strict';
+/* 7.3a — Sự Kiện: đầu trang chi tiết (sk-dhead) + thanh tab (sf-tabs/sf-tab); giữ id cũ. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css');
+const sh = sk.slice(sk.indexOf('function paintDetailShell('), sk.indexOf('async function checkAssignedEditAccess('));
+const tb = sk.slice(sk.indexOf('function paintDetailTabs('), sk.indexOf('/* [7.3g] Vùng tab'));
+for (const id of ['skBtnBack', 'skDetailMeta', 'skDetailActions', 'skDetailTabs', 'skDetailPane']) assert(sh.includes('id="' + id + '"'), 'giữ id #' + id);
+assert(/id="skBtnEditCore"/.test(sk) && /SK_EDIT_BTN_HTML/.test(sh), 'giữ #skBtnEditCore (nút Sửa dùng chung)');
+assert(/class="sk-dhead" style="--_c:var\('\+lm\.accent\+'\)"/.test(sh) && /sf-badge sf-badge--'\+lm\.badge/.test(sh) && /sf-badge--dot/.test(sh), 'đầu trang: vạch màu loại + 2 huy hiệu');
+assert(/<h1 data-no-i18n class="sk-dhead__title"/.test(sh), 'tên hoạt động data-no-i18n');
+assert(!/gradient|text-white|bg-white\/20|text-\[18px\]|from-parish/.test(sh), 'không còn class Tailwind/gradient cũ ở đầu trang');
+assert(/sf-btn sf-btn--ghost sk-back/.test(sh) && /sf-btn sf-btn--secondary/.test(sk), 'nút Quay lại / Sửa dùng sf-btn');
+assert(/class="sf-tabs sk-dtabs" role="tablist"/.test(sh) && /role="tabpanel"/.test(sh), 'thanh tab sf-tabs + tabpanel');
+assert(/role="tab" data-sk-tab="'\+t\.key\+'" class="sf-tab/.test(tb) && /aria-selected=/.test(tb) && /aria-controls="skDetailPane"/.test(tb), 'tab: role=tab, aria-selected, aria-controls');
+assert(/tabindex="'\+\(on\?'0':'-1'\)/.test(tb) && /ArrowLeft/.test(tb) && /ArrowRight/.test(tb) && /'Home'/.test(tb) && /'End'/.test(tb), 'tabindex xoay vòng + phím ←/→/Home/End');
+assert(/sf-badge sf-badge--danger sf-badge--sm/.test(tb), 'số việc mở là huy hiệu');
+assert(!/border-parish|text-\[18px\]|border-b-2/.test(tb), 'không còn class Tailwind cũ ở tab');
+const c = css.slice(css.indexOf('7.3a Sự Kiện'));
+for (const k of ['.sk-dhead{', '.sk-dhead .sk-dhead__title{', '.sk-dhead__meta{', '.sk-dtabs{', '.sk-back{']) assert(c.includes(k), 'CSS có ' + k);
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3a dùng token');
+assert(/wrap\.contains\(D\.activeElement\)\) keepFocus = true/.test(tb), 'vẽ lại thanh tab giữ tiêu điểm');
+console.log('OK su-kien-chi-tiet');

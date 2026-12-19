@@ -2,6 +2,7 @@
 const path=require('path'), {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:1280,height:900}}), errs=[];
+  require('./lib/tab-tu-dong.js')(p);
   p.on('pageerror',e=>errs.push(e.message)); p.setDefaultTimeout(5000);
   let promptAnswer=null; p.on('dialog',d=>{ if(d.type()==='prompt') d.accept(promptAnswer||''); else d.accept(); });
   await p.addInitScript(`window.lucide={createIcons(){}};`);
@@ -11,12 +12,12 @@ const path=require('path'), {chromium}=require('playwright');
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
   await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
-  const tab=async()=>{ await p.click('[data-gl-section="lop"]'); await wait(); };
+  const tab=async()=>{ await p.click('[data-nav="lop"]'); await wait(); };
   await tab();
-  await p.click('#glBtnCreateClass'); await p.fill('#ccTenLop','Lớp Thử'); await p.click('#ccSubmit'); await wait();
+  await p.evaluate(()=>document.getElementById('glBtnCreateClass').click()); await p.fill('#ccTenLop','Lớp Thử'); await p.click('#ccSubmit'); await wait();
   await p.evaluate(async()=>{ const c=SFIDES.db.client, l=SFIDES.db.table('giao_ly_lop')[0];
     await c.from('giao_ly_hoc_vien').insert([{lop_id:l.id,ho_ten:'Nguyễn A',full_name:'Nguyễn A'},{lop_id:l.id,ho_ten:'Trần B',full_name:'Trần B'},{lop_id:l.id,ho_ten:'Lê C',full_name:'Lê C'}]); SFIDES.db.flush(); });
-  await p.reload(); await wait(); await tab(); await p.getByText('Lớp Thử').first().click(); await wait();
+  await p.reload(); await wait(); await tab(); await p.selectOption('#glClassSelect',{label:'Lớp Thử'}); await wait();
   const att=()=>p.evaluate(()=>{ const hv=Object.fromEntries(SFIDES.db.table('giao_ly_hoc_vien').map(h=>[h.id,h.full_name||h.ho_ten])); return SFIDES.db.table('giao_ly_diem_danh').map(a=>hv[a.hoc_vien_id]+':'+(a.co_mat?'M':(a.co_phep?'P':'V'))).sort().join(', '); });
   const today=()=>p.locator('table tbody tr').allTextContents().then(a=>a.map(s=>s.replace(/\s+/g,' ').trim()));
   await step('tầng 1: điểm danh hôm nay (dòng 1 có mặt, dòng 2-3 vắng có phép)', async()=>{
@@ -29,7 +30,7 @@ const path=require('path'), {chromium}=require('playwright');
     console.log('  bảng:', JSON.stringify((await today()).filter(s=>/Có mặt|Vắng|Chưa/.test(s))));
   });
   await step('tải lại, tầng 1 còn nguyên; mở lại form thấy đúng trạng thái', async()=>{
-    await p.reload(); await wait(); await tab(); await p.getByText('Lớp Thử').first().click(); await wait();
+    await p.reload(); await wait(); await tab(); await p.selectOption('#glClassSelect',{label:'Lớp Thử'}); await wait();
     console.log('  dữ liệu:', await att());
     await p.click('#glBtnQuickAtt'); await wait();
     console.log('  tích sẵn:', await p.locator('[data-qa-mat]').evaluateAll(a=>a.map(e=>e.checked)), 'phép:', await p.locator('[data-qa-perm]').evaluateAll(a=>a.map(e=>e.checked)));

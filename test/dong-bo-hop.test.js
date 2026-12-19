@@ -1,0 +1,21 @@
+'use strict';
+/* 7.7a — Đồng bộ: hộp #sfSync dùng hộp thoại chung SfidesModal, cảnh báo .sf-alert, nút chung, khóa nút khi đang xuất; giữ id, data-*, hàm và câu chữ cũ. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const s = rd('src/renderer/js/sync-ui.js'), css = rd('src/renderer/css/components.css');
+const I = require('../src/renderer/js/i18n.js'); vm.runInNewContext(rd('src/renderer/js/i18n-tu-dien.js'), { SfidesI18n: I });
+const op = s.slice(s.indexOf('function open()'), s.indexOf('window.SfidesSyncUI ='));
+assert(/box\.id = 'sfSync'/.test(op) && /sf-modal__box sf-modal--lg/.test(op) && /role','dialog'/.test(op) && /aria-modal/.test(op) && /aria-labelledby/.test(op), 'hộp #sfSync: .sf-modal__box --lg, role dialog, aria-modal, aria-labelledby');
+assert(/SfidesModal\.open\(box, \{ focus:'\[data-full\]' \}\)/.test(op), 'mở bằng SfidesModal, tiêu điểm vào nút Xuất toàn bộ');
+assert(/sf-modal__header/.test(op) && /sf-modal__body/.test(op) && /sf-modal__footer/.test(op), 'đầu · thân · chân cố định');
+assert(/sf-alert sf-alert--warning" role="note"/.test(op) && /sf-alert__icon/.test(op), 'cảnh báo dùng .sf-alert--warning');
+assert(/data-full class="sf-btn sf-btn--primary"/.test(op) && /data-part class="sf-btn sf-btn--secondary"/.test(op), 'nút xuất dùng nút chung');
+assert(/if\(busy\) return/.test(op) && /aria-busy/.test(op) && /setBusy\(/.test(op), 'khóa nút khi đang xuất');
+assert(/getElementById\('sfSync'\)\) return/.test(op), 'không nhân đôi hộp');
+for (const k of ['data-x', 'data-full', 'data-part', 'data-more']) assert(op.includes(k), 'giữ ' + k);
+assert(/window\.SfidesSyncUI\.extend\(box\.querySelector\('\[data-more\]'\), box\)/.test(op) && /open:open, canSync:canSync/.test(s), 'giữ extend / open / canSync');
+assert(/exportPkg\(part\)/.test(op) && /Không xuất được: /.test(op), 'giữ lệnh xuất và thông báo lỗi');
+assert(!/fixed inset-0/.test(op) && !/rounded-md border border-parish-border/.test(s), 'không còn lớp Tailwind cũ trong sync-ui.js');
+assert(/7\.7a/.test(css) && /#sfSync/.test(css) && !/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(css.slice(css.indexOf('7.7a Đồng bộ'))), 'CSS 7.7a chỉ dùng token');
+for (const [k, v] of Object.entries({ 'Đồng bộ thủ công': 'Manual sync', 'Xuất toàn bộ': 'Export everything', 'Xuất phần đã đổi': 'Export changes only', 'Đóng': 'Close' })) assert(I.translate(k) === v, k + ' → ' + I.translate(k));
+console.log('OK dong-bo-hop');

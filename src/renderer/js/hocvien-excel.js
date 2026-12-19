@@ -67,42 +67,58 @@
 
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
 
+  /* 6.2: hộp thoại .sf-modal (lớn): chuẩn bị file → chọn file → xem trước (huy hiệu + bảng đầu cố định) → Lưu ở đáy */
   function open(){
     var lop = root.__glLop; if(!lop) return;
-    var rows = [], el = document.createElement('div');
-    el.className = 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4';
-    el.innerHTML = '<div class="my-6 w-full max-w-2xl rounded-xl bg-parish-surface p-5 shadow-2xl"><h3 class="mb-3 text-[17px] font-bold text-parish-blue">Nhập học viên từ Excel</h3>'+
-      '<p class="mb-3 text-[13px]">Lớp: <b>'+esc(lop.ten_lop||'')+'</b>. Ngày ghi dạng ngày/tháng/năm.</p>'+
-      '<button type="button" data-t class="mb-3 rounded-md border border-parish-blue px-3 py-2 text-parish-blue">Tải file mẫu</button> <input type="file" accept=".xlsx,.xls,.csv">'+
-      '<div data-out class="my-3 max-h-80 overflow-auto text-[13px]"></div>'+
-      '<div class="flex gap-3"><button type="button" data-x class="flex-1 rounded-md border border-parish-border py-2">Đóng</button><button type="button" data-ok disabled class="flex-1 rounded-md bg-parish-blue py-2 font-semibold text-white disabled:opacity-40">Lưu</button></div></div>';
-    var out = el.querySelector('[data-out]'), ok = el.querySelector('[data-ok]');
-    el.querySelector('[data-t]').onclick = template;
-    el.querySelector('[data-x]').onclick = function(){ el.remove(); };
-    el.querySelector('input').onchange = async function(){
-      rows = []; ok.disabled = true; ok.textContent = 'Lưu'; out.textContent = '';
-      var file = this.files[0]; if(!file) return;
+    var rows = [], box = document.createElement('div');
+    box.className = 'sf-modal__box sf-modal--lg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'hxTitle');
+    box.innerHTML = '<header class="sf-modal__header"><h2 id="hxTitle" class="sf-modal__title">Nhập học viên từ Excel</h2>'+
+      '<button type="button" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'+
+      '<div class="sf-modal__body">'+
+        '<section class="sf-form-section"><div class="sf-form-grid">'+
+          '<div class="sf-field sf-field--wide"><p style="margin:0">Lớp: <b data-no-i18n>'+esc(lop.ten_lop||'')+'</b>. Ngày ghi dạng ngày/tháng/năm.</p></div>'+
+          '<div class="sf-field"><button type="button" data-t class="sf-btn sf-btn--secondary">Tải file mẫu</button></div>'+
+          '<div class="sf-field"><input type="file" id="hxFile" class="sf-input" accept=".xlsx,.xls,.csv" aria-describedby="hxMsg"></div>'+
+        '</div></section>'+
+        '<section class="sf-form-section" aria-live="polite"><div data-out><p class="sf-field__hint" data-empty>Chưa chọn file.</p></div></section>'+
+      '</div>'+
+      '<footer class="sf-modal__footer"><button type="button" data-x class="sf-btn sf-btn--secondary">Đóng</button><button type="button" data-ok disabled class="sf-btn sf-btn--primary">Lưu</button></footer>';
+    var out = box.querySelector('[data-out]'), ok = box.querySelector('[data-ok]'), input = box.querySelector('input[type=file]');
+    function msg(text, kind){ out.innerHTML = kind === 'ok' ? '<span class="sf-badge sf-badge--success sf-badge--dot">'+esc(text)+'</span>' : '<p class="sf-field__error" id="hxMsg" role="alert">'+esc(text)+'</p>'; }
+    box.querySelector('[data-t]').onclick = template;
+    var modal = root.SfidesModal.open(box, { focus:'[data-t]' });
+    [].forEach.call(box.querySelectorAll('[data-x]'), function(b){ b.onclick = function(){ modal.close('cancel'); }; });
+    input.onchange = async function(){
+      rows = []; ok.disabled = true; ok.textContent = 'Lưu'; out.innerHTML = '';
+      var file = this.files[0]; if(!file){ out.innerHTML = '<p class="sf-field__hint" data-empty>Chưa chọn file.</p>'; return; }
       try{
         var wb = root.XLSX.read(await file.arrayBuffer(), { type:'array', raw:true });
         var p = parse(root.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' }));
-        if(p.error){ out.textContent = p.error; return; }
+        if(p.error){ msg(p.error); return; }
         rows = p.rows;
-      }catch(e){ out.textContent = 'Không đọc được file: '+e.message; return; }
+      }catch(e){ msg('Không đọc được file: '+e.message); return; }
       markDup(rows, await H.classKeys(root.SFIDES.db.client, lop.id));
       var good = rows.filter(function(r){ return !r.error; }).length;
       var dups = rows.filter(function(r){ return r.dup; }).length;
-      function label(){ var n = good - (el.querySelector('[data-dup]') && el.querySelector('[data-dup]').checked ? 0 : dups); ok.textContent = 'Lưu '+n+' học viên'; ok.disabled = !n; }
-      out.innerHTML = '<p class="mb-2 font-semibold">Hợp lệ '+good+' · Lỗi '+(rows.length-good)+' (dòng lỗi sẽ bỏ qua) · Trùng '+dups+'</p>'+(dups?'<label class="mb-2 block"><input type="checkbox" data-dup> Vẫn lưu cả dòng trùng</label>':'')+'<table class="w-full">'+
-        rows.map(function(r){ return '<tr><td>Dòng '+r.line+'</td><td>'+esc(r.name)+'</td><td class="'+(r.error?'text-parish-danger':'')+'">'+esc(r.error || (r.dup?'Trùng họ tên + ngày sinh':'OK'))+'</td></tr>'; }).join('')+'</table>';
-      label(); var cb = el.querySelector('[data-dup]'); if(cb) cb.onchange = label;
+      function chk(){ var c = box.querySelector('[data-dup]'); return !!(c && c.checked); }
+      function label(){ var n = good - (chk() ? 0 : dups); ok.textContent = 'Lưu '+n+' học viên'; ok.disabled = !n; }
+      out.innerHTML = '<p style="margin:0 0 var(--sp-2);font-weight:var(--fw-semibold)">Hợp lệ '+good+' · Lỗi '+(rows.length-good)+' (dòng lỗi sẽ bỏ qua) · Trùng '+dups+'</p>'+
+        (dups?'<label class="sf-check" style="margin-bottom:var(--sp-2)"><input type="checkbox" data-dup class="sf-check__input"><span>Vẫn lưu cả dòng trùng</span></label>':'')+
+        '<div class="sf-table-wrap" style="--sf-table-h:320px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--compact"><thead><tr><th>Dòng</th><th>Họ và tên</th><th>Kết quả</th></tr></thead><tbody>'+
+        rows.map(function(r){
+          var res = r.error ? '<span class="sf-field__error" style="display:inline">'+esc(r.error)+'</span>'
+            : r.dup ? '<span class="sf-badge sf-badge--warning sf-badge--dot">Trùng họ tên + ngày sinh</span>' : '<span class="sf-badge sf-badge--success sf-badge--dot">OK</span>';
+          return '<tr><td>Dòng '+r.line+'</td><td><span data-no-i18n>'+esc(r.name)+'</span></td><td>'+res+'</td></tr>';
+        }).join('')+'</tbody></table></div>';
+      label(); var cb = box.querySelector('[data-dup]'); if(cb) cb.onchange = label;
     };
     ok.onclick = async function(){
       ok.disabled = true;
-      var res = await importRows(root.SFIDES.db.client, rows, lop, !!(el.querySelector('[data-dup]') && el.querySelector('[data-dup]').checked));
-      if(res.error){ out.textContent = res.error; return; }
-      out.textContent = 'Đã lưu '+res.count+' học viên.'; ok.textContent = 'Đã lưu';
+      var c = box.querySelector('[data-dup]');
+      var res = await importRows(root.SFIDES.db.client, rows, lop, !!(c && c.checked));
+      if(res.error){ msg(res.error); return; }
+      msg('Đã lưu '+res.count+' học viên.', 'ok'); ok.textContent = 'Đã lưu'; input.value = '';
     };
-    document.body.appendChild(el);
   }
 
   function mount(){

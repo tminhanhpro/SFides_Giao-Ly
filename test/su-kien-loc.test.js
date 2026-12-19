@@ -1,0 +1,21 @@
+'use strict';
+/* 7.1a — Sự Kiện: tiêu đề + thanh lọc dùng thành phần chung; giữ id cũ; gõ ô tìm chỉ vẽ lại vùng kết quả. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css'), dict = rd('src/renderer/js/i18n-tu-dien.js');
+['skFilterQ', 'skFilterLoai', 'skFilterTT', 'skBtnCalToggle', 'skBtnCreate', 'skListView', 'skDetailView'].forEach(k => assert(sk.includes('id="' + k + '"') || sk.includes("getElementById('" + k + "')"), 'còn ' + k));
+['skFilterBar', 'skFilterClear', 'skListBody'].forEach(k => assert(sk.includes('id="' + k + '"'), 'có ' + k + ' mới'));
+assert(/id="skFilterBar" class="sf-filterbar sk-filterbar" role="search"/.test(sk), 'thanh lọc dùng .sf-filterbar, role=search');
+assert(/id="skFilterQ" type="search" class="sf-input"/.test(sk) && /id="skFilterLoai" class="sf-select"/.test(sk) && /id="skFilterTT" class="sf-select"/.test(sk), 'ô nhập/chọn dùng sf-input/sf-select');
+assert(/id="skBtnCreate" class="sf-btn sf-btn--primary"/.test(sk), 'nút tạo dùng sf-btn--primary');
+['for="skFilterQ"', 'for="skFilterLoai"', 'for="skFilterTT"'].forEach(k => assert(sk.includes(k), 'nhãn ' + k));
+assert(/aria-pressed=/.test(sk), 'nút lịch có aria-pressed');
+const pl = sk.slice(sk.indexOf('function paintList()'), sk.indexOf('function paintListBody'));
+assert(!/h-9|rounded-md|bg-parish-green/.test(pl), 'khối tiêu đề + thanh lọc không còn class Tailwind cũ');
+assert(/function paintListBody\(/.test(sk) && /function filterActive\(/.test(sk), 'có paintListBody / filterActive');
+const w = sk.slice(sk.indexOf('function wireListEvents'), sk.indexOf('TẠO / SỬA HOẠT ĐỘNG'));
+assert(!/paintList\(\)/.test(w.replace(/STATE\.calendar = !STATE\.calendar; paintList\(\);/, '')), 'gõ/chọn lọc chỉ gọi paintListBody (qua sync), không vẽ lại cả trang');
+assert(/\.sk-head\{/.test(css) && /\.sk-filterbar\{/.test(css), 'CSS .sk-head và .sk-filterbar');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('7.1a Sự Kiện'))), 'CSS 7.1a dùng token');
+['Tìm kiếm', 'Loại hoạt động', 'Trạng thái', 'Xóa lọc', 'Lọc hoạt động'].forEach(k => assert(dict.includes("'" + k + "':"), 'từ điển: ' + k));
+console.log('OK su-kien-loc');

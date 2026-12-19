@@ -1,0 +1,77 @@
+/* SFides — tokens.css (bước 1.1): token thiết kế dùng chung. Chỉ KHAI BÁO biến, chưa áp vào đâu → giao diện không đổi.
+ * Các bước sau (2.x, 3.x…) dùng var(--…) thay cho số cứng. Màu sáng/tối nằm ở bước 1.2. */
+:root{
+  /* Cỡ chữ: 12 / 14 / 16 / 20 / 28 (px). Dùng rem để chữ lớn lên khi Windows phóng 125–150% (bước 8.2). */
+  --fs-xs:.75rem;   /* 12 — chú thích, huy hiệu */
+  --fs-sm:.875rem;  /* 14 — chữ thường, bảng, nút */
+  --fs-md:1rem;     /* 16 — chữ nhấn, ô nhập */
+  --fs-lg:1.25rem;  /* 20 — tiêu đề khối */
+  --fs-xl:1.75rem;  /* 28 — tiêu đề trang, số thống kê */
+  --lh-tight:1.25; --lh-normal:1.5;
+  --fw-normal:400; --fw-medium:500; --fw-semibold:600; --fw-bold:700;
+
+  /* Khoảng cách: bậc 4px */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px; --sp-10:40px;
+
+  /* Bo góc */
+  --radius-sm:4px; --radius-md:8px; --radius-lg:12px; --radius-xl:16px; --radius-full:9999px;
+
+  /* Bóng (dùng màu từ bộ màu để sáng/tối đổi theo — xem bước 1.2) */
+  --shadow-1:0 1px 2px rgba(15,23,42,.06);
+  --shadow-2:0 2px 8px rgba(15,23,42,.10);
+  --shadow-3:0 8px 24px rgba(15,23,42,.16);
+
+  /* Khung app (bước 3) */
+  --sf-table-h:none; /* chiều cao vùng cuộn của bảng (2.3); đặt riêng từng bảng bằng style="--sf-table-h:420px" */
+  --sf-toast-ms:3200ms; /* thời gian hiện toast (2.4); đặt riêng từng toast bằng style="--sf-toast-ms:5000ms" */
+  --sf-skeleton-ms:1400ms; /* tốc độ ánh sáng chạy qua khung chờ (2.6) */
+  --sidebar-w:232px; --topbar-h:56px; --content-max:1280px;
+
+  /* Chuyển động (bước 8.5): tắt khi người dùng chọn giảm chuyển động */
+  --dur-fast:120ms; --dur-base:200ms; --ease:cubic-bezier(.2,.0,.2,1);
+}
+
+/* ===== Bộ màu (bước 1.2) =====
+ * Màu MỚI (ngữ nghĩa) dùng cho các thành phần ở bước 2 trở đi; sáng ở :root, tối ở html.dark (bước 1.4 gắn/gỡ class "dark").
+ * Màu CŨ (--background, --parish-*, --muted…) giữ nguyên tên và giá trị để 100% mã hiện có chạy y như trước; sẽ nối dần sang màu mới. */
+:root{
+  --bg:#fdfbf7; --surface:#ffffff; --surface-2:#f8fafc; --surface-muted:#f1f5f9;
+  --border:#e2e8f0; --border-strong:#cbd5e1;
+  --text:#1e293b; --text-muted:#566478; --text-faint:#5b6a7e; /* 8.4: ≥ 4.5:1 trên trắng và trên --surface-muted */
+  --primary:#1e3a8a; --primary-hover:#1e40af; --primary-soft:#eff6ff; --primary-text:#1e3a8a; --on-primary:#ffffff;
+  --accent:#b45309; --accent-soft:#fef3c7;
+  --success:#15803d; --success-soft:#dcfce7;
+  --warning:#b45309; --warning-soft:#fef3c7;
+  --danger:#b91c1c; --danger-soft:#fee2e2;
+  --info:#1d4ed8; --info-soft:#dbeafe;
+  --focus-ring:#2563eb; --overlay:rgba(15,23,42,.5);
+  --danger-solid:#b91c1c; --danger-solid-hover:#991b1b; --on-danger:#ffffff; /* nút nguy hiểm: nền đặc + chữ trắng */
+  --print-bg:#64748b; --print-bar-text:#ffffff; /* khung xem trước bản in (6.7): nền quanh tờ giấy + chữ trên thanh công cụ (≥ 4.5) */
+
+  /* —— tương thích: tên cũ —— */
+  --background:var(--bg); --foreground:var(--text);
+  --parish-blue:#1e3a8a; --parish-gold:#d97706; --parish-danger:#dc2626;
+  --parish-power:#2563eb; --parish-surface:var(--surface); --parish-border:var(--border);
+  --parish-purple:#7e22ce; --parish-green:#15803d;
+  --muted:var(--surface-muted); --muted-foreground:var(--text-muted);
+  /* [VÁ #14] Xen kẽ nền pastel theo hộ (Sổ Gia Đình) — vàng kem nhạt / xanh dương nhạt. */
+  --gx-row-a:#fdf6e3; --gx-row-b:#eef4fb;
+}
+html.dark{
+  --bg:#0f172a; --surface:#1e293b; --surface-2:#172033; --surface-muted:#334155;
+  --border:#334155; --border-strong:#475569;
+  --text:#f1f5f9; --text-muted:#b0bccd; --text-faint:#a3b1c4; /* 8.4: ≥ 4.5:1 trên --surface-muted tối */
+  --primary:#3b5bdb; --primary-hover:#4263eb; --primary-soft:#1e2a4a; --primary-text:#93c5fd; --on-primary:#ffffff;
+  --accent:#fbbf24; --accent-soft:#3a2e12;
+  --success:#22c55e; --success-soft:#12301f;
+  --warning:#fbbf24; --warning-soft:#3a2e12;
+  --danger:#f87171; --danger-soft:#3b1a1a;
+  --info:#60a5fa; --info-soft:#1e2a4a;
+  --focus-ring:#60a5fa; --overlay:rgba(0,0,0,.6);
+  --danger-solid:#dc2626; --danger-solid-hover:#b91c1c; --on-danger:#ffffff;
+  --print-bg:#0b1220;
+
+  /* —— tương thích: tên cũ (chỉ những biến cũ có giá trị riêng ở chế độ tối) —— */
+  --parish-purple:#a855f7; --parish-green:#22c55e;
+  --gx-row-a:#2b2416; --gx-row-b:#16233a;
+}

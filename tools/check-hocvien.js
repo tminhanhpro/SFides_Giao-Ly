@@ -11,11 +11,11 @@ const path=require('path'), {chromium}=require('playwright');
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
   await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
-  const tab=async()=>{ await p.click('[data-gl-section="lop"]'); await wait(); };
+  const tab=async()=>{ await p.click('[data-nav="lop"]'); await wait(); await p.click('[data-gl-subtab="student"]'); await wait(300); }; /* 5.3: thẻ Học Viên nay là tab con */
   await tab();
   const T=n=>p.evaluate(n=>SFIDES.db.table(n),n);
-  const open=async()=>{ await p.getByText('Lớp Thử').first().click(); await wait(); };
-  await p.click('#glBtnCreateClass'); await p.fill('#ccTenLop','Lớp Thử'); await p.click('#ccSubmit'); await wait(); await open();
+  const open=async()=>{ await p.selectOption('#glClassSelect',{label:'Lớp Thử'}); await wait(); };
+  await p.evaluate(()=>document.getElementById('glBtnCreateClass').click()); await p.fill('#ccTenLop','Lớp Thử'); await p.click('#ccSubmit'); await wait(); await open();
   const fill=async(o)=>{ const f=p.locator('[data-body] form'); for(const [n,v] of Object.entries(o)){ const e=f.locator('[name='+n+']'); if(n==='gender'||n==='relationship') await e.selectOption(v); else await e.fill(v); } await f.locator('[type=submit]').click(); await wait(); };
   await step('sổ hộ: thêm hộ + 3 người', async()=>{ await p.click('[data-soho]'); await fill({household_code:'H01',head_name:'Ba',zone:'Khu 1',address:'Ấp 2'}); await p.click('[data-open="0"]');
     await fill({full_name:'Lê Ba',relationship:'Chủ hộ',gender:'Nam',phone:'0901234567'}); await fill({full_name:'Lê Má',relationship:'Vợ/Chồng',gender:'Nữ'}); await fill({full_name:'Lê Con',relationship:'Con',dob:'2015-03-05'});

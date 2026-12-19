@@ -1,0 +1,976 @@
+/* SFides — components.css (bước 2): thành phần dùng chung, viết bằng token (tokens.css) nên tự đổi theo sáng/tối.
+ * Tiền tố "sf-" để không đụng class cũ/Tailwind. Bước 2 chỉ THÊM thành phần; các bước 3–7 mới dùng vào màn hình thật.
+ * Nạp SAU vendor/tailwind.css (cần đè phần reset của nút). */
+
+/* ===== 2.1 Nút =====
+ * <button class="sf-btn sf-btn--primary">Lưu</button>
+ * Kiểu:  --primary (hành động chính) · --secondary (phụ) · --danger (xóa/không thể hoàn tác) · --danger-soft (xóa, nhẹ) · --ghost (chữ, không viền)
+ * Cỡ:    --sm (28px) · mặc định (36px) · --lg (44px)       Khác: --icon (vuông, chỉ biểu tượng; PHẢI có aria-label) · --block (rộng hết dòng)
+ * Trạng thái: :hover · :active · :focus-visible (viền focus) · :disabled / [aria-disabled="true"] · .is-loading (vòng quay, nút không bấm được) */
+.sf-btn{
+  --_bg:transparent; --_bg-hover:var(--surface-muted); --_fg:var(--text); --_bd:transparent;
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:var(--sp-2);
+  box-sizing:border-box; min-height:36px; padding:0 var(--sp-4);
+  font:var(--fw-semibold) var(--fs-sm)/var(--lh-tight) inherit; font-family:inherit; white-space:nowrap; text-decoration:none;
+  color:var(--_fg); background:var(--_bg); border:1px solid var(--_bd); border-radius:var(--radius-md);
+  cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+  transition:background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.sf-btn:hover{ background:var(--_bg-hover); }
+.sf-btn:active{ transform:translateY(1px); }
+.sf-btn:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-btn > svg, .sf-btn > i{ flex:none; width:1em; height:1em; }
+
+.sf-btn--primary{ --_bg:var(--primary); --_bg-hover:var(--primary-hover); --_fg:var(--on-primary); box-shadow:var(--shadow-1); }
+.sf-btn--secondary{ --_bg:var(--surface); --_bg-hover:var(--surface-muted); --_fg:var(--text); --_bd:var(--text-faint); }
+.sf-btn--danger{ --_bg:var(--danger-solid); --_bg-hover:var(--danger-solid-hover); --_fg:var(--on-danger); box-shadow:var(--shadow-1); }
+.sf-btn--danger-soft{ --_bg:var(--danger-soft); --_bg-hover:var(--danger-soft); --_fg:var(--danger); --_bd:var(--danger); }
+.sf-btn--danger-soft:hover{ background:var(--danger-solid); color:var(--on-danger); }
+.sf-btn--ghost{ --_bg:transparent; --_bg-hover:var(--surface-muted); --_fg:var(--primary-text); }
+
+.sf-btn--sm{ min-height:28px; padding:0 var(--sp-3); font-size:var(--fs-xs); border-radius:var(--radius-sm); }
+.sf-btn--lg{ min-height:44px; padding:0 var(--sp-6); font-size:var(--fs-md); }
+.sf-btn--icon{ padding:0; width:36px; }
+.sf-btn--icon.sf-btn--sm{ width:28px; }
+.sf-btn--icon.sf-btn--lg{ width:44px; }
+.sf-btn--block{ display:flex; width:100%; }
+
+/* Không bấm được: mờ đi, bỏ hiệu ứng. [aria-disabled] dùng cho nút cần giữ được tooltip. */
+.sf-btn:disabled, .sf-btn[aria-disabled="true"]{ opacity:.5; cursor:not-allowed; box-shadow:none; transform:none; }
+.sf-btn:disabled:hover, .sf-btn[aria-disabled="true"]:hover{ background:var(--_bg); color:var(--_fg); }
+
+/* Đang xử lý: chữ ẩn đi (giữ nguyên bề rộng nút, không nhảy bố cục), hiện vòng quay ở giữa */
+.sf-btn.is-loading{ color:transparent !important; pointer-events:none; }
+.sf-btn.is-loading > *{ visibility:hidden; }
+.sf-btn.is-loading::after{
+  content:""; position:absolute; left:50%; top:50%; width:1em; height:1em; margin:-.5em 0 0 -.5em;
+  border:2px solid var(--_fg); border-right-color:transparent; border-radius:var(--radius-full);
+  animation:sf-spin .7s linear infinite;
+}
+.sf-btn--secondary.is-loading::after, .sf-btn--ghost.is-loading::after{ border-color:var(--text-muted); border-right-color:transparent; }
+.sf-btn--danger-soft.is-loading::after{ border-color:var(--danger); border-right-color:transparent; }
+@keyframes sf-spin{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ .sf-btn{ transition:none; } .sf-btn.is-loading::after{ animation-duration:2s; } }
+@media print{ .sf-btn{ box-shadow:none; } }
+
+/* ===== 2.2 Ô nhập, ô chọn, ô tick, báo lỗi dưới ô =====
+ * <div class="sf-field">
+ *   <label class="sf-label sf-label--req" for="x">Họ tên</label>
+ *   <input id="x" class="sf-input" aria-describedby="x-msg" aria-invalid="true">
+ *   <p id="x-msg" class="sf-field__error" role="alert">Vui lòng nhập họ tên.</p>      (hoặc <p class="sf-field__hint">…</p>)
+ * </div>
+ * Điều khiển: .sf-input · .sf-select · .sf-textarea   Cỡ: --sm (28px) · mặc định (36px) · --lg (44px) — cùng chiều cao với nút để đứng cùng hàng
+ * Lỗi: thuộc tính aria-invalid="true" (hoặc class is-invalid) → viền đỏ; chữ báo lỗi luôn có dấu ⚠ để không chỉ dựa vào màu.
+ * Ô tick/radio: <label class="sf-check"><input type="checkbox" class="sf-check__input"><span>Nhãn</span></label> */
+.sf-field{ display:flex; flex-direction:column; gap:var(--sp-1); min-width:0; }
+.sf-label{ font-size:var(--fs-sm); font-weight:var(--fw-medium); color:var(--text); line-height:var(--lh-tight); }
+.sf-label--req::after{ content:" *"; color:var(--danger); }
+.sf-field__hint, .sf-field__error{ margin:0; font-size:var(--fs-xs); line-height:var(--lh-normal); }
+.sf-field__hint{ color:var(--text-muted); }
+.sf-field__error{ color:var(--danger); font-weight:var(--fw-medium); }
+.sf-field__error::before{ content:"\26A0\FE0E\00A0"; }
+.sf-field__error:empty{ display:none; }
+
+.sf-input, .sf-select, .sf-textarea{
+  box-sizing:border-box; width:100%; min-height:36px; padding:0 var(--sp-3);
+  font:var(--fw-normal) var(--fs-md)/var(--lh-tight) inherit; font-family:inherit;
+  color:var(--text); background-color:var(--surface); border:1px solid var(--text-faint); border-radius:var(--radius-md);
+  transition:border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.sf-input:hover, .sf-select:hover, .sf-textarea:hover{ border-color:var(--text-muted); }
+.sf-input:focus-visible, .sf-select:focus-visible, .sf-textarea:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:1px; border-color:var(--focus-ring); }
+/* đè quy tắc placeholder cũ của goc.css/Tailwind (độ ưu tiên cao hơn) để chữ gợi ý đủ đọc ở cả sáng/tối */
+html .sf-input::placeholder, html .sf-textarea::placeholder, html.dark .sf-input::placeholder, html.dark .sf-textarea::placeholder{ color:var(--text-muted); opacity:1; }
+.sf-input--sm, .sf-select--sm{ min-height:28px; padding:0 var(--sp-2); font-size:var(--fs-sm); border-radius:var(--radius-sm); }
+.sf-input--lg, .sf-select--lg{ min-height:44px; padding:0 var(--sp-4); }
+.sf-textarea{ min-height:88px; padding:var(--sp-2) var(--sp-3); line-height:var(--lh-normal); resize:vertical; }
+
+.sf-select{
+  appearance:none; -webkit-appearance:none; padding-right:calc(var(--sp-3) + 20px); cursor:pointer;
+  background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat;
+}
+.sf-select--sm{ padding-right:calc(var(--sp-2) + 20px); }
+
+.sf-input[aria-invalid="true"], .sf-select[aria-invalid="true"], .sf-textarea[aria-invalid="true"], .is-invalid{ border-color:var(--danger); box-shadow:0 0 0 1px var(--danger); }
+.sf-input:disabled, .sf-select:disabled, .sf-textarea:disabled, .sf-input[readonly]{ background-color:var(--surface-2); color:var(--text-muted); cursor:not-allowed; }
+.sf-input:disabled, .sf-select:disabled, .sf-textarea:disabled{ border-style:dashed; } /* khác ô thường không chỉ bằng màu */
+.sf-input[readonly]{ cursor:default; }
+.sf-input:disabled:hover, .sf-select:disabled:hover, .sf-textarea:disabled:hover{ border-color:var(--text-faint); }
+
+/* Ô tick / radio: vẽ lại bằng CSS, vùng bấm cả dòng nhãn */
+.sf-check{ display:inline-flex; align-items:flex-start; gap:var(--sp-2); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); cursor:pointer; }
+.sf-check__input{
+  appearance:none; -webkit-appearance:none; flex:none; box-sizing:border-box; position:relative; width:18px; height:18px; margin:1px 0 0;
+  background:var(--surface); border:1.5px solid var(--text-faint); border-radius:var(--radius-sm); cursor:pointer;
+  transition:background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.sf-check__input[type="radio"]{ border-radius:var(--radius-full); }
+.sf-check__input:hover{ border-color:var(--text-muted); }
+.sf-check__input:checked, .sf-check__input:indeterminate{ background:var(--primary); border-color:var(--primary); }
+.sf-check__input:checked::after{ content:""; position:absolute; left:5px; top:1px; width:5px; height:10px; border:solid var(--on-primary); border-width:0 2px 2px 0; transform:rotate(45deg); }
+.sf-check__input[type="radio"]:checked::after{ left:4px; top:4px; width:6px; height:6px; border:0; border-radius:var(--radius-full); background:var(--on-primary); transform:none; }
+.sf-check__input:indeterminate::after{ content:""; position:absolute; left:3px; top:6.5px; width:9px; height:2px; background:var(--on-primary); }
+.sf-check__input:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-check__input[aria-invalid="true"]{ border-color:var(--danger); box-shadow:0 0 0 1px var(--danger); }
+.sf-check__input:disabled{ opacity:.5; cursor:not-allowed; }
+.sf-check__input:disabled + *{ opacity:.6; cursor:not-allowed; }
+.sf-check-group{ display:flex; flex-direction:column; gap:var(--sp-2); border:0; padding:0; margin:0; min-width:0; }
+@media (prefers-reduced-motion:reduce){ .sf-input, .sf-select, .sf-textarea, .sf-check__input{ transition:none; } }
+
+/* ===== 2.3 Thẻ, bảng, huy hiệu =====
+ * THẺ:   <section class="sf-card"><header class="sf-card__header"><h3 class="sf-card__title">Tiêu đề</h3><div class="sf-card__actions">…</div></header><div class="sf-card__body">…</div><footer class="sf-card__footer">…</footer></section>
+ *        Biến thể: --flat (không bóng) · --interactive (bấm được: nổi lên khi rê/focus; đặt tabindex="0" hoặc dùng <a>/<button>) · --selected (viền đậm) · --flush (body không đệm, dùng khi chứa bảng)
+ * BẢNG:  <div class="sf-table-wrap" style="--sf-table-h:420px"><table class="sf-table sf-table--striped sf-table--sticky"><thead><tr><th>…</th><th class="sf-num">…</th></tr></thead><tbody><tr>…</tr></tbody></table></div>
+ *        --striped (hàng xen màu) · --sticky (đầu bảng cố định khi cuộn; vùng cuộn là .sf-table-wrap, đặt chiều cao bằng --sf-table-h) · --compact (gọn) · --clickable (hàng bấm được: con trỏ tay + rê/focus) · tr.is-selected · td.sf-num/th.sf-num (số, căn phải) · td.sf-actions (cột thao tác, căn giữa)
+ * HUY HIỆU: <span class="sf-badge sf-badge--success">Đang học</span>   Màu: --neutral · --primary · --success · --warning · --danger · --info · --accent   Cỡ: --sm   Khác: --solid (nền đặc) · --dot (chấm màu đứng trước chữ)
+ *        Huy hiệu luôn có CHỮ (không chỉ dựa vào màu); chữ/nền đạt ≥ 4.5 ở cả sáng và tối. */
+.sf-card{
+  box-sizing:border-box; display:flex; flex-direction:column; min-width:0;
+  background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1);
+  transition:box-shadow var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.sf-card__header{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--border); }
+.sf-card__title{ margin:0; font-size:var(--fs-md); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text); }
+.sf-card__actions{ display:flex; align-items:center; gap:var(--sp-2); flex:none; }
+.sf-card__body{ padding:var(--sp-4); flex:1 1 auto; min-width:0; font-size:var(--fs-sm); line-height:var(--lh-normal); }
+.sf-card__footer{ display:flex; align-items:center; justify-content:flex-end; gap:var(--sp-2); padding:var(--sp-3) var(--sp-4); border-top:1px solid var(--border); background:var(--surface-2); border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+.sf-card--flat{ box-shadow:none; }
+.sf-card--flush > .sf-card__body{ padding:0; }
+.sf-card--interactive{ cursor:pointer; }
+.sf-card--interactive:hover{ box-shadow:var(--shadow-2); border-color:var(--border-strong); }
+.sf-card--interactive:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-card--selected{ border-color:var(--primary); box-shadow:0 0 0 1px var(--primary), var(--shadow-1); }
+
+.sf-table-wrap{ box-sizing:border-box; width:100%; max-height:var(--sf-table-h); overflow:auto; border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); }
+.sf-card--flush .sf-table-wrap{ border:0; border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+.sf-table{ width:100%; border-collapse:separate; border-spacing:0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); text-align:left; }
+.sf-table th, .sf-table td{ padding:var(--sp-3) var(--sp-4); vertical-align:middle; border-bottom:1px solid var(--border); }
+.sf-table th{ font-size:var(--fs-xs); font-weight:var(--fw-semibold); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap; color:var(--text); background:var(--surface-muted); border-bottom:1px solid var(--border-strong); }
+.sf-table tbody tr:last-child > td{ border-bottom:0; }
+.sf-table--compact th, .sf-table--compact td{ padding:var(--sp-2) var(--sp-3); }
+.sf-table--sticky thead th{ position:sticky; top:0; z-index:2; }
+.sf-table--striped tbody tr:nth-child(even) > td{ background:var(--surface-2); }
+.sf-table tbody tr:hover > td{ background:var(--primary-soft); }
+.sf-table tbody tr.is-selected > td{ background:var(--primary-soft); box-shadow:inset 0 -1px 0 var(--primary), inset 0 1px 0 var(--primary); }
+.sf-table--clickable tbody tr{ cursor:pointer; }
+.sf-table--clickable tbody tr:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:-2px; }
+.sf-table .sf-num{ text-align:right; font-variant-numeric:tabular-nums; }
+.sf-table .sf-actions{ text-align:center; white-space:nowrap; width:1%; }
+
+.sf-badge{
+  --_bg:var(--surface-muted); --_fg:var(--text); --_dot:var(--text-muted);
+  display:inline-flex; align-items:center; gap:var(--sp-1); box-sizing:border-box; max-width:100%;
+  padding:2px var(--sp-2); font-size:var(--fs-xs); font-weight:var(--fw-semibold); line-height:var(--lh-tight); white-space:nowrap;
+  color:var(--_fg); background:var(--_bg); border-radius:var(--radius-full);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--_dot) 35%, transparent); /* viền mảnh để huy hiệu không chìm vào nền thẻ ở chế độ tối */
+}
+.sf-badge--sm{ padding:1px 6px; }
+.sf-badge--neutral{ --_bg:var(--surface-muted); --_fg:var(--text); --_dot:var(--text-muted); }
+.sf-badge--primary{ --_bg:var(--primary-soft); --_fg:var(--primary-text); --_dot:var(--primary-text); }
+.sf-badge--success{ --_bg:var(--success-soft); --_fg:var(--success); --_dot:var(--success); }
+.sf-badge--warning{ --_bg:var(--warning-soft); --_fg:var(--warning); --_dot:var(--warning); }
+.sf-badge--danger{ --_bg:var(--danger-soft); --_fg:var(--danger); --_dot:var(--danger); }
+.sf-badge--info{ --_bg:var(--info-soft); --_fg:var(--info); --_dot:var(--info); }
+.sf-badge--accent{ --_bg:var(--accent-soft); --_fg:var(--accent); --_dot:var(--accent); }
+.sf-badge--dot::before{ content:""; flex:none; width:6px; height:6px; border-radius:var(--radius-full); background:var(--_dot); }
+.sf-badge--solid.sf-badge--primary{ --_bg:var(--primary); --_fg:var(--on-primary); }
+.sf-badge--solid.sf-badge--danger{ --_bg:var(--danger-solid); --_fg:var(--on-danger); }
+.sf-badge--solid{ box-shadow:none; }
+.sf-badge--solid.sf-badge--dot::before{ background:var(--_fg); }
+@media (prefers-reduced-motion:reduce){ .sf-card{ transition:none; } }
+
+/* ===== 2.4 Toast (thông báo nổi) =====
+ * <div class="sf-toast-region" aria-live="polite" aria-atomic="false">            ← vùng chứa cố định góc trên phải, mọi toast xếp dọc
+ *   <div class="sf-toast sf-toast--success" role="status"><span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Đã lưu.</p><button class="sf-toast__action">Hoàn tác</button><button class="sf-toast__close" aria-label="Đóng">✕</button></div>
+ * </div>
+ * Màu: --success · --info · --warning · --error (mỗi loại có biểu tượng ✓ ℹ ⚠ ✕ riêng, không chỉ dựa vào màu). Lỗi nên dùng role="alert".
+ * .is-leaving = đang mờ đi trước khi gỡ. Thanh đếm giờ: thêm <span class="sf-toast__bar" style="--sf-toast-ms:3200ms"></span> ở cuối toast.
+ * Toast cũ của app (core.js, #toastContainer) vẫn chạy nguyên; bước 3–7 mới chuyển sang lớp này. */
+.sf-toast-region{
+  position:fixed; top:calc(var(--topbar-h) + var(--sp-4)); right:var(--sp-4); z-index:10060;
+  display:flex; flex-direction:column; align-items:flex-end; gap:var(--sp-2);
+  width:min(380px, calc(100vw - 2 * var(--sp-4))); pointer-events:none;
+}
+.sf-toast{
+  --_c:var(--info);
+  position:relative; box-sizing:border-box; display:flex; align-items:center; gap:var(--sp-3); width:100%; overflow:hidden; pointer-events:auto;
+  padding:var(--sp-3) var(--sp-2) var(--sp-3) var(--sp-4);
+  background:var(--surface); color:var(--text); border:1px solid var(--border); border-left:4px solid var(--_c); border-radius:var(--radius-md); box-shadow:var(--shadow-3);
+  font-size:var(--fs-sm); line-height:var(--lh-normal);
+  animation:sf-toast-in var(--dur-base) var(--ease) both;
+}
+.sf-toast--success{ --_c:var(--success); }
+.sf-toast--info{ --_c:var(--info); }
+.sf-toast--warning{ --_c:var(--warning); }
+.sf-toast--error{ --_c:var(--danger); }
+.sf-toast__icon{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:var(--radius-full); background:var(--_c); color:var(--surface); font-size:var(--fs-xs); font-weight:var(--fw-bold); line-height:1; }
+.sf-toast--success .sf-toast__icon::before{ content:"\2713"; }
+.sf-toast--info .sf-toast__icon::before{ content:"i"; }
+.sf-toast--warning .sf-toast__icon::before{ content:"!"; }
+.sf-toast--error .sf-toast__icon::before{ content:"\2715"; }
+.sf-toast__msg{ flex:1 1 auto; min-width:0; margin:0; overflow-wrap:anywhere; font-weight:var(--fw-medium); }
+.sf-toast__action{
+  flex:none; min-height:28px; padding:0 var(--sp-3); font:var(--fw-semibold) var(--fs-xs)/var(--lh-tight) inherit; font-family:inherit;
+  color:var(--primary-text); background:transparent; border:1px solid var(--text-faint); border-radius:var(--radius-sm); cursor:pointer;
+}
+.sf-toast__action:hover{ background:var(--surface-muted); }
+.sf-toast__close{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; font-size:var(--fs-sm); color:var(--text-muted); background:transparent; border:0; border-radius:var(--radius-sm); cursor:pointer; }
+.sf-toast__close:hover{ background:var(--surface-muted); color:var(--text); }
+.sf-toast__action:focus-visible, .sf-toast__close:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-toast__bar{ position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--_c); opacity:.6; transform-origin:left; animation:sf-toast-bar var(--sf-toast-ms) linear forwards; }
+.sf-toast:hover .sf-toast__bar{ animation-play-state:paused; }
+.sf-toast.is-leaving{ animation:sf-toast-out var(--dur-base) var(--ease) forwards; }
+@keyframes sf-toast-in{ from{ opacity:0; transform:translateX(16px); } to{ opacity:1; transform:none; } }
+@keyframes sf-toast-out{ from{ opacity:1; transform:none; } to{ opacity:0; transform:translateX(16px); } }
+@keyframes sf-toast-bar{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+@media (prefers-reduced-motion:reduce){ .sf-toast, .sf-toast.is-leaving{ animation:none; } .sf-toast__bar{ animation:none; display:none; } }
+
+/* ===== 2.5 Hộp thoại =====
+ * <div class="sf-modal is-open" id="m1">                                 ← nền mờ phủ toàn màn hình; chỉ hiện khi có .is-open
+ *   <div class="sf-modal__box sf-modal--md" role="dialog" aria-modal="true" aria-labelledby="m1t">
+ *     <header class="sf-modal__header"><h2 id="m1t" class="sf-modal__title">Tiêu đề</h2><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>
+ *     <div class="sf-modal__body">… nội dung dài tự cuộn, tiêu đề và nút ở đáy luôn cố định …</div>
+ *     <footer class="sf-modal__footer"><button class="sf-btn sf-btn--secondary">Hủy</button><button class="sf-btn sf-btn--primary">Lưu</button></footer>
+ *   </div>
+ * </div>
+ * Cỡ: --sm (420) · --md (560, mặc định) · --lg (800) · --xl (1040).   Khác: .sf-modal__box.sf-modal--danger (viền trên đỏ, hành động xóa) · .sf-modal--inline (xem thử trong khung, dùng cho trang mẫu).
+ * Mã sau này tự lo: Esc để đóng, bấm nền mờ để đóng (trừ biểu mẫu đang sửa), trả focus về nút đã mở. Hộp thoại cũ (gxBigDialog, z 9999) vẫn chạy nguyên. */
+.sf-modal{
+  position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; box-sizing:border-box; padding:var(--sp-4);
+  background:var(--overlay); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+.sf-modal.is-open{ display:flex; animation:sf-modal-fade var(--dur-base) var(--ease) both; }
+.sf-modal--inline{ position:absolute; z-index:1; border-radius:var(--radius-lg); }
+.sf-modal__box{
+  --_w:560px;
+  display:flex; flex-direction:column; box-sizing:border-box; width:100%; max-width:var(--_w); max-height:calc(100vh - 2 * var(--sp-4)); min-height:0;
+  background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-xl); box-shadow:var(--shadow-3); overflow:hidden;
+  animation:sf-modal-pop var(--dur-base) var(--ease) both;
+}
+.sf-modal--inline .sf-modal__box{ max-height:100%; }
+.sf-modal__box.sf-modal--sm{ --_w:420px; }
+.sf-modal__box.sf-modal--md{ --_w:560px; }
+.sf-modal__box.sf-modal--lg{ --_w:800px; }
+.sf-modal__box.sf-modal--xl{ --_w:1040px; }
+.sf-modal__box.sf-modal--danger{ border-top:4px solid var(--danger); }
+.sf-modal__header{ flex:none; display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-4) var(--sp-5); border-bottom:1px solid var(--border); background:var(--surface); }
+.sf-modal__title{ margin:0; font-size:var(--fs-lg); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text); }
+.sf-modal__body{ flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:var(--sp-5); font-size:var(--fs-sm); line-height:var(--lh-normal); }
+.sf-modal__footer{ flex:none; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--sp-2); padding:var(--sp-3) var(--sp-5); border-top:1px solid var(--border); background:var(--surface-2); }
+.sf-modal__footer--split{ justify-content:space-between; }
+html.sf-modal-open, html.sf-modal-open body{ overflow:hidden; }
+
+/* ===== 6.1 Biểu mẫu lớn trong hộp thoại =====
+ * Dùng bên trong .sf-modal__body của hộp thoại cỡ --lg/--xl: chia nhóm, mỗi nhóm một lưới 2 cột (1 cột khi hẹp).
+ * <section class="sf-form-section" aria-labelledby="g1"><h3 class="sf-form-section__title" id="g1">Học viên</h3>
+ *   <div class="sf-form-grid"><div class="sf-field">…</div><div class="sf-field sf-field--wide">…cả hàng…</div></div></section>
+ * Báo lỗi: <p class="sf-field__error"> ngay dưới từng ô (xem 2.2). Nút chính nằm ở .sf-modal__footer nên luôn cố định ở đáy. */
+.sf-form-section{ min-width:0; margin:0; padding:0; border:0; }
+.sf-form-section + .sf-form-section{ margin-top:var(--sp-5); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sf-form-section__title{ margin:0 0 var(--sp-3); font-size:var(--fs-xs); font-weight:var(--fw-semibold); line-height:var(--lh-tight); letter-spacing:.04em; text-transform:uppercase; color:var(--text-muted); }
+.sf-form-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--sp-3) var(--sp-4); }
+.sf-form-grid > .sf-field--wide{ grid-column:1 / -1; }
+@media (max-width:640px){ .sf-form-grid{ grid-template-columns:minmax(0, 1fr); } }
+@keyframes sf-modal-fade{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes sf-modal-pop{ from{ opacity:0; transform:translateY(8px) scale(.98); } to{ opacity:1; transform:none; } }
+@media (max-width:640px){ .sf-modal{ padding:var(--sp-2); } .sf-modal__header, .sf-modal__footer{ padding-left:var(--sp-4); padding-right:var(--sp-4); } .sf-modal__body{ padding:var(--sp-4); } .sf-modal__footer .sf-btn{ flex:1; } }
+@media (prefers-reduced-motion:reduce){ .sf-modal.is-open, .sf-modal__box{ animation:none; } }
+
+/* ===== 2.6 Trạng thái rỗng / đang tải / lỗi =====
+ * RỖNG:   <div class="sf-state sf-state--empty"><div class="sf-state__icon" aria-hidden="true">📭</div><h3 class="sf-state__title">Chưa có học viên</h3><p class="sf-state__text">Thêm học viên đầu tiên hoặc nhập từ Excel.</p><div class="sf-state__actions"><button class="sf-btn sf-btn--primary">Thêm học viên</button></div></div>
+ * LỖI:    <div class="sf-state sf-state--error" role="alert">…cùng cấu trúc; thêm nút "Thử lại" trong .sf-state__actions…</div>
+ * ĐANG TẢI: <div class="sf-state sf-state--loading" role="status" aria-live="polite"><span class="sf-spinner" aria-hidden="true"></span><p class="sf-state__text">Đang tải…</p></div>
+ *        Cỡ khối: --compact (gọn, đặt trong bảng/thẻ nhỏ).   Vòng quay riêng: .sf-spinner (+ --sm / --lg).
+ * KHUNG CHỜ: <div class="sf-skeleton sf-skeleton--text"></div> · --title · --circle · --block (chiều cao đặt bằng style="height:…"); dùng thay chữ/ảnh trong lúc tải.
+ * THANH BÁO: <div class="sf-alert sf-alert--error" role="alert"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>Tiêu đề</strong> nội dung</div></div>   Loại: --info · --success · --warning · --error (mỗi loại có biểu tượng riêng, không chỉ dựa vào màu).
+ * Mọi trạng thái có chữ giải thích; vòng quay/khung chờ đứng yên khi máy chọn giảm chuyển động. */
+.sf-state{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--sp-2); box-sizing:border-box; width:100%;
+  padding:var(--sp-10) var(--sp-6); text-align:center; color:var(--text);
+}
+.sf-state--compact{ padding:var(--sp-6) var(--sp-4); }
+.sf-state__icon{ display:inline-flex; align-items:center; justify-content:center; width:56px; height:56px; margin-bottom:var(--sp-1); font-size:var(--fs-xl); line-height:1; color:var(--text); background:var(--surface-muted); border-radius:var(--radius-full); }
+.sf-state--compact .sf-state__icon{ width:40px; height:40px; font-size:var(--fs-lg); }
+.sf-state--error .sf-state__icon{ color:var(--danger); background:var(--danger-soft); }
+.sf-state__title{ margin:0; font-size:var(--fs-lg); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text); }
+.sf-state--compact .sf-state__title{ font-size:var(--fs-md); }
+.sf-state__text{ margin:0; max-width:44ch; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sf-state--error .sf-state__title{ color:var(--danger); }
+.sf-state__actions{ display:flex; flex-wrap:wrap; justify-content:center; gap:var(--sp-2); margin-top:var(--sp-3); }
+
+.sf-spinner{
+  display:inline-block; flex:none; box-sizing:border-box; width:24px; height:24px;
+  border:3px solid var(--border-strong); border-top-color:var(--primary-text); border-radius:var(--radius-full);
+  animation:sf-spin .8s linear infinite;
+}
+.sf-spinner--sm{ width:16px; height:16px; border-width:2px; }
+.sf-spinner--lg{ width:40px; height:40px; border-width:4px; }
+.sf-state--loading{ gap:var(--sp-3); }
+
+.sf-skeleton{
+  display:block; box-sizing:border-box; height:14px; border-radius:var(--radius-sm);
+  background:linear-gradient(90deg, var(--surface-muted) 25%, var(--border) 50%, var(--surface-muted) 75%); background-size:200% 100%;
+  animation:sf-skeleton var(--sf-skeleton-ms) linear infinite;
+}
+.sf-skeleton--text{ height:14px; width:100%; margin:var(--sp-2) 0; }
+.sf-skeleton--title{ height:22px; width:55%; margin:var(--sp-2) 0; }
+.sf-skeleton--circle{ width:40px; height:40px; border-radius:var(--radius-full); }
+.sf-skeleton--block{ width:100%; height:96px; border-radius:var(--radius-md); }
+@keyframes sf-skeleton{ from{ background-position:200% 0; } to{ background-position:-200% 0; } }
+
+.sf-alert{
+  --_c:var(--info); --_bg:var(--info-soft);
+  display:flex; align-items:flex-start; gap:var(--sp-3); box-sizing:border-box; padding:var(--sp-3) var(--sp-4);
+  font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--_bg); border:1px solid var(--_c); border-radius:var(--radius-md);
+}
+.sf-alert--info{ --_c:var(--info); --_bg:var(--info-soft); }
+.sf-alert--success{ --_c:var(--success); --_bg:var(--success-soft); }
+.sf-alert--warning{ --_c:var(--warning); --_bg:var(--warning-soft); }
+.sf-alert--error{ --_c:var(--danger); --_bg:var(--danger-soft); }
+.sf-alert__icon{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; margin-top:1px; border-radius:var(--radius-full); background:var(--_c); color:var(--surface); font-size:var(--fs-xs); font-weight:var(--fw-bold); line-height:1; }
+.sf-alert--info .sf-alert__icon::before{ content:"i"; }
+.sf-alert--success .sf-alert__icon::before{ content:"\2713"; }
+.sf-alert--warning .sf-alert__icon::before{ content:"!"; }
+.sf-alert--error .sf-alert__icon::before{ content:"\2715"; }
+.sf-alert__body{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.sf-alert__body strong{ font-weight:var(--fw-semibold); }
+@media (prefers-reduced-motion:reduce){ .sf-spinner{ animation:none; border-top-color:var(--border-strong); border-right-color:var(--primary-text); } .sf-skeleton{ animation:none; } }
+
+/* ===== 5.2 Ô thống kê (Lớp Giáo Lý) =====
+ * <div class="sf-stats"><div class="sf-stat sf-stat--primary"><span class="sf-stat__icon">…</span><div class="sf-stat__body"><p class="sf-stat__label">Sĩ số</p><p class="sf-stat__value">32</p><p class="sf-stat__hint">Học viên trong lớp</p></div></div>…</div>
+ * Màu biểu tượng: --primary · --success · --warning · --info */
+.sf-stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--sp-3); margin-bottom:var(--sp-4); }
+.sf-stats.hidden{ display:none; }
+.sf-stat{
+  --_c:var(--primary); --_bg:var(--primary-soft);
+  display:flex; align-items:center; gap:var(--sp-3); box-sizing:border-box; min-width:0; padding:var(--sp-4);
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1);
+}
+.sf-stat--primary{ --_c:var(--primary-text); --_bg:var(--primary-soft); }
+.sf-stat--success{ --_c:var(--success); --_bg:var(--success-soft); }
+.sf-stat--warning{ --_c:var(--warning); --_bg:var(--warning-soft); }
+.sf-stat--info{ --_c:var(--info); --_bg:var(--info-soft); }
+.sf-stat__icon{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; color:var(--_c); background:var(--_bg); border-radius:var(--radius-md); }
+.sf-stat__body{ min-width:0; }
+.sf-stat__label{ margin:0; font-size:var(--fs-sm); font-weight:var(--fw-medium); color:var(--text-muted); }
+.sf-stat__value{ margin:2px 0; font-size:var(--fs-xl); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--text); }
+.sf-stat__hint{ margin:0; font-size:var(--fs-xs); color:var(--text-muted); overflow-wrap:anywhere; }
+
+/* ===== 5.3 Tab con (Lớp Giáo Lý) =====
+ * <div class="sf-tabs" role="tablist"><button class="sf-tab is-active" role="tab" aria-selected="true">Điểm Danh</button><button class="sf-tab" role="tab">Bài Học</button></div>
+ * Vùng nội dung không đang chọn: thêm class .sf-subtab-off (ẩn, không đụng class "hidden" của module quyền) */
+.sf-tabs{ display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-bottom:var(--sp-4); padding:var(--sp-1); background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-lg); }
+.sf-tabs.hidden{ display:none; }
+.sf-tab{ display:inline-flex; align-items:center; gap:var(--sp-2); box-sizing:border-box; min-height:36px; padding:0 var(--sp-4); font:var(--fw-semibold) var(--fs-sm)/var(--lh-tight) inherit; font-family:inherit; color:var(--text-muted); background:transparent; border:1px solid transparent; border-radius:var(--radius-md); cursor:pointer; transition:background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.sf-tab[hidden]{ display:none; }
+.sf-tab:hover{ color:var(--text); background:var(--surface); }
+.sf-tab.is-active, .sf-tab[aria-selected="true"]{ color:var(--primary-text); background:var(--surface); border-color:var(--border); box-shadow:var(--shadow-1); }
+.sf-tab:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-subtab-off{ display:none !important; }
+
+/* ===== 5.4 Menu "Thao tác" (Lớp Giáo Lý) =====
+ * <div class="sf-actmenu"><button class="sf-btn sf-btn--secondary" aria-haspopup="menu">Thao tác</button><div class="sf-menu" role="menu" hidden>…</div></div>
+ * (.sf-menu / .sf-menu__item nằm trong khung.css.) Chỉ hiện từ 768px; dưới đó dùng nút "+" (action sheet) như cũ. Các nút cũ nằm trong #glLegacyActions (ẩn). */
+.sf-actmenu{ position:relative; display:none; }
+@media (min-width:768px){ .sf-actmenu{ display:block; } }
+.sf-actmenu .sf-btn[aria-expanded="true"]{ background:var(--surface-muted); }
+.sf-actmenu > [role="menu"]{ min-width:220px; }
+
+/* ===== 5.5 Thanh lọc (bảng học viên) =====
+ * <div class="sf-filterbar" role="search"><div class="sf-field"><label class="sf-label">Tìm</label><input class="sf-input"></div>…<button class="sf-btn sf-btn--ghost">Xóa lọc</button></div>
+ * Đặt NGOÀI vùng cuộn của bảng nên luôn thấy; dính đầu thẻ khi cuộn trang. */
+.sf-filterbar{ position:sticky; top:0; z-index:3; display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--sp-3); margin-bottom:var(--sp-3); padding:var(--sp-3) 0; background:var(--surface); }
+.sf-filterbar[hidden], .sf-filterbar .sf-btn[hidden]{ display:none; }
+.sf-filterbar .sf-field{ flex:1 1 160px; min-width:140px; max-width:280px; }
+.sf-filterbar .sf-field:first-child{ flex:2 1 220px; max-width:360px; }
+
+/* ===== 6.3 Hộp quét QR điểm danh =====
+ * Trong .sf-modal__body của hộp cỡ --sm: khung camera (4:3, có khung ngắm), dòng trạng thái, nhật ký quét.
+ * <div class="sf-qr__view"><video></video></div><p class="sf-qr__status">…</p>
+ * <div class="sf-qr__log"><div class="sf-qr__item sf-qr__item--ok">✓ …</div><div class="sf-qr__item sf-qr__item--err">✕ …</div></div> */
+.sf-qr__view{ position:relative; overflow:hidden; aspect-ratio:4/3; border-radius:var(--radius-lg); background:black; }
+.sf-qr__view[hidden]{ display:none; }
+.sf-qr__view video{ display:block; width:100%; height:100%; object-fit:cover; }
+.sf-qr__view::after{ content:""; position:absolute; inset:18%; border:2px solid rgba(255,255,255,.85); border-radius:var(--radius-md); box-shadow:0 0 0 9999px rgba(0,0,0,.28); pointer-events:none; }
+.sf-qr__status{ margin:var(--sp-3) 0 0; text-align:center; color:var(--text-muted); font-size:var(--fs-sm); }
+.sf-qr__log{ display:flex; flex-direction:column; gap:var(--sp-1); max-height:140px; margin-top:var(--sp-3); overflow-y:auto; }
+.sf-qr__log:empty{ display:none; }
+.sf-qr__item{ padding:var(--sp-1) var(--sp-3); border-radius:var(--radius-md); font-size:var(--fs-sm); line-height:var(--lh-normal); }
+.sf-qr__item--ok{ background:var(--success-soft); color:var(--success); }
+.sf-qr__item--err{ background:var(--danger-soft); color:var(--danger); }
+
+/* ===== 6.4 Hộp sinh đề thi tự động =====
+ * Hộp cỡ --xl: cột trái là biểu mẫu chia 3 nhóm (.sf-form-section), cột phải là bảng "Ngân hàng hiện có" (.sf-eg__side, dính khi cuộn)
+ * với dòng cảnh báo thiếu câu (.sf-eg__warn, ẩn bằng thuộc tính hidden); phía dưới là xem trước đề (.sf-eg__result): thẻ mã đề (.sf-tabs)
+ * và tờ giấy trắng (.sf-eg__paper — luôn nền trắng chữ đen, cả ở chế độ tối, vì đây là bản in). Nút Sinh Đề / Đóng và 2 nút PDF nằm ở chân hộp.
+ * <div class="sf-eg"><div class="sf-eg__form">…<div class="sf-eg__trio">3 ô %</div>…</div><aside class="sf-eg__side">…<p class="sf-eg__stat">Dễ 12 / TB 9 / Khó 4</p><p class="sf-eg__warn">…</p></aside></div>
+ * <section class="sf-eg__result"><div class="sf-tabs">…</div><div class="sf-eg__paper">…</div></section>   Chân: <div class="sf-eg__actions">nút…</div> */
+.sf-eg{ display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(220px, 1fr); gap:var(--sp-5); align-items:start; }
+.sf-eg__form{ min-width:0; }
+.sf-eg__side{ position:sticky; top:0; display:flex; flex-direction:column; gap:var(--sp-2); box-sizing:border-box; min-width:0; padding:var(--sp-4); background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-lg); }
+.sf-eg__side .sf-form-section__title{ margin-bottom:var(--sp-1); }
+.sf-eg__stat{ margin:0; font-size:var(--fs-md); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text); }
+.sf-eg__trio{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-2); }
+.sf-eg__warn{ margin:0; padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); font-weight:var(--fw-semibold); line-height:var(--lh-normal); color:var(--danger); background:var(--danger-soft); border:1px solid var(--danger); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+.sf-eg__warn[hidden], .sf-field__error[hidden]{ display:none; }
+.sf-select[multiple]{ height:auto; min-height:0; padding:var(--sp-1) var(--sp-2); cursor:default; background-image:none; }
+.sf-eg__result{ margin-top:var(--sp-5); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sf-eg__result[hidden]{ display:none; }
+.sf-tabs:empty{ display:none; }
+.sf-eg__paper{ box-sizing:border-box; max-width:100%; padding:var(--sp-5); overflow-x:auto; font-family:Arial, Helvetica, sans-serif; color:black; background:white; border:1px solid var(--border-strong); border-radius:var(--radius-md); box-shadow:var(--shadow-1); }
+.sf-eg__actions{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+@media (max-width:820px){ .sf-eg{ grid-template-columns:minmax(0, 1fr); } .sf-eg__side{ position:static; } }
+@media (max-width:640px){ .sf-eg__actions{ flex:1 1 100%; } }
+
+/* ===== 6.5 Hộp Lên lớp tự động + Đồng bộ bí tích vào Sổ Hộ =====
+ * Cả hai là .sf-modal cỡ --lg (SfidesModal). Lên lớp: thanh .sf-alert--info nêu tiêu chuẩn, hai nhóm "Đạt" / "Không đạt" (.sf-form-section có
+ * tiêu đề .sf-lop__title--ok / --bad) mỗi nhóm một bảng cuộn (.sf-table-wrap) có ô tick ở cột tên, ĐTB và tỷ lệ vắng là huy hiệu; chọn lớp đích ở cuối,
+ * lỗi hiện ngay dưới ô (#prMsg). Đồng bộ bí tích: hàng Loại bí tích + Ngày, bấm Xem Trước thì hiện bảng "Sẽ ghi mới" và khung đỏ nhạt .sf-lop__dup
+ * (người đã có ngày — mặc định bỏ qua, tick để ghi đè). Nút Đóng / Xem Trước / nút chính luôn ở chân hộp.
+ * Vùng nút trong thẻ Học Viên: <div class="sf-lop__actions"><button class="sf-btn sf-btn--primary">…</button>…<p class="sf-field__hint sf-lop__note">…</p></div> */
+.sf-lop__title--ok{ color:var(--success); }
+.sf-lop__title--bad{ color:var(--danger); }
+.sf-lop__gap{ margin-top:var(--sp-5); }
+.sf-lop__dup{ display:flex; flex-direction:column; gap:var(--sp-2); box-sizing:border-box; padding:var(--sp-3) var(--sp-4); background:var(--danger-soft); border:1px solid var(--danger); border-radius:var(--radius-md); }
+.sf-modal__body > .sf-alert + .sf-form-section{ margin-top:var(--sp-4); }
+.sf-form-section .sf-table-wrap{ margin-top:var(--sp-1); }
+.sf-lop__actions{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); margin-top:var(--sp-4); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sf-lop__note{ flex:1 1 100%; }
+
+/* ===== 6.6 Hộp Cấp Giấy Chứng Nhận =====
+ * .sf-modal cỡ vừa (bước chọn) rồi đổi sang cỡ --xl (bước xem trước), dùng SfidesModal (6.1). Bước chọn: thanh cảnh báo (nếu có) + nhóm "Loại Chứng Nhận"
+ * (ô tick, cuộn khi nhiều) + nhóm "Người nhận" (1 người: tên + ô Danh xưng; nhiều người: danh sách ô tick) kèm ô Người phối ngẫu khi loại đó cần;
+ * lỗi hiện ngay dưới danh sách (.sf-field__error). Bước xem trước: khung .sf-cert__preview (tờ giấy giữ màu kem như bản in, chỉ khung quanh theo sáng/tối),
+ * chân hộp: ← Quay lại · Lưu PDF · In (chính). */
+.sf-cert__hint{ margin-top:calc(var(--sp-2) * -1); margin-bottom:var(--sp-2); }
+.sf-cert__list{ box-sizing:border-box; max-height:220px; overflow:auto; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+.sf-cert__who{ margin:0 0 var(--sp-3); font-size:var(--fs-md); font-weight:var(--fw-semibold); color:var(--text); overflow-wrap:anywhere; }
+.sf-cert__field{ margin-top:var(--sp-3); }
+#gxCertModal .sf-modal__body > div > .sf-alert{ margin-bottom:var(--sp-4); }
+#gxCertModal .sf-form-section > .sf-field__error{ margin-top:var(--sp-2); }
+#gxCertModal .sf-form-section > .sf-field + .sf-field{ margin-top:var(--sp-3); }
+.sf-cert__preview{ display:grid; gap:var(--sp-4); box-sizing:border-box; padding:var(--sp-3); background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-md); }
+.sf-cert__preview:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sf-cert__page{ min-width:0; box-shadow:var(--shadow-2); }
+.sf-cert__note{ margin-top:var(--sp-3); }
+.sf-cert__dups{ margin:var(--sp-1) 0 var(--sp-2); padding-left:var(--sp-5); }
+/* ===== 6.6b1 Form "Loại Chứng Nhận" =====
+ * .sf-modal cỡ vừa: thân là chính <form id="gxCertTypeForm"> (cuộn), chân hộp ngoài form dùng form="gxCertTypeForm" cho nút Lưu.
+ * Lỗi bắt buộc nằm dưới từng ô (.sf-field__error); lỗi lưu chung nằm bên trái chân hộp (.sf-cert__formerr). */
+.sf-cert__formerr{ flex:1 1 auto; margin:0; min-width:0; overflow-wrap:anywhere; }
+.sf-cert__order{ margin-top:var(--sp-3); }
+.sf-cert__order .sf-input{ max-width:160px; }
+
+/* ===== 6.7 Khung xem trước bản in (#gxPrintView) =====
+ * Toàn màn hình, trên mọi hộp .sf-modal. Thanh công cụ dính trên cùng: ← Quay lại · tên bản in · In ngay (chính). Tờ giấy (.gx-paper) luôn nền trắng chữ đen
+ * như khi in; chỉ nền quanh tờ giấy và thanh công cụ đổi theo sáng/tối. Khi in thật, goc.css ẩn .no-print và bỏ nền/đệm. */
+#gxPrintView.sf-print{ box-sizing:border-box; padding:0 var(--sp-4) var(--sp-6); background:var(--print-bg); outline:none; }
+.sf-print__bar{ position:sticky; top:0; z-index:1; box-sizing:border-box; display:flex; align-items:center; gap:var(--sp-3); max-width:210mm; margin:0 auto var(--sp-3); padding:var(--sp-3) 0; background:var(--print-bg); }
+.sf-print__bar--wide{ max-width:297mm; }
+.sf-print__title{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--print-bar-text); }
+.sf-print__bar .sf-btn{ flex:0 0 auto; }
+@media screen and (max-width:640px){
+  #gxPrintView.sf-print{ padding:0 var(--sp-2) var(--sp-4); }
+  .sf-print__title{ display:none; }
+  .sf-print__bar{ justify-content:space-between; }
+}
+
+/* ===== 7.1a Sự Kiện: tiêu đề và thanh lọc danh sách =====
+ * <div class="sk-head"><div><h2 class="sk-head__title">…</h2><p class="sk-head__sub">…</p></div><button class="sf-btn sf-btn--primary">…</button></div>
+ * <div class="sf-filterbar sk-filterbar" role="search">…ô tìm · 2 ô chọn · Xóa lọc · nút Xem Lịch/Xem Danh Sách…</div>
+ * Thanh lọc ở đây nằm trên nền trang (không trong thẻ) nên có khung riêng; dính đầu trang khi cuộn. */
+.sk-head{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:var(--sp-3); margin-bottom:var(--sp-4); }
+.sk-head__title{ margin:0; font-size:var(--fs-lg); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--primary-text); }
+.sk-head__sub{ margin:var(--sp-1) 0 0; max-width:64ch; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sk-filterbar{ top:var(--sp-2); box-sizing:border-box; margin-bottom:var(--sp-4); padding:var(--sp-3) var(--sp-4); border:1px solid var(--border); border-radius:var(--radius-lg); box-shadow:var(--shadow-1); }
+.sk-filterbar .sf-field{ max-width:240px; }
+.sk-filterbar .sf-field:first-child{ max-width:360px; }
+.sk-filterbar #skBtnCalToggle{ margin-left:auto; }
+@media (max-width:640px){ .sk-filterbar{ position:static; } .sk-filterbar .sf-field, .sk-filterbar .sf-field:first-child{ max-width:none; flex-basis:100%; } .sk-filterbar #skBtnCalToggle{ margin-left:0; } }
+
+/* ===== 7.1b Sự Kiện: thẻ hoạt động =====
+ * <article class="sk-card sf-card sf-card--interactive" style="--_c:var(--warning)" tabindex="0" role="button">
+ *   <div class="sf-card__body"><div class="sk-card__badges">2 × .sf-badge</div><h3 class="sk-card__title">…</h3><ul class="sk-card__meta"><li>…</li></ul></div>
+ *   <div class="sf-card__footer sk-card__foot"><span class="sk-card__count">…</span><span class="sk-card__go">Chi tiết →</span></div></article>
+ * Vạch màu bên trái theo loại hoạt động (--_c); huy hiệu loại + trạng thái. */
+.sk-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:var(--sp-4); }
+.sk-card.sf-card{ border-left:4px solid var(--_c, var(--border-strong)); }
+.sk-card.sf-card .sf-card__body{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.sk-card__badges{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.sk-card__title{ margin:0; font-size:var(--fs-md); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--text); overflow-wrap:anywhere; }
+.sk-card__meta{ display:flex; flex-direction:column; gap:var(--sp-1); margin:0; padding:0; list-style:none; font-size:var(--fs-sm); color:var(--text-muted); }
+.sk-card__meta li{ display:flex; align-items:center; gap:var(--sp-2); min-width:0; }
+.sk-card__meta svg{ flex:none; }
+.sk-card__foot{ justify-content:space-between; font-size:var(--fs-sm); }
+.sk-card__count{ color:var(--text-muted); }
+.sk-card__go{ flex:none; font-weight:var(--fw-semibold); color:var(--primary-text); }
+.sk-card:hover .sk-card__go{ text-decoration:underline; }
+
+/* ===== 7.1c Sự Kiện: thanh tiến độ trên thẻ =====
+ * <div class="sk-card__prog"><div class="sk-bar [sk-bar--full|sk-bar--over]" role="progressbar" aria-valuenow="60" aria-labelledby="skc-…"><span class="sk-bar__fill" style="width:60%"></span></div><span class="sk-card__pct">60%</span></div>
+ * Đầy 100% → xanh lá; vượt sĩ số dự kiến → cam (thanh vẫn dừng ở 100%, số % hiện thật). */
+.sk-card__prog{ display:flex; align-items:center; gap:var(--sp-2); margin-top:auto; padding-top:var(--sp-1); }
+.sk-bar{ --_f:var(--primary-text); flex:1 1 auto; min-width:0; height:8px; overflow:hidden; border-radius:var(--radius-full); background:var(--surface-muted); }
+.sk-bar__fill{ display:block; height:100%; border-radius:inherit; background:var(--_f); transition:width var(--dur-base) var(--ease); }
+.sk-bar--full{ --_f:var(--success); }
+.sk-bar--over{ --_f:var(--warning); }
+.sk-card__pct{ flex:none; min-width:3.2ch; text-align:right; font-size:var(--fs-xs); font-weight:var(--fw-semibold); color:var(--text-muted); font-variant-numeric:tabular-nums; }
+@media (prefers-reduced-motion:reduce){ .sk-bar__fill{ transition:none; } }
+
+/* ===== 7.2a Sự Kiện: lịch tháng (chỉ đổi giao diện, chưa đổi cách chọn tháng) =====
+ * <div class="sk-cal"><div class="sk-cal__title">Tháng 12/2026</div><div class="sk-cal__grid grid grid-cols-7">
+ *   .sk-cal__dow[--we] ×7 · .sk-cal__pad · .sk-cal__day[--we][--today]><.sk-cal__num + .sk-cal__ev.sk-card[data-sk-id]> …
+ * Chip hoạt động: nền nhạt theo màu loại (--_c), vạch trái bằng bóng trong (không dùng border → khác hẳn thẻ .sk-card.sf-card). Hôm nay: viền đậm + số trong vòng tròn. */
+.sk-cal{ box-sizing:border-box; padding:var(--sp-4); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow-1); }
+.sk-cal__title{ margin-bottom:var(--sp-3); text-align:center; font-size:var(--fs-md); font-weight:var(--fw-bold); color:var(--primary-text); }
+.sk-cal__grid{ gap:var(--sp-1); }
+.sk-cal__dow{ padding:var(--sp-1) 0; text-align:center; font-size:var(--fs-xs); font-weight:var(--fw-semibold); color:var(--text-muted); }
+.sk-cal__dow--we{ color:var(--danger); }
+.sk-cal__day{ box-sizing:border-box; min-width:0; min-height:88px; padding:var(--sp-1); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+.sk-cal__day--we{ background:var(--surface-2); }
+.sk-cal__day--today{ border-color:var(--primary-text); box-shadow:inset 0 0 0 1px var(--primary-text); }
+.sk-cal__num{ display:inline-flex; align-items:center; justify-content:center; min-width:24px; height:24px; margin-bottom:var(--sp-1); border-radius:var(--radius-full); font-size:var(--fs-xs); font-weight:var(--fw-semibold); color:var(--text-muted); }
+.sk-cal__day--today .sk-cal__num{ background:var(--primary); color:var(--on-primary); }
+.sk-cal__ev{ --_c:var(--text-faint); display:block; margin-top:2px; padding:2px var(--sp-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:var(--radius-sm); cursor:pointer; font-size:var(--fs-xs); font-weight:var(--fw-semibold); line-height:var(--lh-normal); color:var(--text); background:color-mix(in srgb, var(--_c) 16%, var(--surface)); box-shadow:inset 3px 0 0 var(--_c); }
+.sk-cal__ev:hover{ background:color-mix(in srgb, var(--_c) 28%, var(--surface)); }
+.sk-cal__ev:focus-visible{ outline:2px solid var(--primary-text); outline-offset:1px; }
+@media (max-width:900px){ .sk-cal{ padding:var(--sp-2); } .sk-cal__day{ min-height:72px; } }
+
+/* ===== 7.2b Sự Kiện: chuyển tháng trên lịch =====
+ * <div class="sk-cal__head"><div class="sk-cal__nav">#skCalPrev #skCalNext</div><div class="sk-cal__title" aria-live="polite">Tháng 12/2026</div><button id="skCalToday">Hôm nay</button></div>
+ * "Hôm nay" tắt khi đang xem tháng hiện tại. Cả cụm nằm trên cùng, tiêu đề ở giữa. */
+.sk-cal__head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin-bottom:var(--sp-3); }
+.sk-cal__head .sk-cal__title{ flex:1 1 auto; margin:0; }
+.sk-cal__nav{ display:flex; gap:var(--sp-1); }
+.sk-cal__head .sf-btn--icon.sf-btn--sm{ width:32px; min-height:32px; }
+
+/* ===== 7.2c Sự Kiện: ngày nhiều hoạt động =====
+ * Mỗi ngày hiện tối đa 3 chip; thừa thì có <button class="sk-cal__more" data-sk-day="y-m-d" aria-expanded>+N nữa</button> (bấm mở hết, bấm lại "Thu gọn"). */
+.sk-cal__more{ display:block; width:100%; margin-top:2px; padding:2px var(--sp-2); border:0; border-radius:var(--radius-sm); background:transparent; cursor:pointer; text-align:left; font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-semibold); line-height:var(--lh-normal); color:var(--primary-text); }
+.sk-cal__more:hover{ background:var(--surface-muted); text-decoration:underline; }
+.sk-cal__more:focus-visible{ outline:2px solid var(--primary-text); outline-offset:1px; }
+
+/* ===== 7.3a Sự Kiện: đầu trang chi tiết + thanh tab =====
+ * <button id="skBtnBack" class="sf-btn sf-btn--ghost sk-back">…</button>
+ * <header class="sk-dhead" style="--_c:var(--warning)"><div class="sk-dhead__main"><div class="sk-card__badges">2 × .sf-badge</div><h1 class="sk-dhead__title">…</h1><p id="skDetailMeta" class="sk-dhead__meta">…</p></div><div id="skDetailActions" class="sk-dhead__actions">nút Sửa</div></header>
+ * <div id="skDetailTabs" class="sf-tabs sk-dtabs" role="tablist">button.sf-tab[role=tab][aria-selected]…</div><div id="skDetailPane" role="tabpanel">…</div>
+ * Vạch trái đổi màu theo loại hoạt động, giống thẻ ở danh sách. */
+.sk-back{ margin-bottom:var(--sp-3); margin-left:calc(-1 * var(--sp-2)); }
+.sk-dhead{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:var(--sp-3); box-sizing:border-box; margin-bottom:var(--sp-4); padding:var(--sp-4) var(--sp-5); border:1px solid var(--border); border-left:4px solid var(--_c, var(--border-strong)); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow-1); }
+.sk-dhead__main{ flex:1 1 320px; min-width:0; display:flex; flex-direction:column; gap:var(--sp-2); }
+.sk-dhead .sk-dhead__title{ margin:0; font-size:var(--fs-xl); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--text); overflow-wrap:anywhere; }
+.sk-dhead__meta{ margin:0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sk-dhead__actions{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+.sk-dhead__actions:empty{ display:none; }
+.sk-dtabs{ position:sticky; top:var(--sp-2); z-index:5; box-shadow:var(--shadow-1); }
+.sk-dtabs .sf-badge{ margin-left:var(--sp-1); }
+@media (max-width:640px){ .sk-dhead{ padding:var(--sp-3); } .sk-dhead .sk-dhead__title{ font-size:var(--fs-lg); } }
+
+/* ===== 7.3b Sự Kiện: tab Tổng Quan =====
+ * <div class="sk-ov"><div class="sk-ov__top">2 × <section class="sf-card sk-ov__card">…</section></div><section class="sf-card sk-ov__card">bảng tin</section></div>
+ * Mô tả (.sk-ov__desc, giữ xuống dòng) · nhật ký thông báo (.sk-log > .sk-log__row) · bảng tin (.sk-note-form + .sk-notes > .sk-note). Hai thẻ trên chia 2 cột từ 900 px. */
+.sk-ov{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.sk-ov__top{ display:grid; grid-template-columns:1fr; gap:var(--sp-4); align-items:start; }
+@media (min-width:900px){ .sk-ov__top{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.sk-ov__card .sf-card__title{ display:flex; align-items:center; gap:var(--sp-2); }
+.sk-ov__hint{ font-size:var(--fs-xs); color:var(--text-muted); text-align:right; }
+.sk-ov__desc{ margin:0; font-size:var(--fs-md); line-height:var(--lh-normal); color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+.sk-ov__empty{ padding:var(--sp-6) var(--sp-4); }
+.sk-log{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.sk-log__row{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--sp-1) var(--sp-3); padding:var(--sp-2) 0; border-bottom:1px solid var(--border); font-size:var(--fs-sm); color:var(--text); }
+.sk-log__row:last-child{ border-bottom:0; }
+.sk-log__n, .sk-log__when{ color:var(--text-muted); }
+.sk-log__when{ font-size:var(--fs-xs); font-variant-numeric:tabular-nums; }
+.sk-note-form{ display:flex; gap:var(--sp-2); margin-bottom:var(--sp-3); }
+.sk-note-form .sf-input{ flex:1 1 auto; min-width:0; }
+.sk-notes{ display:flex; flex-direction:column; gap:var(--sp-2); max-height:320px; overflow-y:auto; }
+.sk-note{ padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-left:3px solid var(--primary-text); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-note__when{ display:block; font-size:var(--fs-xs); color:var(--text-muted); font-variant-numeric:tabular-nums; }
+.sk-note__text{ margin:var(--sp-1) 0 0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* ===== 7.3c Sự Kiện: tab Chương Trình =====
+ * <section class="sf-card sk-agc">…<ol class="sk-ag"><li class="sk-ag__row"><div class="sk-ag__time"><time class="sk-ag__start">08:00<span class="sk-ag__end"> – 09:00</span></time><span class="sk-ag__date">19/12/2026</span></div><p class="sk-ag__text">…</p><div class="sk-ag__acts">nút .sf-btn--icon</div></li></ol></section>
+ * Cột giờ rộng cố định; dưới 640 px giờ nằm trên nội dung. */
+.sk-ag{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); }
+.sk-ag__row{ display:flex; align-items:center; gap:var(--sp-4); padding:var(--sp-3); border:1px solid var(--border); border-left:3px solid var(--primary-text); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-ag__time{ flex:none; width:128px; display:flex; flex-direction:column; gap:2px; font-variant-numeric:tabular-nums; }
+.sk-ag__start{ font-size:var(--fs-md); font-weight:var(--fw-semibold); color:var(--primary-text); }
+.sk-ag__end{ font-weight:var(--fw-normal); color:var(--text-muted); }
+.sk-ag__date{ font-size:var(--fs-xs); color:var(--text-muted); }
+.sk-ag__text{ flex:1 1 auto; min-width:0; margin:0; font-size:var(--fs-md); line-height:var(--lh-normal); color:var(--text); overflow-wrap:anywhere; }
+.sk-ag__acts{ flex:none; display:flex; align-items:center; gap:var(--sp-1); }
+.sk-ag__del{ color:var(--danger); }
+@media (max-width:640px){ .sk-ag__row{ flex-wrap:wrap; gap:var(--sp-2); } .sk-ag__time{ width:auto; flex-direction:row; align-items:baseline; gap:var(--sp-2); } .sk-ag__text{ flex-basis:100%; order:3; } .sk-ag__acts{ margin-left:auto; } }
+
+/* ===== 7.3d1 Sự Kiện: tab Thành Viên & Điểm Danh (phía nhân sự) =====
+ * <section class="sf-card sk-ro"><div class="sk-ro__bar"><div class="sk-ro__sum">tóm tắt + .sk-bar</div><div class="sk-ro__tools">chọn lượt + nút</div></div>
+ *   <div id="skOfflineBadge" class="sk-offline hidden"></div><div class="sf-table-wrap"><table class="sf-table sf-table--striped sf-table--compact sf-table--sticky">…</table></div></section>
+ * Phí trại là .sf-badge bấm được (.sk-chip, vẫn có chữ). Cụm nút điểm danh .sk-ro__acts không xuống dòng giữa nút. */
+.sk-ro__bar{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-3) var(--sp-4); padding:var(--sp-3) var(--sp-4); border-bottom:1px solid var(--border); }
+.sk-ro__sum{ flex:1 1 280px; min-width:0; display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--text); }
+.sk-ro__sum .sk-card__prog{ margin-top:0; padding-top:0; max-width:360px; }
+.sk-ro__tools{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+.sk-ro__luot{ width:auto; min-width:160px; }
+.sk-offline{ margin:var(--sp-3) var(--sp-4) 0; padding:var(--sp-2) var(--sp-3); border:1px solid var(--warning); border-radius:var(--radius-md); background:var(--warning-soft); color:var(--text); font-size:var(--fs-sm); font-weight:var(--fw-semibold); }
+.sk-offline.hidden{ display:none; }
+.sk-ro__wrap{ --sf-table-h:520px; border:0; border-radius:0 0 var(--radius-lg) var(--radius-lg); }
+.sk-ro__name{ font-weight:var(--fw-semibold); }
+.sk-ro__none{ color:var(--text-muted); font-size:var(--fs-xs); }
+.sk-ro__acts{ display:flex; flex-wrap:nowrap; gap:var(--sp-1); }
+.sk-chip{ cursor:pointer; border:0; font:inherit; font-size:var(--fs-xs); font-weight:var(--fw-semibold); }
+.sk-chip:hover{ filter:brightness(.95); }
+.sk-chip:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sk-ro .sf-state{ padding:var(--sp-8) var(--sp-4); }
+
+/* 7.3d2 Sự Kiện › hộp Thêm Học Viên (#skAddMemberModal) */
+.sk-am__results{ display:flex; flex-direction:column; gap:var(--sp-2); max-height:min(40vh,320px); overflow-y:auto; margin-top:var(--sp-3); }
+.sk-am__hint{ margin:0; color:var(--text-muted); font-size:var(--fs-sm); }
+.sk-am__group{ margin:var(--sp-2) 0 0; font-size:var(--fs-xs); font-weight:var(--fw-semibold); color:var(--text-muted); }
+.sk-am__group:first-child{ margin-top:0; }
+.sk-am__row{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+.sk-am__name{ min-width:0; overflow-wrap:anywhere; font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--text); }
+.sk-am__sub{ color:var(--text-muted); font-weight:var(--fw-medium); }
+.sk-am__manual{ margin-top:var(--sp-4); padding-top:var(--sp-3); border-top:1px solid var(--border); }
+.sk-am__form{ display:grid; gap:var(--sp-3); margin-top:var(--sp-3); padding:var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-am__form[hidden]{ display:none; }
+.sk-am__two{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+@media (max-width:520px){ .sk-am__two{ grid-template-columns:1fr; } }
+
+/* 7.3d3b Sự Kiện › hộp Thu Phí (#skThuPhiModal) */
+.sk-tp__sum{ margin:0 0 var(--sp-3); padding:var(--sp-2) var(--sp-3); border-radius:var(--radius-md); background:var(--surface-2); color:var(--text-muted); font-size:var(--fs-sm); font-weight:var(--fw-medium); }
+
+/* 7.3d3c Sự Kiện › hộp Gán HT hàng loạt (#skBulkHtModal) */
+.sk-bh__sum{ margin:0 0 var(--sp-3); padding:var(--sp-2) var(--sp-3); border-radius:var(--radius-md); background:var(--surface-2); color:var(--text-muted); font-size:var(--fs-sm); font-weight:var(--fw-medium); }
+.sk-bh__group{ margin-bottom:var(--sp-3); }
+.sk-bh__group legend{ padding:0; margin-bottom:var(--sp-2); }
+.sk-bh__list{ display:flex; flex-direction:column; gap:var(--sp-2); max-height:12rem; overflow-y:auto; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+
+/* 7.3d4 Sự Kiện › hộp Quét QR (#skQrScanModal) */
+.sk-qr__view{ position:relative; overflow:hidden; border-radius:var(--radius-md); background:var(--surface-muted); min-height:6rem; }
+.sk-qr__view video{ display:block; width:100%; max-height:50vh; object-fit:cover; }
+.sk-qr__status{ margin:var(--sp-2) 0 0; text-align:center; color:var(--text-muted); font-size:var(--fs-sm); }
+.sk-qr__log{ margin-top:var(--sp-2); max-height:6rem; overflow-y:auto; display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-xs); }
+.sk-qr__ok{ color:var(--success); font-weight:var(--fw-medium); }
+.sk-qr__err{ color:var(--danger); font-weight:var(--fw-medium); }
+
+/* 7.3d5 Sự Kiện › góc nhìn phụ huynh (.sk-pv) + hộp Đồng Ý (#skConsentModal) */
+.sk-pv{ max-width:44rem; }
+.sk-pv__kid{ padding:var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-pv__kid + .sk-pv__kid{ margin-top:var(--sp-3); }
+.sk-pv__head{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); flex-wrap:wrap; }
+.sk-pv__name{ font-size:var(--fs-md); font-weight:var(--fw-semibold); color:var(--text); }
+.sk-pv__actions{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
+.sk-cs__text{ margin:0 0 var(--sp-4); font-size:var(--fs-md); line-height:var(--lh-normal); color:var(--text); }
+
+/* 7.3e1 Sự Kiện › tab Phân Công: bảng kanban (.sk-kb) */
+.sk-kb__bar{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); margin-bottom:var(--sp-3); flex-wrap:wrap; }
+.sk-kb__heading{ margin:0; font-size:var(--fs-lg); font-weight:var(--fw-semibold); color:var(--text); }
+.sk-kb{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--sp-3); align-items:start; }
+@media (max-width:1100px){ .sk-kb{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:640px){ .sk-kb{ grid-template-columns:minmax(0,1fr); } }
+.sk-kb__col{ padding:var(--sp-2); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface-2); transition:box-shadow .15s ease, border-color .15s ease; }
+.sk-kb__col.is-drop{ border-color:var(--primary); box-shadow:0 0 0 2px var(--primary); }
+.sk-kb__title{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); margin:0 0 var(--sp-2); padding:0 var(--sp-1); font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--text-muted); }
+.sk-kb__list{ display:flex; flex-direction:column; gap:var(--sp-2); min-height:5rem; }
+.sk-kb__empty{ padding:var(--sp-3); }
+.sk-task-card{ cursor:pointer; }
+.sk-task-card[draggable="true"]{ cursor:grab; }
+.sk-task-card--overdue{ border-color:var(--danger); background:var(--danger-soft); }
+.sk-task__body{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-2) var(--sp-3); }
+.sk-task__head{ display:flex; align-items:flex-start; justify-content:space-between; gap:var(--sp-2); }
+.sk-task__name{ font-size:var(--fs-sm); font-weight:var(--fw-semibold); color:var(--text); overflow-wrap:anywhere; }
+.sk-task__meta{ font-size:var(--fs-xs); color:var(--text-muted); }
+.sk-task__meta--late{ color:var(--danger); font-weight:var(--fw-semibold); }
+@media (prefers-reduced-motion:reduce){ .sk-kb__col{ transition:none; } }
+
+/* 7.3e2 Sự Kiện › hộp Giao Việc / Chi Tiết Công Việc (#skTaskModal) */
+.sk-tk__parent{ margin:0 0 var(--sp-3); padding:var(--sp-2) var(--sp-3); border-radius:var(--radius-md); background:var(--surface-2); color:var(--text-muted); font-size:var(--fs-sm); }
+.sk-tk__parent strong{ color:var(--text); font-weight:var(--fw-semibold); }
+.sk-tk__two{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-3); }
+@media (max-width:520px){ .sk-tk__two{ grid-template-columns:1fr; } }
+.sk-tk__assignees{ display:flex; flex-direction:column; gap:var(--sp-2); max-height:10rem; overflow-y:auto; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface); }
+.sk-tk__muted{ margin:0; color:var(--text-muted); font-size:var(--fs-sm); }
+.sk-tk__subs{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-1); }
+.sk-tk__sub{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-tk__subname{ min-width:0; overflow-wrap:anywhere; font-size:var(--fs-sm); color:var(--text); }
+.sk-tk__foot-l{ display:flex; gap:var(--sp-2); margin-right:auto; }
+.sk-tk__err{ flex:1 1 100%; order:-1; margin:0 0 var(--sp-1); }
+.sk-tk__err[hidden]{ display:none; }
+
+/* ===== 7.3f1 Sự Kiện: tab Kết Quả & Thu Chi (Sổ Thu Chi) =====
+ * <div class="sf-stats sk-bd__stats">3 × .sf-stat (success / danger / primary hoặc danger khi quỹ âm)</div>
+ * <section class="sf-card sf-card--flush sk-bd"><header>… nút .sf-btn</header><div class="sf-table-wrap sk-bd__wrap"><table class="sf-table sf-table--striped sf-table--compact sf-table--sticky">…</table></div></section>
+ * Huy hiệu Thu / Chi luôn có chữ; số tiền căn phải, số liệu bằng nhau chiều rộng. */
+.sf-stat--danger{ --_c:var(--danger); --_bg:var(--danger-soft); }
+.sk-bd__stats{ grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.sk-bd__stats .sf-stat__value{ font-size:var(--fs-lg); overflow-wrap:anywhere; }
+.sk-bd__wrap{ --sf-table-h:420px; }
+.sk-bd__date{ white-space:nowrap; font-variant-numeric:tabular-nums; color:var(--text-muted); }
+.sk-bd__text{ min-width:160px; overflow-wrap:anywhere; }
+.sk-bd__amt{ white-space:nowrap; font-weight:var(--fw-semibold); font-variant-numeric:tabular-nums; }
+.sk-bd__amt--thu{ color:var(--success); }
+.sk-bd__amt--chi{ color:var(--danger); }
+.sk-bd__link{ color:var(--primary-text); font-weight:var(--fw-medium); text-decoration:underline; text-underline-offset:2px; border-radius:var(--radius-sm); }
+.sk-bd__link:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sk-bd__none-cell{ color:var(--text-muted); }
+.sk-bd__del{ color:var(--danger); }
+.sk-bd .sf-state{ padding:var(--sp-6) var(--sp-4); }
+
+/* ===== 7.3f3 Sự Kiện: thư viện ảnh / video =====
+ * <section class="sf-card sf-card--flush sk-al"><header class="sf-card__header">tiêu đề + huy hiệu số lượng · nút Tải Lên (.sf-btn trong label)</header>
+ *   <div id="skAlbumGrid" class="sk-al__grid"> .skAlbumThumb.sk-al__item > button.sk-al__open (+ nút xoá .skAlbumDel.sk-al__del)  |  .sf-state </div></section>
+ * Ô ảnh là nút thật (Tab / Enter mở); ô chọn tệp ẩn bằng cắt xén, vẫn nhận tiêu điểm bàn phím. */
+.sk-al__head{ display:flex; align-items:center; gap:var(--sp-2); min-width:0; }
+.sk-al__count{ flex:none; font-variant-numeric:tabular-nums; }
+.sk-al__up{ position:relative; cursor:pointer; }
+.sk-al__up--busy{ opacity:.6; cursor:progress; pointer-events:none; }
+.sk-al__file{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+.sk-al__up:focus-within{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.sk-al__grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:var(--sp-3); padding:var(--sp-4); }
+.sk-al__grid > .sf-state{ grid-column:1 / -1; padding:var(--sp-6) var(--sp-4); }
+.sk-al__item{ position:relative; aspect-ratio:1 / 1; border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-muted); overflow:hidden; cursor:pointer; transition:border-color .12s ease, box-shadow .12s ease; }
+.sk-al__item:hover{ border-color:var(--primary); box-shadow:var(--shadow-2); }
+.sk-al__item--video{ background:var(--primary-soft); }
+.sk-al__open{ position:absolute; inset:0; width:100%; height:100%; display:flex; align-items:center; justify-content:center; padding:var(--sp-2); background:transparent; border:0; color:var(--text-muted); font-size:var(--fs-xs); font-weight:var(--fw-medium); cursor:pointer; }
+.sk-al__open:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:-3px; border-radius:var(--radius-md); }
+.sk-al__del{ position:absolute; top:var(--sp-1); right:var(--sp-1); background:var(--surface); color:var(--danger); border:1px solid var(--border); box-shadow:var(--shadow-1); }
+.sk-al__del:hover{ background:var(--danger-soft); }
+@media (max-width:640px){ .sk-al__grid{ grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:var(--sp-2); padding:var(--sp-3); } }
+
+/* ===== 7.3f4a Sự Kiện: khối Khảo Sát (thẻ + biểu mẫu trả lời) =====
+ * <section class="sf-card sf-card--flush sk-sv"><header>… nút .sf-btn</header><form class="sk-sv__form"> .sf-field.sk-sv__q (nhãn thật; trắc nghiệm = fieldset + legend) … .sk-sv__foot (ẩn danh + Gửi) </form></section> */
+.sk-sv .sf-card__header{ flex-wrap:wrap; }
+.sk-sv .sf-state{ padding:var(--sp-6) var(--sp-4); }
+.sk-sv__stop{ color:var(--danger); border-color:var(--danger); }
+.sk-sv__form{ display:flex; flex-direction:column; gap:var(--sp-4); padding:var(--sp-4); }
+.sk-sv__q{ margin:0; }
+.sk-sv__legend{ padding:0; margin-bottom:var(--sp-1); }
+.sk-sv__stars{ max-width:160px; }
+.sk-sv__opts{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-5); }
+.sk-sv__foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--sp-3); padding-top:var(--sp-3); border-top:1px solid var(--border); }
+
+/* ===== 7.3f4b Sự Kiện: hộp Tạo/Sửa Khảo Sát (#skSurveyBuildModal, sf-modal--md) =====
+ * form.sk-sb > .sf-field (tên) + .sk-sb__list > .sk-sb__q (đầu: số câu + nút ✕, rồi nội dung · loại · lựa chọn) + nút Thêm câu hỏi */
+.sk-sb{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.sk-sb__list{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.sk-sb__q{ display:flex; flex-direction:column; gap:var(--sp-3); padding:var(--sp-3) var(--sp-4); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-sb__qhead{ display:flex; align-items:center; justify-content:space-between; gap:var(--sp-2); font-size:var(--fs-sm); color:var(--text-muted); }
+.sk-sb__rm{ color:var(--danger); }
+.sk-sb__rm:hover{ background:var(--danger-soft); }
+
+/* ===== 7.3f4c Sự Kiện: hộp Kết Quả Khảo Sát (#skSurveyResultModal, sf-modal--md) =====
+ * .sk-sr > section.sk-sr__q (tiêu đề câu + trung bình sao | danh sách .sk-sr__opt có thanh tỷ lệ | danh sách câu trả lời mở) */
+.sk-sr{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.sk-sr__q{ padding:var(--sp-3) var(--sp-4); border:1px solid var(--border); border-radius:var(--radius-md); background:var(--surface-2); }
+.sk-sr__qt{ margin:0 0 var(--sp-2); font-size:var(--fs-md); font-weight:var(--fw-semibold); }
+.sk-sr__avg{ font-size:var(--fs-md); }
+.sk-sr__opts, .sk-sr__open{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:var(--sp-2); }
+.sk-sr__open{ list-style:disc; padding-left:var(--sp-5); font-size:var(--fs-sm); }
+.sk-sr__opt{ display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-sm); }
+.sk-sr__bar{ display:block; height:8px; border-radius:var(--radius-full); background:var(--surface-muted); overflow:hidden; }
+.sk-sr__bar i{ display:block; height:100%; background:var(--primary); border-radius:var(--radius-full); }
+
+/* ===== 7.3g Sự Kiện: vùng tab chi tiết (#skDetailPane) — đang tải / lỗi =====
+ * .sf-state--compact.sk-pane-load (role=status) | .sf-state--error.sk-pane-err (role=alert) + nút #skPaneRetry */
+.sk-pane-load, .sk-pane-err{ padding:var(--sp-8) var(--sp-4); }
+#skDetailPane:focus{ outline:none; }
+#skDetailPane:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:var(--radius-md); }
+
+/* ===== 7.1d Sự Kiện: danh sách — đang tải / rỗng / lỗi =====
+ * .sf-state--compact.sk-list-load (role=status) | .sf-state--empty.sk-list-empty | .sf-state--error.sk-list-err (role=alert) + #skListRetry */
+.sk-list-load, .sk-list-empty, .sk-list-err{ padding:var(--sp-8) var(--sp-4); }
+.sk-list-empty, .sk-list-err{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); }
+
+/* ===== 7.4a Đăng Ký Học Giáo Lý: đầu trang + danh sách cụm + trạng thái =====
+ * <div class="dk-head"><div><h2 class="dk-head__title">…</h2><p class="dk-head__sub">…</p></div><div id="dkHeadActions" class="dk-head__actions">nút + Nhập Đơn</div></div>
+ * <section class="sf-card sf-card--flush dk-cl"><div class="sf-card__header">tiêu đề + (N người) · nút In</div><div class="sf-table-wrap dk-cl__wrap"><table class="sf-table …">…</table></div></section>
+ * Trạng thái: .sf-state.dk-state (--compact đang tải · --empty rỗng · --error + #dkglRetry). */
+.dk-head{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:var(--sp-3); margin-bottom:var(--sp-4); }
+.dk-head__title{ margin:0; font-size:var(--fs-lg); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--primary-text); }
+.dk-head__sub{ margin:var(--sp-1) 0 0; max-width:64ch; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.dk-head__actions{ display:flex; gap:var(--sp-2); }
+.dk-btn-nhap{ margin-bottom:var(--sp-3); }
+#dkglClusters{ display:flex; flex-direction:column; gap:var(--sp-4); }
+#dkglClusters:focus{ outline:none; }
+#dkglClusters:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:var(--radius-md); }
+.dk-cl__title{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-1); min-width:0; overflow-wrap:anywhere; }
+.dk-cl__count{ font-size:var(--fs-sm); font-weight:var(--fw-normal); color:var(--text-muted); }
+.dk-cl__wrap{ --sf-table-h:480px; }
+.dk-cl__name{ font-weight:var(--fw-semibold); min-width:140px; overflow-wrap:anywhere; }
+.dk-cl__phone, .dk-cl__date{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+.dk-cl__date{ color:var(--text-muted); }
+.dk-cl__none{ color:var(--text-muted); }
+.dk-cl__acts{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--sp-2); }
+.dk-state{ padding:var(--sp-8) var(--sp-4); }
+.dk-state.sf-state--empty, .dk-state.sf-state--error{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); }
+
+/* ===== 7.4b Đăng Ký Học Giáo Lý: 3 hộp (Chi Tiết #dkglModal · Chuyển Vào Lớp #dkglModal · Nhập Đơn #dkNhap) =====
+ * Chi Tiết: <dl class="dk-dl"><dt>nhãn</dt><dd>giá trị</dd>…</dl>. Chuyển Vào Lớp: <ul class="dk-as__list"><li><button class="dk-as__opt">tên lớp — năm học</button></li>…</ul>.
+ * Nhập Đơn: .sf-form-grid + .sf-field (nhãn thật, lỗi dưới ô). Chân hộp: .dk-foot, lỗi chung .dk-foot__err nằm hàng riêng phía trên. */
+.dk-dl{ margin:0; display:grid; grid-template-columns:minmax(120px, max-content) minmax(0, 1fr); gap:var(--sp-2) var(--sp-4); }
+.dk-dl dt{ color:var(--text-muted); font-weight:var(--fw-medium); }
+.dk-dl dd{ margin:0; min-width:0; overflow-wrap:anywhere; color:var(--text); }
+@media (max-width:480px){ .dk-dl{ grid-template-columns:minmax(0, 1fr); gap:0; } .dk-dl dd{ margin-bottom:var(--sp-2); } }
+.dk-as__hint{ margin:0 0 var(--sp-3); color:var(--text-muted); }
+.dk-as__list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); max-height:min(50vh, 360px); overflow-y:auto; overscroll-behavior:contain; }
+.dk-as__opt{ display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--sp-1) var(--sp-2); width:100%; min-height:44px; padding:var(--sp-2) var(--sp-3); text-align:left; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); cursor:pointer; overflow-wrap:anywhere; }
+.dk-as__opt:hover:not(:disabled){ background:var(--surface-2); border-color:var(--primary); }
+.dk-as__opt:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+.dk-as__opt:disabled{ opacity:.6; cursor:progress; }
+.dk-as__name{ font-weight:var(--fw-semibold); }
+.dk-as__year{ font-size:var(--fs-sm); color:var(--text-muted); }
+.dk-foot__err{ flex:1 1 100%; order:-1; margin:0 0 var(--sp-1); }
+.dk-foot__err[hidden]{ display:none; }
+
+/* ===== 7.5 Sổ Hộ: hộp #sohoModal (cỡ --lg) =====
+ * Thân: [data-body] = (đầu hộ + nút ← Danh sách hộ) · bảng chung .sf-table (cuộn trong khung) · mục biểu mẫu .sf-form-section (lưới .sf-form-grid, nhãn thật, lỗi dưới ô)
+ * · lỗi ghi chung #sohoErr. Chân: nút Đóng. Trạng thái rỗng dùng .sf-state--compact. */
+.soho__head{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-3); }
+.soho__ho{ margin:0; font-weight:var(--fw-semibold); color:var(--text); overflow-wrap:anywhere; }
+.soho__wrap{ --sf-table-h:260px; }
+.soho__acts-r{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--sp-2); }
+.soho__sec{ margin-top:var(--sp-5); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.soho__sec:first-child{ margin-top:0; padding-top:0; border-top:0; }
+.soho__acts{ flex-direction:row; flex-wrap:wrap; gap:var(--sp-2); }
+.soho__acts [hidden]{ display:none; }
+.soho__err{ margin-top:var(--sp-2); }
+.soho__err[hidden]{ display:none; }
+#sohoModal .sf-modal__body:focus{ outline:none; }
+
+/* ===== 7.6a Tài khoản: hộp #sfAcc (cỡ --lg) =====
+ * Thân: [data-body] = thanh nút (+ Thêm tài khoản · Khóa khôi phục) · bảng chung .sf-table (cuộn trong khung; vai trò và trạng thái là .sf-badge) · lỗi chung [data-msg]
+ * · vùng biểu mẫu [data-form] (giữ kiểu cũ, đổi ở 7.6b). Chân: nút Đóng. */
+.acc__bar{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-bottom:var(--sp-3); }
+.acc__wrap{ --sf-table-h:320px; }
+.acc__name{ font-weight:var(--fw-semibold); overflow-wrap:anywhere; }
+.acc__self{ font-weight:var(--fw-normal); font-size:var(--fs-xs); color:var(--text-muted); }
+.acc__acts{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--sp-2); }
+.acc__msg{ margin-top:var(--sp-3); }
+.acc__msg[hidden]{ display:none; }
+.acc__form{ margin-top:var(--sp-4); }
+.acc__form:empty{ margin-top:0; }
+#sfAcc .sf-modal__body:focus{ outline:none; }
+
+/* ===== 7.6b Tài khoản: biểu mẫu Thêm / Sửa / Đặt lại mật khẩu (trong #sfAcc) =====
+ * Mục .sf-form-section dưới bảng: tiêu đề · lưới .sf-form-grid (nhãn thật, lỗi dưới ô; ô mật khẩu rộng cả hàng) · hàng nút Lưu / Hủy · lỗi chung [data-ferr] (quyền…). */
+.acc__sec{ padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.acc__facts{ flex-direction:row; flex-wrap:wrap; gap:var(--sp-2); }
+.acc__ferr{ margin-top:var(--sp-2); }
+.acc__ferr[hidden]{ display:none; }
+
+/* ===== 7.6c Tài khoản: hộp Đổi mật khẩu (#sfPwd, <form> .sf-modal__box --sm) =====
+ * Đầu: tiêu đề (+ ✕ nếu không bắt buộc) · thân: ghi chú bản bắt buộc + 3 ô (.sf-field, nhãn thật, lỗi dưới ô) + lỗi chung [data-msg] · chân: Hủy / Lưu. */
+#sfPwd .sf-modal__body:focus{ outline:none; }
+.pwd__body{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.pwd__note{ font-size:var(--fs-sm); }
+.pwd__msg[hidden]{ display:none; }
+
+/* ===== 7.7a Đồng bộ: hộp #sfSync (cỡ --lg) =====
+ * Thân: cảnh báo .sf-alert--warning · hàng nút xuất (.sync__acts) · vùng .sync__more (Nhập gói, Thư mục chung — đổi ở 7.7b / 7.7c). Chân: nút Đóng. */
+.sync__body{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.sync__acts{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.sync__more:empty{ display:none; }
+#sfSync .sf-modal__body:focus{ outline:none; }
+
+/* ===== 7.7b1 Đồng bộ: phần Nhập gói trong #sfSync (.sync__more) =====
+ * Khối .sync__imp: đường kẻ trên · lời nhắc · nút Nhập gói… · ô chọn tệp ẩn. Đang đọc gói: .sf-state--loading trong khung nét đứt (.sync__loading). */
+.sync__imp{ display:flex; flex-direction:column; align-items:flex-start; gap:var(--sp-3); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sync__hint{ margin:0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sync__loading{ border:1px dashed var(--border-strong); border-radius:var(--radius-lg); }
+
+/* ===== 7.7b2 Đồng bộ: bản xem trước thay đổi (.sync__rv, trong #sfSync và trong khung Thư mục chung) =====
+ * Thẻ nhóm .sf-card + huy hiệu số lượng · thẻ xung đột (bảng .sf-table + 2 lựa chọn .sf-check) · cảnh báo .sf-alert · hàng nút dính đáy (.sync__rvact). */
+.sync__rv{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.sync__intro, .sync__note, .sync__more-cols{ margin:0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sync__more-cols, .sync__note{ font-size:var(--fs-xs); }
+.sync__grp{ overflow-wrap:anywhere; }
+.sync__grp + .sync__grp{ margin-top:var(--sp-1); }
+.sync__card--conflict{ border-color:var(--warning); }
+.sync__cfs{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.sync__cf{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.sync__cf + .sync__cf{ padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sync__cfname{ font-weight:var(--fw-semibold); overflow-wrap:anywhere; }
+.sync__tw{ --sf-table-h:200px; }
+.sync__pick{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-4); }
+.sync__rvact{ position:sticky; bottom:calc(-1 * var(--sp-4)); z-index:3; display:flex; flex-wrap:wrap; gap:var(--sp-2); padding:var(--sp-3) 0; background:var(--surface); border-top:1px solid var(--border); }
+.sync__loading{ margin-top:0; }
+
+/* ===== 7.7c Đồng bộ: Đồng bộ qua thư mục chung (.sync__dir, trong #sfSync › .sync__more) =====
+ * Vùng .sync__more xếp dọc hai khung (Nhập gói · Thư mục chung). Khung thư mục: tiêu đề · lời nhắc · ô đường dẫn · nút chung · trạng thái (.sync__status, có vòng quay khi .is-busy) · vùng xem trước [data-rev]. */
+.sync__more{ display:flex; flex-direction:column; gap:var(--sp-4); }
+.sync__dir{ display:flex; flex-direction:column; gap:var(--sp-3); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sync__dirtitle{ margin:0; font-size:var(--fs-md); font-weight:var(--fw-semibold); line-height:var(--lh-tight); color:var(--text); }
+.sync__path{ padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--surface-muted); border:1px solid var(--border); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+.sync__path--none{ color:var(--text-muted); }
+.sync__status{ display:flex; align-items:center; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--surface-muted); border-left:3px solid var(--border-strong); border-radius:var(--radius-md); overflow-wrap:anywhere; }
+.sync__status:empty{ display:none; }
+.sync__status.is-busy::before{ content:""; flex:none; box-sizing:border-box; width:16px; height:16px; border:2px solid var(--border-strong); border-top-color:var(--primary-text); border-radius:var(--radius-full); animation:sf-spin .8s linear infinite; }
+.sync__status--ok{ background:var(--success-soft); border-left-color:var(--success); }
+.sync__status--warn{ background:var(--warning-soft); border-left-color:var(--warning); }
+.sync__rev:empty{ display:none; }
+
+/* ===== 7.8a Kiểm tra máy: khung hộp #sfDevTest (cỡ --lg) =====
+ * Thân: lời giới thiệu · 5 thẻ bài .sf-card (tiêu đề + huy hiệu kết quả · phần bài · ghi chú role=status · hàng Đạt / Lỗi / Bỏ qua), vạch trái đổi màu theo kết quả. Chân: Sao chép báo cáo · Xóa kết quả · Đóng.
+ * Phần bên trong từng bài đổi ở 7.8b (camera, thư mục chung) và 7.8c (in, kéo-thả, PDF). */
+.dev__body{ display:flex; flex-direction:column; gap:var(--sp-3); }
+#sfDevTest .sf-modal__body:focus{ outline:none; }
+.dev__intro{ margin:0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.dev__card{ border-left:4px solid var(--border-strong); }
+.dev__card--ok{ border-left-color:var(--success); }
+.dev__card--fail{ border-left-color:var(--danger); }
+.dev__card--skip{ border-left-color:var(--warning); }
+.dev__note{ margin-top:var(--sp-2); overflow-wrap:anywhere; }
+.dev__note:empty{ display:none; }
+.dev__mark{ flex-wrap:wrap; justify-content:flex-end; }
+.dev__marklbl{ margin-right:auto; font-size:var(--fs-xs); color:var(--text-muted); }
+
+/* ===== 7.8b Kiểm tra máy: bài 1 Camera, bài 2 Thư mục chung =====
+ * Camera: khung hình .dev__camview (đường nét đứt, chữ chờ; .dev__camview--on khi video chạy) + mã QR thử .dev__qr (hiện khi bấm "Hiện mã QR thử"; nền trắng cả ở chế độ tối để camera đọc được) + hàng nút .dev__acts.
+ * Thư mục chung: lời nhắc .dev__lead · ô đường dẫn .sync__path · cảnh báo .dev__hint (.sf-alert--warning) · hàng nút. Kết quả trong .dev__note: thanh báo .sf-alert, vòng quay .dev__busy, danh sách ✓ / ✗ .dev__log. */
+.dev__cam{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:var(--sp-3); margin-bottom:var(--sp-3); }
+.dev__camview{ position:relative; box-sizing:border-box; display:flex; align-items:center; justify-content:center; width:224px; max-width:100%; height:160px; overflow:hidden; background:var(--surface-muted); border:1px dashed var(--border-strong); border-radius:var(--radius-md); }
+.dev__camview--on{ border-style:solid; }
+.dev__video{ display:block; width:100%; height:100%; object-fit:cover; }
+.dev__video.hidden{ display:none; }
+.dev__camph{ margin:0; padding:var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); text-align:center; color:var(--text-muted); }
+.dev__camview--on .dev__camph{ display:none; }
+.dev__qr{ display:none; box-sizing:border-box; padding:var(--sp-2); line-height:0; background:var(--on-primary); border:1px solid var(--border); border-radius:var(--radius-md); }
+.dev__qr--on{ display:block; }
+.dev__acts{ display:flex; flex-wrap:wrap; gap:var(--sp-2); }
+.dev__lead{ margin:0 0 var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); }
+.dev__path{ margin-bottom:var(--sp-3); }
+.dev__hint{ margin-bottom:var(--sp-3); }
+.dev__hint:empty{ display:none; }
+.dev__busy{ display:flex; align-items:center; gap:var(--sp-2); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.dev__log{ display:flex; flex-direction:column; gap:var(--sp-1); margin:0; padding:0; list-style:none; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); }
+.dev__log li{ display:flex; gap:var(--sp-2); }
+.dev__log li > span:last-child{ min-width:0; overflow-wrap:anywhere; }
+.dev__log-ic{ flex:none; width:1.25em; font-weight:var(--fw-bold); text-align:center; }
+.dev__log-ok .dev__log-ic{ color:var(--success); }
+.dev__log-err, .dev__log-err .dev__log-ic{ color:var(--danger); }
+.dev__log + .sf-alert{ margin-top:var(--sp-2); }
+
+/* ===== 7.8c1 Kiểm tra máy: bài 3 In giấy A4 =====
+ * Hai nút In thử (dọc = chính, ngang = phụ) trong hàng .dev__acts; thông báo là thanh .sf-alert trong .dev__note (nhiều thanh liền nhau cách nhau 1 khoảng). Trang in thử là giấy thật nên giữ chữ đen trên nền trắng, không theo chế độ tối. */
+.dev__note .sf-alert + .sf-alert{ margin-top:var(--sp-2); }
+[data-body="print"] .dev__acts{ margin:0; }
+
+/* ===== 7.8c2 Kiểm tra máy: bài 4 Kéo-thả thẻ việc =====
+ * Bảng .dev__board 3 cột đều nhau (xuống 1 cột khi hộp hẹp) · cột .dev__col nền nhạt, nét đứt; cột đang được kéo tới .dev__col--over đổi viền + nền theo màu chính · thẻ thử .dev__task (con trỏ bàn tay; đang kéo .dev__task--drag mờ đi). */
+.dev__board{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--sp-2); margin-bottom:var(--sp-3); }
+.dev__col{ box-sizing:border-box; display:flex; flex-direction:column; gap:var(--sp-2); min-height:96px; min-width:0; padding:var(--sp-2); background:var(--surface-muted); border:1px dashed var(--border-strong); border-radius:var(--radius-md); transition:background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.dev__col--over{ background:var(--primary-soft); border-color:var(--primary); border-style:solid; }
+.dev__col-title{ font-size:var(--fs-xs); font-weight:var(--fw-bold); color:var(--text-muted); }
+.dev__task{ box-sizing:border-box; padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-md); box-shadow:var(--shadow-1); cursor:grab; overflow-wrap:anywhere; user-select:none; }
+.dev__task:active{ cursor:grabbing; }
+.dev__task--drag{ opacity:.45; }
+@media (max-width:560px){ .dev__board{ grid-template-columns:minmax(0, 1fr); } }
+@media (prefers-reduced-motion:reduce){ .dev__col{ transition:none; } }
+
+/* ===== 7.8c3 Kiểm tra máy: bài 5 Lưu PDF giấy chứng nhận =====
+ * Lời dẫn .dev__lead · một nút chính "Lưu PDF mẫu" (khóa khi đang tạo, thẻ bài có aria-busy) · kết quả là thanh .sf-alert trong .dev__note (xanh: đã tạo, đỏ: lỗi) hoặc dòng .dev__busy với vòng quay.
+ * Giấy mẫu bên trong PDF là giấy thật (nền trắng, chữ xanh đậm) nên không theo chế độ tối. */
+[data-body="pdf"] .dev__acts{ margin:0; }
+[data-body="pdf"] .dev__lead{ margin-bottom:var(--sp-3); }
+

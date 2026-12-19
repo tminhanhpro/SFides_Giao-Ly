@@ -1,0 +1,22 @@
+'use strict';
+/* 5.4 — menu "Thao tác": 4 nút Tạo/Phân công/Sửa/Xóa lớp giữ nguyên (id, bộ xử lý) nhưng nằm trong vùng ẩn; mục menu gọi .click() lên chúng. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const lop = rd('src/renderer/js/giaoly/03-lop.js'), css = rd('src/renderer/css/components.css');
+['glBtnCreateClass', 'glBtnAssignGLV', 'glBtnDeleteClass'].forEach(i => assert(lop.includes('id="' + i + '"'), 'nút cũ ' + i + ' vẫn được vẽ'));
+assert(rd('src/renderer/js/giaoly/06-sua-lop.js').includes("b.id = 'glBtnEditClass'"), 'nút Sửa Lớp vẫn được chèn');
+assert(/id="glLegacyActions" class="hidden" hidden>/.test(lop), 'nút cũ nằm trong vùng ẩn #glLegacyActions');
+assert(!/hidden flex-wrap items-center gap-2 md:flex/.test(lop), 'vùng nút cũ không còn hiện trên md');
+assert(/id="glActionsMenuBtn"[^']*aria-haspopup="menu" aria-expanded="false" aria-controls="glActionsMenu"/.test(lop), 'nút menu có aria-haspopup/expanded/controls');
+assert(/id="glActionsMenu" class="sf-menu" role="menu"/.test(lop), 'menu dùng thành phần sf-menu, role=menu');
+const mod = lop.slice(lop.indexOf('[5.4] MENU'), lop.indexOf('var _glLoading'));
+assert(mod.length > 800, 'có khối menu Thao tác');
+assert(/\['glBtnCreateClass','plus'\][\s\S]*\['glBtnAssignGLV','users'\][\s\S]*\['glBtnEditClass','pencil'\][\s\S]*\['glBtnDeleteClass','trash-2'\]/.test(mod), 'thứ tự: Tạo, Phân công, Sửa, Xóa');
+assert(/old\.click\(\)/.test(mod), 'mục menu gọi .click() lên nút cũ');
+assert(/sf-menu__item--danger/.test(mod), 'mục Xóa Lớp tô màu nguy hiểm');
+assert(/Escape/.test(mod) && /ArrowDown/.test(mod) && /ArrowUp/.test(mod) && /Home/.test(mod) && /End/.test(mod), 'có bàn phím: Esc, ↑, ↓, Home, End');
+assert(/bindActionsMenu\(\);/.test(lop.slice(lop.indexOf('function bindHeadButtons'), lop.indexOf('[5.4] MENU'))), 'bindHeadButtons gắn menu sau mỗi lần vẽ lại thanh');
+assert(/gxOpenGiaoLyActionSheet/.test(lop) && /glBtnActionsFab/.test(lop), 'nút "+" (action sheet) cho màn hẹp vẫn còn');
+assert(/\.sf-actmenu\{ position:relative; display:none; \}/.test(css) && /@media \(min-width:768px\)\{ \.sf-actmenu\{ display:block; \} \}/.test(css), 'CSS .sf-actmenu: chỉ hiện từ 768px');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('5.4 Menu'))), 'CSS menu Thao tác dùng token, không màu cứng');
+console.log('OK thao-tac');

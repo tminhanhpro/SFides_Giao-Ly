@@ -55,7 +55,7 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
 
   // đăng xuất → đăng nhập sai/đúng (kiểm 3.2)
   where = 'đăng nhập';
-  await page.click('#sfLogout'); await page.waitForTimeout(600);
+  await page.click('[data-shell-user]'); await page.click('[data-shell-act="logout"]'); await page.waitForTimeout(600);
   if (!(await page.locator('#sfLogin').count())) errors.add('[đăng nhập] sau đăng xuất không hiện màn hình đăng nhập');
   else {
     await page.fill('#sfLogin [name=username]', 'quantri'); await page.fill('#sfLogin [name=password]', 'sai');
@@ -68,7 +68,7 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
 
   // khôi phục khẩn cấp (3.5): khóa sai bị từ chối; khóa đúng đặt lại mật khẩu và cấp khóa mới
   where = 'khôi phục';
-  await page.click('#sfLogout'); await page.waitForTimeout(600);
+  await page.click('[data-shell-user]'); await page.click('[data-shell-act="logout"]'); await page.waitForTimeout(600);
   await page.click('#sfRecoverLink'); await page.waitForTimeout(200);
   const rf = n => '#sfRecover form [name=' + n + ']';
   await page.fill(rf('key'), 'SFID-AAAAA-AAAAA-AAAAA-AAAAA-AAAAA'); await page.fill(rf('username'), 'quantri');
@@ -89,13 +89,13 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
 
   // tài khoản (3.3): thêm GLV bằng giao diện, đăng nhập bằng MK tạm → bị buộc đổi MK
   where = 'tài khoản';
-  await page.click('#sfAccBtn'); await page.waitForTimeout(300);
+  await page.click('[data-nav="taikhoan"]'); await page.waitForTimeout(300);
   await page.click('#sfAcc [data-act=add]'); await page.waitForTimeout(200);
   const af = n => '#sfAcc form [name=' + n + ']';
   await page.fill(af('full_name'), 'GLV Thử'); await page.fill(af('username'), 'glvthu'); await page.fill(af('password'), 'tam12345');
   await page.click('#sfAcc form button[type=submit]'); await page.waitForTimeout(300);
   if (!(await page.locator('#sfAcc td:has-text("glvthu")').count())) errors.add('[tài khoản] thêm xong không thấy trong danh sách');
-  await page.click('#sfAcc [data-act=close]'); await page.click('#sfLogout'); await page.waitForTimeout(600);
+  await page.click('#sfAcc [data-act=close]'); await page.click('[data-shell-user]'); await page.click('[data-shell-act="logout"]'); await page.waitForTimeout(600);
   await page.fill('#sfLogin [name=username]', 'glvthu'); await page.fill('#sfLogin [name=password]', 'tam12345');
   await page.click('#sfLogin button[type=submit]'); await page.waitForTimeout(1200);
   if (!(await page.locator('#sfPwd').count())) errors.add('[tài khoản] đăng nhập MK tạm mà không bị buộc đổi MK');
@@ -104,26 +104,30 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
     await page.click('#sfPwd button[type=submit]'); await page.waitForTimeout(800);
     if (await page.locator('#sfPwd').count()) errors.add('[tài khoản] đổi MK bắt buộc xong mà hộp thoại còn');
   }
-  if (await page.locator('#sfAccBtn').count()) errors.add('[tài khoản] GLV lại thấy nút Tài khoản');
+  if (await page.locator('[data-nav="taikhoan"]:visible').count()) errors.add('[tài khoản] GLV lại thấy nút Tài khoản');
   // phân quyền theo lớp (3.4): GLV chỉ thấy lớp được phân công
   where = 'phân quyền lớp';
   await page.evaluate(() => { const d = SFIDES.db, lop = d.table('giao_ly_lop').find(l => l.ten_lop === 'Rước Lễ 1'), u = d.table('profiles').find(p => p.username === 'glvthu');
     d.table('giao_ly_phan_cong').push({ id: d.uuid(), lop_id: lop.id, user_id: u.id, vai_tro: 'chinh', active: true }); d.flush(); });
   await page.reload(); await page.waitForTimeout(800);
-  await page.click('[data-gl-section="lop"]'); await page.waitForTimeout(500);
+  await page.click('[data-nav="lop"]'); await page.waitForTimeout(500);
   const txt = await page.locator('main').innerText();
   if (!/Rước Lễ 1/.test(txt)) errors.add('[phân quyền lớp] GLV không thấy lớp được phân công');
   if (/Lớp B/.test(txt)) errors.add('[phân quyền lớp] GLV thấy lớp không được phân công');
-  await page.click('#sfLogout'); await page.waitForTimeout(600);
+  await page.click('[data-shell-user]'); await page.click('[data-shell-act="logout"]'); await page.waitForTimeout(600);
   await page.fill('#sfLogin [name=username]', 'quantri'); await page.fill('#sfLogin [name=password]', 'matkhau1');
   await page.click('#sfLogin button[type=submit]'); await page.waitForTimeout(1200);
 
   let clicked = 0; const counts = {}, rec = []; /* 9.3: ghi từng nút đã thử → REPORT=tệp.json */
   const label = async (b, i) => ((await b.innerText()).trim().replace(/\s+/g, ' ') || (await b.getAttribute('title')) || 'nút ' + i);
-  for (const tab of ['lop', 'sukien', 'dangky']) {
+  /* 5.3: Lớp Giáo Lý có 6 tab con — mỗi tab được mở rồi bấm thử mọi nút nhìn thấy trong đó (tab đầu = mặc định) */
+  const AREAS = [['lop', ''], ['lop', 'lesson'], ['lop', 'student'], ['lop', 'grade'], ['lop', 'exam'], ['lop', 'schedule'], ['sukien', ''], ['dangky', '']];
+  for (const [tabBase, sub] of AREAS) {
+    const tab = sub ? tabBase + '/' + sub : tabBase;
     const open = async () => {
       await page.reload(); await page.waitForTimeout(350);
-      await page.click('[data-gl-section="' + tab + '"]'); await page.waitForTimeout(350);
+      await page.click('[data-nav="' + tabBase + '"]'); await page.waitForTimeout(350);
+      if (sub) { await page.click('[data-gl-subtab="' + sub + '"]'); await page.waitForTimeout(250); }
     };
     where = tab; await open();
     if (shots) await page.screenshot({ path: path.join(shots, tab + '.png'), fullPage: true });
@@ -142,7 +146,7 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
   // chi tiết sự kiện: mở từng tab con và bấm thử mọi nút trong đó
   const openSk = async key => {
     await page.reload(); await page.waitForTimeout(350);
-    await page.click('[data-gl-section="sukien"]'); await page.waitForTimeout(350);
+    await page.click('[data-nav="sukien"]'); await page.waitForTimeout(350);
     await page.getByText('Chi tiết', { exact: false }).first().click(); await page.waitForTimeout(450);
     if (key) { await page.click('[data-sk-tab="' + key + '"]'); await page.waitForTimeout(350); }
   };

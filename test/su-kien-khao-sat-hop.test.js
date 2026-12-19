@@ -1,0 +1,20 @@
+'use strict';
+/* 7.3f4b — Sự Kiện › hộp Tạo/Sửa Khảo Sát: .sf-modal cỡ vừa dùng SfidesModal, nhãn thật, lỗi trong hộp, chống bấm đôi, giữ id/truy vấn cũ. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), dic = rd('src/renderer/js/i18n-tu-dien.js'), css = rd('src/renderer/css/components.css');
+const m = sk.slice(sk.indexOf('function openSurveyBuilderModal('), sk.indexOf('async function submitSurvey('));
+for (const k of ['skSurveyBuildModal', 'skSbTen', 'skSbQuestions', 'skSbAddQ', 'skSbSave']) assert(m.includes('id="' + k + '"') || m.includes("id = '" + k + "'"), 'giữ #' + k);
+for (const k of ['skSbQRow', 'skSbQText', 'skSbQType', 'skSbQOpts', 'skSbQRemove']) assert(m.includes(k), 'giữ .' + k);
+assert(/sf-modal__box sf-modal--md/.test(m) && /SfidesModal\.open\(/.test(m) && /role','dialog'/.test(m) && /aria-modal/.test(m), 'sf-modal cỡ vừa qua SfidesModal');
+assert(/data-sk-close/.test(m) && /form="skSbForm"/.test(m) && /data-qid/.test(m), 'giữ [data-sk-close], nút Lưu gắn form, data-qid');
+assert(/for="skSbTen"/.test(m) && /for="skSbQT/.test(m) && /for="skSbQY/.test(m) && /for="skSbQO/.test(m), 'mọi ô có nhãn thật (for/id)');
+assert(/aria-label="Xoá câu hỏi này"/.test(m) && /aria-label="Đóng"/.test(m), 'nút ✕ có aria-label');
+assert(/_saving/.test(m) && /aria-busy/.test(m) && /catch\(ex\)/.test(m) && /reopen\(\)/.test(m), 'chặn bấm đôi, bắt lỗi bất ngờ, bật lại nút');
+assert(/skSbErr/.test(m) && /skSbQErr/.test(m) && /aria-invalid/.test(m), 'lỗi chung + lỗi ô câu hỏi');
+for (const t of ["giao_ly_su_kien_khao_sat'", "giao_ly_su_kien_khao_sat_cau_hoi'", 'keptIds', 'toDelete', 'loai_su_kien: row.loai', 'created_by: myId()']) assert(m.includes(t), 'giữ truy vấn/đối chiếu: ' + t);
+assert(/getElementById\('skSurveyEdit'\)/.test(m) && /focus\(\)/.test(m), 'trả tiêu điểm về nút Sửa/Tạo');
+assert(!/modal fixed inset-0|rounded-md|bg-parish-|h-9 w-full|wireModalClose/.test(m), 'không còn class Tailwind cũ');
+assert(/7\.3f4b/.test(css) && /\.sk-sb__q\{/.test(css), 'có CSS mục 7.3f4b');
+assert(dic.includes("'Các lựa chọn':'Choices'") && dic.includes("Question $1"), 'từ điển có chữ mới');
+console.log('OK su-kien-khao-sat-hop');

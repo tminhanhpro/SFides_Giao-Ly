@@ -11,6 +11,16 @@ assert.strictEqual(a.mode, 'installed'); assert.strictEqual(a.dir, path.join(ins
 /* bản chạy ngay: electron-builder đặt PORTABLE_EXECUTABLE_DIR = thư mục chứa .exe (chương trình chạy từ thư mục tạm) */
 const usb = mk('USB'), b = DD.pick({ ...base, env: { PORTABLE_EXECUTABLE_DIR: usb }, execPath: path.join(tmp, 'Temp/x/SFides.exe') });
 assert.strictEqual(b.mode, 'portable'); assert.strictEqual(b.dir, path.join(usb, 'SFides-data'));
+/* 0.4 — chạy từ thư mục tạm (WinRAR/7-Zip/Explorer): lưu vào AppData + báo, không ghi vào thư mục tạm */
+for (const t of ['C:\\Users\\An\\AppData\\Local\\Temp\\Rar$EXa12345.678', 'C:\\Users\\An\\AppData\\Local\\Temp\\7zOA1B2C3D4', 'C:\\Users\\An\\AppData\\Local\\Temp\\Temp1_SFides.zip\\SFides', 'D:\\Rar$DIa123.45\\SFides', 'c:/users/an/appdata/local/temp/x']) {
+  const w = DD.pick({ ...base, env: { PORTABLE_EXECUTABLE_DIR: t }, execPath: 'C:\\x\\SFides.exe', canWrite: () => { throw new Error('không được ghi thử vào thư mục tạm'); } });
+  assert.strictEqual(w.mode, 'temp', t); assert.strictEqual(w.dir, base.defaultDir); assert.strictEqual(w.legacy, ''); assert(w.warning.includes('WinRAR') && w.warning.includes(base.defaultDir) && w.warning.includes(t), 'cảnh báo phải nêu nguyên nhân + nơi lưu');
+  assert.strictEqual(DD.migrate(w), '', 'chế độ tạm không chép dữ liệu');
+}
+assert.strictEqual(DD.pick({ ...base, env: {}, execPath: 'C:/Users/An/AppData/Local/Temp/Rar$EXa1.2/SFides.exe' }).mode, 'temp', 'bản cài chạy trong thư mục tạm');
+assert.strictEqual(DD.pick({ ...base, env: { TEMP: 'E:\\Tam' }, execPath: 'E:/Tam/a/SFides.exe' }).mode, 'temp', 'theo biến môi trường TEMP');
+assert.strictEqual(DD.pick({ ...base, env: { PORTABLE_EXECUTABLE_DIR: usb, TEMP: 'C:\\Users\\An\\AppData\\Local\\Temp' }, execPath: 'C:\\Users\\An\\AppData\\Local\\Temp\\1234\\SFides.exe' }).mode, 'portable', 'bản chạy ngay thật: .exe tạm nhưng thư mục chứa nó bình thường');
+for (const ok of ['D:\\SFides', 'E:\\Tai Lieu\\Temperature\\SFides', 'C:\\Users\\An\\Desktop\\SFides', 'C:\\Rarity\\SFides']) assert(!DD.isTemp(ok, {}, ''), 'không phải thư mục tạm: ' + ok);
 /* macOS, Linux, chạy khi phát triển: không đổi */
 for (const o of [{ platform: 'darwin' }, { platform: 'linux' }, { packaged: false }]) {
   const c = DD.pick({ ...base, ...o, execPath: path.join(inst, 'SFides.exe') }); assert.strictEqual(c.dir, base.defaultDir); assert.strictEqual(c.mode, 'mac');

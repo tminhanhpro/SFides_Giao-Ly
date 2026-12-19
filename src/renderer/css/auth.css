@@ -1,0 +1,52 @@
+/* SFides — auth.css (bước 3.4–3.6): khung chung cho màn đăng nhập / cài đặt lần đầu / khóa khôi phục.
+ * Hai nửa: "cửa vòm" thương hiệu (nền xanh giáo xứ) + phần biểu mẫu. Màu lấy từ tokens.css nên tự đổi sáng/tối. */
+.sf-auth{ position:fixed; inset:0; z-index:9999; display:flex; overflow-y:auto; padding:var(--sp-6); background:var(--bg); color:var(--text); }
+.sf-auth__tools{ position:absolute; top:var(--sp-3); right:var(--sp-3); }
+.sf-auth__card{ margin:auto; display:grid; grid-template-columns:320px minmax(0,1fr); width:100%; max-width:760px; overflow:hidden;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl); box-shadow:var(--shadow-3); }
+.sf-auth__brand{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--sp-5); padding:var(--sp-8) var(--sp-6); background:#1e3a8a; color:#fff; text-align:center; }
+/* logo có chữ màu xanh đậm → luôn đặt trên nền trắng, kể cả chế độ tối */
+.sf-auth__arch{ display:flex; flex-direction:column; align-items:center; width:200px; padding:var(--sp-8) var(--sp-4) var(--sp-5); background:#fff;
+  border-radius:100px 100px var(--radius-md) var(--radius-md); box-shadow:0 0 0 6px rgba(255,255,255,.14), 0 0 0 7px #d97706; }
+.sf-auth__arch img:first-child{ width:112px; height:112px; object-fit:contain; }
+.sf-auth__arch img:last-child{ width:100%; height:auto; margin-top:var(--sp-2); }
+.sf-auth__parish{ margin:0; font-family:'Lora', Georgia, serif; font-size:var(--fs-lg); font-weight:700; line-height:var(--lh-tight); overflow-wrap:anywhere; }
+.sf-auth__main{ display:flex; flex-direction:column; justify-content:center; gap:var(--sp-4); padding:var(--sp-10) var(--sp-8); min-width:0; }
+.sf-auth__title{ margin:0; font-size:var(--fs-xl); font-weight:var(--fw-bold); line-height:var(--lh-tight); color:var(--primary-text); }
+.sf-auth__lead{ margin:var(--sp-1) 0 0; font-size:var(--fs-sm); color:var(--text-muted); }
+.sf-auth__pw{ display:flex; gap:var(--sp-2); }
+.sf-auth__pw .sf-input{ flex:1; min-width:0; }
+.sf-auth__foot{ margin:0; padding-top:var(--sp-4); border-top:1px solid var(--border); font-size:var(--fs-xs); line-height:var(--lh-normal); color:var(--text-muted); }
+.sf-auth__link{ border:0; background:none; padding:0; font:inherit; font-weight:var(--fw-bold); color:var(--primary-text); text-decoration:underline; cursor:pointer; }
+.sf-auth__link:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+@media (max-width:720px){
+  .sf-auth__card{ grid-template-columns:minmax(0,1fr); max-width:440px; }
+  .sf-auth__brand{ padding:var(--sp-5); gap:var(--sp-4); }
+  .sf-auth__arch{ width:140px; padding-top:var(--sp-5); border-radius:70px 70px var(--radius-md) var(--radius-md); }
+  .sf-auth__arch img:first-child{ width:72px; height:72px; }
+  .sf-auth__main{ padding:var(--sp-6); }
+}
+
+/* 3.5 — cài đặt lần đầu: biểu mẫu dài, lưới 2 cột, phần thương hiệu giữ trong tầm nhìn khi cuộn */
+.sf-auth__card--wide{ max-width:980px; grid-template-columns:300px minmax(0,1fr); overflow:visible; }
+.sf-auth__card--wide > .sf-auth__brand{ justify-content:flex-start; border-radius:var(--radius-xl) 0 0 var(--radius-xl); }
+.sf-auth__card--wide .sf-auth__brandin{ position:sticky; top:var(--sp-8); display:flex; flex-direction:column; align-items:center; gap:var(--sp-5); }
+.sf-auth__group{ margin:0; padding:0; border:0; min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--sp-3) var(--sp-4); align-content:start; }
+.sf-auth__group legend{ float:left; grid-column:1/-1; width:100%; padding:0 0 var(--sp-2); border-bottom:1px solid var(--border); font-size:var(--fs-md); font-weight:var(--fw-bold); }
+.sf-auth__full{ grid-column:1/-1; }
+@media (max-width:720px){
+  .sf-auth__card--wide{ grid-template-columns:minmax(0,1fr); max-width:520px; }
+  .sf-auth__card--wide > .sf-auth__brand{ border-radius:var(--radius-xl) var(--radius-xl) 0 0; }
+  .sf-auth__card--wide .sf-auth__brandin{ position:static; }
+}
+@media (max-width:520px){ .sf-auth__group{ grid-template-columns:minmax(0,1fr); } }
+
+/* 3.6 — khóa khôi phục: dùng .sf-modal (2.5), nổi trên màn đăng nhập/cài đặt (z 9999) */
+.sf-modal.sf-auth-modal{ z-index:10050; }
+.sf-auth-modal form{ display:flex; flex-direction:column; min-height:0; flex:1 1 auto; }
+.sf-auth-modal .sf-modal__body{ display:flex; flex-direction:column; gap:var(--sp-3); }
+.sf-auth-modal .sf-modal__body > *{ flex:none; margin:0; }
+.sf-auth__key{ padding:var(--sp-5) var(--sp-4); border:1px dashed #d97706; border-radius:var(--radius-md); background:var(--accent-soft); color:var(--text);
+  font-family:ui-monospace, Consolas, monospace; font-size:var(--fs-lg); font-weight:var(--fw-bold); letter-spacing:.06em; text-align:center; overflow-wrap:anywhere; user-select:all; }
+.sf-auth__row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+.sf-auth__file{ height:auto; padding:var(--sp-2); }

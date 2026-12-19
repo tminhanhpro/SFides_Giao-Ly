@@ -1,0 +1,20 @@
+'use strict';
+/* 7.8c3 — Kiểm tra máy: bài 5 Lưu PDF dùng nút .sf-btn khóa khi đang tạo, thanh báo .sf-alert (xanh / đỏ), vòng quay; việc dở của hộp cũ không ghi vào hộp mới; bấm nhiều lần chỉ tạo 1 PDF; giữ id, data-*, hàm. */
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const s = rd('src/renderer/js/may-test.js'), css = rd('src/renderer/css/components.css');
+const I = require('../src/renderer/js/i18n.js'); vm.runInNewContext(rd('src/renderer/js/i18n-tu-dien.js'), { SfidesI18n: I });
+const pdf = s.slice(s.indexOf('/* ---------- 5. Lưu PDF'), s.indexOf('/* ---------- khung'));
+const op = s.slice(s.indexOf('function open()'), s.indexOf('window.SfidesDeviceTest ='));
+const body = op.slice(op.indexOf("data-body=\"pdf\""), op.indexOf('dragInit();'));
+assert(!/text-parish|bg-parish|border-parish|text-\[13px\]|\bBTN\b|\bBLUE\b/.test(s), 'may-test.js không còn lớp Tailwind cũ hay biến BTN / BLUE');
+assert(/data-pdf-go data-lock class="sf-btn sf-btn--primary">Lưu PDF mẫu/.test(body) && /class="dev__lead"/.test(body) && /class="dev__acts"/.test(body), 'nút Lưu PDF mẫu: .sf-btn chính, khóa được (data-lock)');
+assert(/var pdfBusy = -1/.test(pdf) && /pdfBusy === g\) return/.test(pdf) && /busy\('pdf', true\)/.test(pdf) && /busy\('pdf', false\)/.test(pdf) && /noteBusy\('pdf','Đang tạo PDF…'\)/.test(pdf), 'đang tạo: khóa nút, aria-busy, vòng quay; bấm nhiều lần chỉ chạy 1 lần');
+assert(/var g = gen/.test(pdf) && /live\(g\)\) note\('pdf', alertHtml\('success'/.test(pdf) && /live\(g\)\) noteMsg\('pdf','error','Không tạo được PDF: '/.test(pdf) && /mark\('pdf','fail',why\)/.test(pdf), 'kết quả ghi qua live(g); lỗi vẫn chấm Lỗi');
+assert(/noteMsg\('pdf','error','Thiếu hàm lưu PDF chứng nhận\.'\)/.test(pdf) && /<b data-no-i18n>giay-chung-nhan-….pdf<\/b>/.test(pdf) && /<b>ngang<\/b>/.test(pdf) && /<b>logo SFides<\/b>/.test(pdf), 'thiếu hàm: thanh đỏ; tên tệp data-no-i18n; chữ đậm ngang / logo giữ nguyên');
+for (const k of ['gxCertSavePdf', 'sampleCert', 'gxCertPage', 'img/logo.png', 'data-pdf-go', 'async function pdfTest(', 'GIẤY CHỨNG NHẬN (MẪU THỬ)']) assert(s.includes(k), 'giữ ' + k);
+const tail = css.slice(css.indexOf('7.8c3 Kiểm tra máy'));
+assert(/\[data-body="pdf"\] \.dev__acts/.test(tail) && !/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(tail), 'CSS 7.8c3 chỉ dùng token');
+for (const [k, v] of Object.entries({ 'Không tạo được PDF: Thiếu thư viện html2canvas.': 'Could not create the PDF: The html2canvas library is missing.', 'Không tạo được PDF: Hết bộ nhớ': 'Could not create the PDF: Hết bộ nhớ', 'Đang tạo PDF…': 'Creating PDF…', 'Thiếu hàm lưu PDF chứng nhận.': 'The certificate PDF function is missing.', 'Lưu PDF mẫu': 'Save sample PDF' })) assert(I.translate(k) === v, k + ' → ' + I.translate(k));
+assert(I.translate('Đã tạo PDF sau 840 ms. Chọn nơi lưu (nếu hộp thoại hiện ra), mở tệp') === 'PDF created in 840 ms. Choose where to save it (if a dialog appears), open the file', 'câu "Đã tạo PDF sau N ms"');
+console.log('OK may-test-pdf');

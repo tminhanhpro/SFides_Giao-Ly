@@ -1,0 +1,11 @@
+'use strict';
+const assert = require('assert'), I = require('../src/renderer/js/i18n.js');
+I.add({ 'Lưu':'Save', 'Tạo lớp':'New class' }, [[/^Thử lại sau (\d+) giây\.$/, 'Try again in $1 seconds.']]);
+assert.strictEqual(I.translate('Lưu'), 'Save');
+assert.strictEqual(I.translate('  Lưu\n'), '  Save\n');
+assert.strictEqual(I.translate('+ Tạo lớp'), '+ New class');
+assert.strictEqual(I.translate('Lưu'.normalize('NFD')), 'Save');
+assert.strictEqual(I.translate('Thử lại sau 30 giây.'), 'Try again in 30 seconds.');
+assert.strictEqual(I.translate('Lưu Văn An'), 'Lưu Văn An', 'tên người không bị dịch từng phần');
+assert.strictEqual(I.translate('constructor'), 'constructor');
+console.log('i18n: tất cả test đạt');

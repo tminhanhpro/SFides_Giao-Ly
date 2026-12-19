@@ -68,7 +68,13 @@
        'afterend' ngay sau glBtnCreateClass — cùng cha, không cần sửa injectBtn()). */
     var head = '<div class="mb-3 flex flex-wrap items-center justify-between gap-2">'+
       '<h3 class="flex items-center gap-2 text-[14px] font-bold text-parish-blue"><i data-lucide="layers" class="h-4 w-4"></i>Danh Sách Lớp Giáo Lý</h3>'+
-      '<div class="hidden flex-wrap items-center gap-2 md:flex">'+
+      /* [5.4] Menu "Thao tác" (từ md trở lên). 4 nút cũ (Tạo/Phân công/Sửa/Xóa lớp) vẫn được vẽ — giữ id và bộ xử lý — nhưng nằm trong vùng ẩn #glLegacyActions;
+         mục menu gọi .click() lên đúng nút cũ. glBtnEditClass vẫn do injectBtn() chèn vào vùng này (afterend glBtnCreateClass). */
+      ((bgl||act) ? '<div class="sf-actmenu">'+
+        '<button type="button" id="glActionsMenuBtn" class="sf-btn sf-btn--secondary" aria-haspopup="menu" aria-expanded="false" aria-controls="glActionsMenu">Thao tác <i data-lucide="chevron-down" class="h-4 w-4"></i></button>'+
+        '<div id="glActionsMenu" class="sf-menu" role="menu" aria-label="Thao tác" hidden></div>'+
+      '</div>' : '')+
+      '<div id="glLegacyActions" class="hidden" hidden>'+
         (bgl ? '<button type="button" id="glBtnCreateClass" class="bg-parish-green hover:opacity-90 text-white text-[12px] font-semibold px-3 py-2 rounded-md">+ Tạo Lớp Mới</button>' : '')+
         (act ? '<button type="button" id="glBtnAssignGLV" class="h-9 rounded-md border border-slate-800 dark:border-white px-3 text-[13px] font-semibold text-foreground">👥 Phân Công GLV</button>' : '')+
         (act ? '<button type="button" id="glBtnDeleteClass" class="h-9 rounded-md border border-slate-800 dark:border-white px-3 text-[13px] font-semibold text-parish-danger">🗑️ Xóa Lớp</button>' : '')+
@@ -82,12 +88,12 @@
 
     if(err){
       bar.innerHTML = head + '<p class="text-[13px] text-parish-danger">Lỗi tải danh sách lớp: '+esc(err.message||err)+'</p>';
-      bindHeadButtons(); ic(); return;
+      bindHeadButtons(); ic(); stHide(); return;
     }
     if(!rows || !rows.length){
       window.__glLop = null;
       bar.innerHTML = head + '<p class="text-[13px] text-muted-foreground">Chưa có lớp giáo lý nào.</p>';
-      bindHeadButtons(); ic(); window.renderGiaoLy(); return;
+      bindHeadButtons(); ic(); stHide(); window.renderGiaoLy(); return;
     }
 
     var saved = null; try{ saved = sessionStorage.getItem(SS_KEY); }catch(_){ }
@@ -105,9 +111,28 @@
       return '<button type="button" class="'+cls+'" data-gl-tab="'+esc(r.id)+'">'+esc(r.ten_lop||'(Không tên)')+'</button>';
     }).join('');
 
-    bar.innerHTML = head + '<div class="flex gap-2 overflow-x-auto pb-1">'+tabs+'</div>'+
-      '<p class="mt-2 text-[18px] text-muted-foreground">Lớp đang chọn: <span class="font-semibold text-foreground">'+esc(cur.ten_lop||'')+'</span>'+
+    /* [5.1] Chọn lớp bằng ô thả xuống. 4.8.6 → 5.1: các nút [data-gl-tab] cũ vẫn được vẽ (giữ id/data-*, bộ xử lý onclick bên dưới) nhưng ẩn;
+       ô chọn mới gọi .click() lên đúng nút cũ nên mọi logic đổi lớp giữ nguyên. Tên lớp là dữ liệu → data-no-i18n (tên nào trùng từ điển sẽ không bị dịch). */
+    var opts = rows.map(function(r){
+      var nm = r.ten_lop, on = String(r.id)===String(cur.id);
+      return '<option value="'+esc(r.id)+'"'+(on?' selected':'')+(nm?' data-no-i18n':'')+'>'+esc(nm||'(Không tên)')+'</option>';
+    }).join('');
+    bar.innerHTML = head +
+      '<div class="flex flex-wrap items-end gap-3">'+
+        '<div class="sf-field" style="min-width:240px;max-width:420px;flex:1 1 240px">'+
+          '<label class="sf-label" for="glClassSelect">Lớp Giáo Lý</label>'+
+          '<select id="glClassSelect" class="sf-select">'+opts+'</select>'+
+        '</div>'+
+      '</div>'+
+      '<div id="glTabsLegacy" class="hidden" hidden data-no-i18n>'+tabs+'</div>'+
+      '<p class="mt-2 text-[18px] text-muted-foreground">Lớp đang chọn: <span class="font-semibold text-foreground" data-no-i18n>'+esc(cur.ten_lop||'')+'</span>'+
       ((cur.nien_khoa||cur.nam_hoc)? ' — Năm học '+esc(cur.nien_khoa||cur.nam_hoc):'')+(cur.nganh? ' — '+esc(cur.nganh):'')+'</p>';
+
+    var sel = document.getElementById('glClassSelect');
+    if(sel) sel.onchange = function(){
+      var btn = bar.querySelector('[data-gl-tab="'+String(sel.value).replace(/"/g,'\\"')+'"]');
+      if(btn) btn.click();
+    };
 
     bar.querySelectorAll('[data-gl-tab]').forEach(function(b){
       b.onclick = function(){
@@ -122,6 +147,7 @@
     });
     bindHeadButtons(); ic();
     window.renderGiaoLy();
+    window.glStatsRefresh();
   }
 
   function bindHeadButtons(){
@@ -130,7 +156,53 @@
     var b2 = document.getElementById('glBtnDeleteClass'); if(b2) b2.onclick = openDeleteClass;
     var b3 = document.getElementById('glBtnAssignGLV');   if(b3) b3.onclick = openAssignGLV;
     var b4 = document.getElementById('glBtnActionsFab');  if(b4) b4.onclick = gxOpenGiaoLyActionSheet;
+    bindActionsMenu();
   }
+
+  /* ================= [5.4] MENU "THAO TÁC" =================
+     Mục menu được dựng lúc mở (để lấy cả nút Sửa Lớp do injectBtn() chèn sau, và chữ đã dịch) rồi gọi .click() lên nút cũ trong #glLegacyActions. */
+  var ACT_ITEMS = [['glBtnCreateClass','plus'], ['glBtnAssignGLV','users'], ['glBtnEditClass','pencil'], ['glBtnDeleteClass','trash-2']];
+  var _actDoc = false;
+  function actClose(back){
+    var m = document.getElementById('glActionsMenu'), b = document.getElementById('glActionsMenuBtn');
+    if(!m || m.hidden) return; m.hidden = true; if(b){ b.setAttribute('aria-expanded','false'); if(back) b.focus(); }
+  }
+  function actOpen(focusFirst){
+    var m = document.getElementById('glActionsMenu'), b = document.getElementById('glActionsMenuBtn'); if(!m || !b) return;
+    m.innerHTML = '';
+    ACT_ITEMS.forEach(function(row){
+      var old = document.getElementById(row[0]); if(!old) return;
+      var label = (old.textContent||'').replace(/\s+/g,' ').replace(/^[^\p{L}\p{N}]+/u,'').trim();
+      var it = document.createElement('button'); it.type = 'button'; it.setAttribute('role','menuitem'); it.setAttribute('data-gl-act', row[0]);
+      it.className = 'sf-menu__item' + (row[0]==='glBtnDeleteClass' ? ' sf-menu__item--danger' : '');
+      var i = document.createElement('i'); i.setAttribute('data-lucide', row[1]); it.appendChild(i);
+      var sp = document.createElement('span'); sp.textContent = label; it.appendChild(sp);
+      it.onclick = function(){ actClose(); old.click(); };
+      m.appendChild(it);
+    });
+    if(!m.children.length) return;
+    m.hidden = false; b.setAttribute('aria-expanded','true'); ic();
+    if(focusFirst){ var f = m.querySelector('.sf-menu__item'); if(f) f.focus(); }
+  }
+  function bindActionsMenu(){
+    var b = document.getElementById('glActionsMenuBtn'), m = document.getElementById('glActionsMenu'); if(!b || !m) return;
+    b.onclick = function(){ if(m.hidden) actOpen(false); else actClose(); };
+    b.onkeydown = function(e){ if(e.key==='ArrowDown'){ actOpen(true); e.preventDefault(); } };
+    m.onkeydown = function(e){
+      var list = Array.prototype.slice.call(m.querySelectorAll('.sf-menu__item')), i = list.indexOf(document.activeElement);
+      if(e.key==='Escape'){ actClose(true); e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ list[(i+1) % list.length].focus(); e.preventDefault(); }
+      else if(e.key==='ArrowUp'){ list[(i<=0 ? list.length : i) - 1].focus(); e.preventDefault(); }
+      else if(e.key==='Home'){ list[0].focus(); e.preventDefault(); }
+      else if(e.key==='End'){ list[list.length-1].focus(); e.preventDefault(); }
+      else if(e.key==='Tab'){ actClose(); }
+    };
+    if(!_actDoc){
+      _actDoc = true;
+      document.addEventListener('click', function(e){ var w = document.querySelector('#glTabsBar .sf-actmenu'); if(w && !w.contains(e.target)) actClose(); });
+    }
+  }
+
   /* [VÁ #16 — B3] Đọc lại 4 nút gốc (kể cả glBtnEditClass do injectBtn() vừa chèn ở trên) theo
      ĐÚNG thứ tự yêu cầu: Tạo lớp mới, Phân công GLV, Sửa lớp, Xoá lớp — không tự suy luận quyền
      lần 2 (R2), chỉ đọc xem nút gốc có tồn tại trong DOM hay không. */
@@ -169,6 +241,150 @@
     renderTabs(window.__glRows, res.error);
   }
   window.loadGiaoLyTabs = loadGiaoLyTabs;
+
+  /* ================= [5.2] 4 Ô THỐNG KÊ — số liệu thật của lớp đang chọn =================
+     Chỉ đọc dữ liệu (không ghi). Vùng #glStats nằm NGOÀI #glTabsBar nên không bị vẽ lại khi đổi lớp.
+     Chỉ hiện cho Ban Giáo Lý / Giáo Lý Viên (cùng nhóm thấy được Học Viên & Bảng Điểm). */
+  var _stSeq = 0, _stTimer = null, _stChan = null, _stChanLop = '', _stBase = null;
+  function stHide(){ var el = document.getElementById('glStats'); if(el){ el.classList.add('hidden'); el.innerHTML = ''; } }
+  function stTile(id, icon, tone, label, value, hint){
+    return '<div class="sf-stat sf-stat--'+tone+'" data-stat="'+id+'">'+
+      '<span class="sf-stat__icon" aria-hidden="true"><i data-lucide="'+icon+'" class="h-5 w-5"></i></span>'+
+      '<div class="sf-stat__body">'+
+        '<p class="sf-stat__label">'+label+'</p>'+
+        '<p class="sf-stat__value" data-no-i18n>'+value+'</p>'+
+        '<p class="sf-stat__hint">'+hint+'</p>'+
+      '</div></div>';
+  }
+  function stPaint(v){
+    var el = document.getElementById('glStats'); if(!el) return;
+    var g = window.glClassAvg ? window.glClassAvg() : null;
+    var gOk = g && _stBase && String(g.lop_id) === String(_stBase.lop_id);
+    var chuyen = '—', chuyenHint = 'Chưa có dữ liệu điểm danh';
+    if(v.att && v.att.total){
+      chuyen = Math.round(v.att.co * 100 / v.att.total) + '%';
+      chuyenHint = 'Qua ' + v.att.days + ' buổi điểm danh';
+    }
+    var diem = '…', diemHint = 'Đang tải…';
+    if(gOk){
+      if(g.n){ diem = (Math.round(g.avg * 10) / 10).toFixed(1); diemHint = g.n + '/' + g.total + ' học viên đã có điểm'; }
+      else { diem = '—'; diemHint = 'Chưa có điểm'; }
+    }
+    var bh = v.bh ? String(v.bh.n) : '—';
+    var bhHint = (v.bh && v.bh.n) ? (v.bh.last ? 'Gần nhất: ' + stVn(v.bh.last) : 'Chưa ghi ngày học') : 'Chưa có bài học';
+    el.innerHTML =
+      stTile('sisso', 'users', 'primary', 'Sĩ số', v.sisso == null ? '—' : String(v.sisso), 'Học viên trong lớp') +
+      stTile('chuyencan', 'calendar-check', 'success', 'Chuyên cần', chuyen, chuyenHint) +
+      stTile('diemtb', 'award', 'warning', 'Điểm TB cả năm', diem, diemHint) +
+      stTile('baihoc', 'book-open', 'info', 'Bài học', bh, bhHint);
+    el.classList.remove('hidden'); ic();
+  }
+  function stVn(iso){ var p = String(iso||'').slice(0,10).split('-'); return p.length === 3 ? (p[2]+'/'+p[1]+'/'+p[0]) : String(iso||''); }
+  async function stRefresh(){
+    var el = document.getElementById('glStats'); if(!el) return;
+    var lop = window.__glLop || null;
+    if(!lop || !(isBGL() || isGLV())){ stHide(); _stBase = null; return; }
+    var my = ++_stSeq, id = String(lop.id);
+    _stBase = { lop_id: id };
+    var v = { sisso: null, att: null, bh: null };
+    if(!el.querySelector('[data-stat]')) stPaint(v);
+    var s = sb(); if(!s){ stPaint(v); return; }
+    try{
+      var r1 = await s.from('giao_ly_hoc_vien').select('id', { count:'exact', head:true }).eq('lop_id', lop.id);
+      if(!r1.error) v.sisso = r1.count == null ? (r1.data||[]).length : r1.count;
+    }catch(_){ }
+    try{
+      var r2 = await s.from('giao_ly_diem_danh').select('hoc_vien_id,ngay_diem_danh,co_mat').eq('lop_id', lop.id).limit(5000);
+      if(!r2.error){
+        var days = {}, co = 0; (r2.data||[]).forEach(function(a){ var d = String(a.ngay_diem_danh||'').slice(0,10); if(d) days[d] = 1; if(a.co_mat) co++; });
+        v.att = { total: (r2.data||[]).length, co: co, days: Object.keys(days).length };
+      }
+    }catch(_){ }
+    try{
+      var r3 = await s.from('giao_ly_bai_hoc').select('id,ngay_hoc').eq('lop_id', lop.id).limit(2000);
+      if(!r3.error){
+        var last = ''; (r3.data||[]).forEach(function(b){ var d = String(b.ngay_hoc||'').slice(0,10); if(d && d > last) last = d; });
+        v.bh = { n: (r3.data||[]).length, last: last };
+      }
+    }catch(_){ }
+    if(my !== _stSeq || String((window.__glLop||{}).id) !== id) return; /* đã đổi lớp trong lúc tải */
+    _stBase = { lop_id: id, v: v };
+    stPaint(v);
+  }
+  function stSoon(){ clearTimeout(_stTimer); _stTimer = setTimeout(stRefresh, 250); }
+  function stSubscribe(){
+    var s = sb(), lop = window.__glLop || null; if(!s) return;
+    var id = lop ? String(lop.id) : '';
+    if(_stChanLop === id && _stChan) return;
+    if(_stChan){ try{ s.removeChannel(_stChan); }catch(_){ } _stChan = null; }
+    _stChanLop = id; if(!id) return;
+    try{
+      _stChan = s.channel('gl_thong_ke_'+id)
+        .on('postgres_changes', { event:'*', schema:'public', table:'giao_ly_diem_danh', filter:'lop_id=eq.'+id }, stSoon)
+        .on('postgres_changes', { event:'*', schema:'public', table:'giao_ly_bai_hoc', filter:'lop_id=eq.'+id }, stSoon)
+        .on('postgres_changes', { event:'*', schema:'public', table:'giao_ly_hoc_vien', filter:'lop_id=eq.'+id }, stSoon)
+        .subscribe();
+    }catch(e){ console.warn('[GL-TK] realtime', e); }
+  }
+  window.glStatsRefresh = function(){ stSubscribe(); return stRefresh(); };
+  /* điểm TB do 09-bang-diem.js nạp xong mới có → chỉ vẽ lại phần đã có, không truy vấn lại */
+  document.addEventListener('gl:grades-loaded', function(ev){
+    var lop = window.__glLop || null; if(!lop || !_stBase || !_stBase.v) return;
+    if(ev && ev.detail && String(ev.detail.lop_id) !== String(lop.id)) return;
+    stPaint(_stBase.v);
+  });
+  document.addEventListener('gx:students-changed', stSoon);
+
+  /* ================= [5.3] 6 THẺ CŨ → TAB CON =================
+     Chỉ BẬT/TẮT HIỂN THỊ: 6 thẻ giữ nguyên id, nội dung và bộ xử lý. Thẻ không đang chọn được thêm class .sf-subtab-off (display:none);
+     KHÔNG dùng class "hidden" vì các module quyền (Học Viên, Bảng Điểm, Khảo Thí…) tự thêm/bỏ "hidden" — nút tab nào có thẻ đang "hidden" (không đủ quyền) thì ẩn theo. */
+  var SUBTABS = [
+    ['attendance','glAttendanceArea','Điểm Danh','clipboard-check'], ['lesson','glLessonCard','Bài Học','book-open'],
+    ['student','glStudentCard','Học Viên','users'], ['grade','glGradeCard','Bảng Điểm','award'],
+    ['exam','glExamCard','Khảo Thí','file-text'], ['schedule','glScheduleCard','Lịch Học','calendar']
+  ];
+  var SS_SUB = 'gx_gl_active_subtab', _subKey = null, _subObs = null;
+  function subAvail(row){ var el = document.getElementById(row[1]); return !!el && !el.classList.contains('hidden'); }
+  function subSync(){
+    var bar = document.getElementById('glSubTabs'); if(!bar) return;
+    var avail = SUBTABS.filter(subAvail);
+    if(!_subKey){ try{ _subKey = sessionStorage.getItem(SS_SUB); }catch(_){ } }
+    if(!avail.some(function(r){ return r[0] === _subKey; })) _subKey = avail.length ? avail[0][0] : null;
+    SUBTABS.forEach(function(r){
+      var el = document.getElementById(r[1]), btn = bar.querySelector('[data-gl-subtab="'+r[0]+'"]'), on = r[0] === _subKey;
+      if(el) el.classList.toggle('sf-subtab-off', !on);
+      if(btn){ btn.hidden = !subAvail(r); btn.setAttribute('aria-selected', on ? 'true' : 'false'); btn.tabIndex = on ? 0 : -1; btn.classList.toggle('is-active', on); }
+    });
+    bar.classList.toggle('hidden', !avail.length);
+  }
+  window.glOpenSubtab = function(key){
+    if(!SUBTABS.some(function(r){ return r[0] === key; })) return false;
+    _subKey = key; try{ sessionStorage.setItem(SS_SUB, key); }catch(_){ }
+    subSync(); return true;
+  };
+  function subBuild(){
+    var bar = document.getElementById('glSubTabs'); if(!bar || bar.getAttribute('data-built')) return;
+    bar.setAttribute('data-built', '1');
+    bar.innerHTML = SUBTABS.map(function(r){
+      return '<button type="button" role="tab" class="sf-tab" data-gl-subtab="'+r[0]+'" aria-controls="'+r[1]+'" aria-selected="false"><i data-lucide="'+r[3]+'" class="h-4 w-4"></i><span>'+r[2]+'</span></button>';
+    }).join('');
+    bar.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-gl-subtab]'); if(b) window.glOpenSubtab(b.getAttribute('data-gl-subtab')); });
+    bar.addEventListener('keydown', function(e){
+      var k = e.key; if(k !== 'ArrowLeft' && k !== 'ArrowRight' && k !== 'Home' && k !== 'End') return;
+      var list = SUBTABS.filter(subAvail); if(!list.length) return;
+      var i = list.map(function(r){ return r[0]; }).indexOf(_subKey);
+      i = k === 'Home' ? 0 : k === 'End' ? list.length-1 : (i + (k === 'ArrowRight' ? 1 : -1) + list.length) % list.length;
+      window.glOpenSubtab(list[i][0]);
+      var nb = bar.querySelector('[data-gl-subtab="'+list[i][0]+'"]'); if(nb) nb.focus(); e.preventDefault();
+    });
+    ic();
+    if(window.MutationObserver && !_subObs){
+      _subObs = new MutationObserver(function(){ subSync(); });
+      SUBTABS.forEach(function(r){ var el = document.getElementById(r[1]); if(el) _subObs.observe(el, { attributes:true, attributeFilter:['class'] }); });
+    }
+    subSync();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', subBuild); else subBuild();
 
   /* ================= Modal host (tạo mới, không đụng UI cũ) ================= */
   function ensureHost(id, html){

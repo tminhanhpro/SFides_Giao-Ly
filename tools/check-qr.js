@@ -18,7 +18,7 @@ const path=require('path'), {chromium}=require('playwright');
   await p.reload(); await wait();
   const DD=()=>p.evaluate(()=>SFIDES.db.table('giao_ly_diem_danh').map(x=>[x.hoc_vien_id,x.co_mat]));
   const code=(i)=>p.evaluate(async i=>(await SFIDES.db.client.rpc('gl_sign_checkin_code',{p_hoc_vien_id:SFIDES.db.table('giao_ly_hoc_vien')[i].id})).data,i);
-  await p.click('[data-gl-section="lop"]'); await wait(); await p.getByText('Lớp 1').first().click(); await wait(1500);
+  await p.click('[data-nav="lop"]'); await wait(); await p.selectOption('#glClassSelect',{label:'Lớp 1'}); await wait(1500);
   await step('quét bằng camera',async()=>{
     const c=await code(0); console.log('  mã:',String(c).slice(0,12)+'…');
     await p.evaluate(c=>{ const d=document.createElement('div'); new QRCode(d,{text:c,width:300,height:300,correctLevel:QRCode.CorrectLevel.M}); window.__qr=d.querySelector('canvas'); },c);

@@ -13,7 +13,7 @@ const path=require('path'), fs=require('fs'), os=require('os'), {chromium}=requi
   await p.goto('file://'+path.join(__dirname,'../src/renderer/index.html'));
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]');
-  await p.click('#sfSyncBtn'); await p.click('#sfSync [data-now]');
+  await p.click('[data-nav="dongbo"]'); await p.click('#sfSync [data-now]');
   await p.waitForSelector('#sfSync [data-go]');
   console.log('Xem trước có lớp máy B:', /Lớp máy B/.test(await p.innerText('#sfSync')));
   await p.click('#sfSync [data-go]');

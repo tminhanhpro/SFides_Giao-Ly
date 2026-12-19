@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFides — trang mẫu thành phần</title>
+<!-- Trang mẫu thành phần (bước 2.7 hoàn thiện): mở thẳng bằng trình duyệt; cần đã chạy `npm run vendor`. Mỗi bước 2.x thêm một mục. -->
+<link rel="stylesheet" href="../../src/renderer/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="../../src/renderer/vendor/tailwind.css">
+<link rel="stylesheet" href="../../src/renderer/css/tokens.css">
+<link rel="stylesheet" href="../../src/renderer/css/goc.css">
+<link rel="stylesheet" href="../../src/renderer/css/dark-fix.css">
+<link rel="stylesheet" href="../../src/renderer/css/components.css">
+<style>
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:Inter,system-ui,sans-serif; }
+  main{ max-width:960px; margin:0 auto; padding:var(--sp-6) var(--sp-4) var(--sp-10); }
+  h1{ font-size:var(--fs-xl); margin:0 0 var(--sp-2); } h2{ font-size:var(--fs-lg); margin:var(--sp-8) 0 var(--sp-3); }
+  p.note{ color:var(--text-muted); font-size:var(--fs-sm); margin:0 0 var(--sp-3); }
+  .row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-3); margin-bottom:var(--sp-3); }
+  .card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:var(--sp-4); box-shadow:var(--shadow-1); }
+  .row .sf-btn--block{ width:auto; flex:1; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:var(--sp-4); }
+  .toc{ display:flex; flex-wrap:wrap; gap:var(--sp-2); margin:0 0 var(--sp-4); padding:0; list-style:none; }
+  .toc a{ display:inline-block; padding:var(--sp-1) var(--sp-3); font-size:var(--fs-sm); color:var(--primary-text); text-decoration:none; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-full); }
+  .toc a:hover{ background:var(--primary-soft); }
+  /* ?tinh = chế độ tĩnh để chụp ảnh so sánh: tắt mọi chuyển động, ẩn con trỏ nhập, ẩn nút demo thao tác. */
+  html.mau-tinh *, html.mau-tinh *::before, html.mau-tinh *::after{ animation:none !important; transition:none !important; caret-color:transparent !important; }
+  html.mau-tinh .sf-toast__bar{ display:none; } html.mau-tinh .mau-demo{ display:none; }
+  .lbl{ width:88px; font-size:var(--fs-xs); color:var(--text-muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <h1>Thành phần dùng chung</h1>
+    <button type="button" id="mauTheme" class="sf-btn sf-btn--secondary">🌙 Sáng / Tối</button>
+  </div>
+  <p class="note">Trang này chỉ để xem và so ảnh; app thật dùng các thành phần ở bước 3 trở đi. Thêm <code>?tinh</code> vào địa chỉ để chụp ảnh (tắt chuyển động), <code>?toi</code> / <code>?sang</code> để ép chế độ.</p>
+  <nav aria-label="Các nhóm thành phần"><ul class="toc"><li><a href="#mau-nut">2.1 Nút</a></li><li><a href="#mau-nhap">2.2 Ô nhập</a></li><li><a href="#mau-the">2.3 Thẻ, bảng, huy hiệu</a></li><li><a href="#mau-toast">2.4 Toast</a></li><li><a href="#mau-hop-thoai">2.5 Hộp thoại</a></li><li><a href="#mau-trang-thai">2.6 Trạng thái</a></li></ul></nav>
+
+  <h2 id="mau-nut">2.1 Nút</h2>
+  <div class="card">
+    <div class="row"><span class="lbl">Chính</span><button class="sf-btn sf-btn--primary">Lưu</button><button class="sf-btn sf-btn--primary" disabled>Không bấm được</button><button class="sf-btn sf-btn--primary is-loading">Đang lưu</button></div>
+    <div class="row"><span class="lbl">Phụ</span><button class="sf-btn sf-btn--secondary">Hủy</button><button class="sf-btn sf-btn--secondary" disabled>Không bấm được</button><button class="sf-btn sf-btn--secondary is-loading">Đang tải</button></div>
+    <div class="row"><span class="lbl">Nguy hiểm</span><button class="sf-btn sf-btn--danger">Xóa lớp</button><button class="sf-btn sf-btn--danger-soft">Xóa</button><button class="sf-btn sf-btn--danger" disabled>Không bấm được</button><button class="sf-btn sf-btn--danger is-loading">Đang xóa</button></div>
+    <div class="row"><span class="lbl">Chữ</span><button class="sf-btn sf-btn--ghost">Xem lịch sử</button><button class="sf-btn sf-btn--ghost" disabled>Không bấm được</button></div>
+    <div class="row"><span class="lbl">Chỉ icon</span><button class="sf-btn sf-btn--secondary sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button><button class="sf-btn sf-btn--secondary sf-btn--icon" aria-label="Sửa">✏️</button><button class="sf-btn sf-btn--primary sf-btn--icon sf-btn--lg" aria-label="Thêm">＋</button><button class="sf-btn sf-btn--danger-soft sf-btn--icon" aria-label="Xóa">🗑</button></div>
+    <div class="row"><span class="lbl">Cỡ</span><button class="sf-btn sf-btn--primary sf-btn--sm">Nhỏ 28</button><button class="sf-btn sf-btn--primary">Vừa 36</button><button class="sf-btn sf-btn--primary sf-btn--lg">Lớn 44</button></div>
+    <div class="row"><span class="lbl">Rộng</span><button class="sf-btn sf-btn--primary sf-btn--block">Đăng nhập</button></div>
+    <div class="row"><span class="lbl">Menu thao tác</span><div class="sf-actmenu"><button class="sf-btn sf-btn--secondary" aria-haspopup="menu" aria-expanded="false">Thao tác ▾</button></div><div class="sf-actmenu"><button class="sf-btn sf-btn--secondary" aria-haspopup="menu" aria-expanded="true">Đang mở ▾</button></div></div>
+  </div>
+
+  <h2 id="mau-nhap">2.2 Ô nhập, ô chọn, ô tick, báo lỗi</h2>
+  <div class="card">
+    <div class="grid2">
+      <div class="sf-field"><label class="sf-label sf-label--req" for="m1">Họ và tên</label><input id="m1" class="sf-input" placeholder="Nguyễn Văn A" value=""><p class="sf-field__hint">Ghi đúng như giấy khai sinh.</p></div>
+      <div class="sf-field"><label class="sf-label sf-label--req" for="m2">Số điện thoại</label><input id="m2" class="sf-input" aria-invalid="true" aria-describedby="m2e" value="09xx"><p id="m2e" class="sf-field__error" role="alert">Số điện thoại phải đủ 10 chữ số.</p></div>
+      <div class="sf-field"><label class="sf-label" for="m3">Lớp</label><select id="m3" class="sf-select"><option>Rước Lễ 1</option><option>Thêm Sức 2</option></select></div>
+      <div class="sf-field"><label class="sf-label" for="m4">Mã học viên</label><input id="m4" class="sf-input" value="HV-0001" disabled><p class="sf-field__hint">Tự cấp, không sửa được.</p></div>
+      <div class="sf-field"><label class="sf-label" for="m5">Cỡ nhỏ (bộ lọc)</label><input id="m5" class="sf-input sf-input--sm" placeholder="Tìm học viên…"></div>
+      <div class="sf-field"><label class="sf-label" for="m6">Cỡ lớn</label><select id="m6" class="sf-select sf-select--lg"><option>Tất cả</option></select></div>
+      <div class="sf-field"><label class="sf-label" for="m8">Cỡ nhỏ (chọn)</label><select id="m8" class="sf-select sf-select--sm"><option>Tất cả lớp</option></select></div>
+      <div class="sf-field"><label class="sf-label" for="m9">Cỡ lớn (ô nhập)</label><input id="m9" class="sf-input sf-input--lg" placeholder="Tìm kiếm…"></div>
+      <div class="sf-field"><label class="sf-label" for="m10">Lỗi bằng class</label><input id="m10" class="sf-input is-invalid" value="abc"><p class="sf-field__error">Giá trị không hợp lệ.</p></div>
+      <div class="sf-field" style="grid-column:1/-1"><label class="sf-label" for="m7">Ghi chú</label><textarea id="m7" class="sf-textarea" placeholder="Ghi chú thêm…"></textarea></div>
+    </div>
+    <div class="row" style="align-items:flex-start;gap:var(--sp-8);margin-top:var(--sp-4)">
+      <fieldset class="sf-check-group"><legend class="sf-label" style="margin-bottom:var(--sp-2)">Ô tick</legend>
+        <label class="sf-check"><input type="checkbox" class="sf-check__input"><span>Chưa chọn</span></label>
+        <label class="sf-check"><input type="checkbox" class="sf-check__input" checked><span>Đã chọn</span></label>
+        <label class="sf-check"><input type="checkbox" class="sf-check__input" id="mInd"><span>Chọn một phần</span></label>
+        <label class="sf-check"><input type="checkbox" class="sf-check__input" disabled><span>Không bấm được</span></label>
+        <label class="sf-check"><input type="checkbox" class="sf-check__input" aria-invalid="true"><span>Bắt buộc phải tick</span></label>
+      </fieldset>
+      <fieldset class="sf-check-group"><legend class="sf-label" style="margin-bottom:var(--sp-2)">Radio</legend>
+        <label class="sf-check"><input type="radio" name="g" class="sf-check__input" checked><span>Nam</span></label>
+        <label class="sf-check"><input type="radio" name="g" class="sf-check__input"><span>Nữ</span></label>
+        <label class="sf-check"><input type="radio" name="g" class="sf-check__input" disabled><span>Không bấm được</span></label>
+      </fieldset>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sf-filterbar" role="search" aria-label="Lọc học viên">
+      <div class="sf-field"><label class="sf-label" for="mau-fb-q">Tìm học viên</label><input id="mau-fb-q" type="search" class="sf-input" placeholder="Tìm theo tên, tên Thánh, hộ gia đình…"></div>
+      <div class="sf-field"><label class="sf-label" for="mau-fb-z">Giáo Khu</label><select id="mau-fb-z" class="sf-select"><option>Tất cả giáo khu</option><option>Khu 1</option></select></div>
+      <div class="sf-field"><label class="sf-label" for="mau-fb-g">Tổ</label><select id="mau-fb-g" class="sf-select"><option>Tất cả tổ</option><option>Tổ 2</option></select></div>
+      <button type="button" class="sf-btn sf-btn--ghost">Xóa lọc</button>
+    </div>
+  </div>
+
+  <h2 id="mau-the">2.3 Thẻ, bảng, huy hiệu</h2>
+  <div class="grid2" style="margin-bottom:var(--sp-4)">
+    <section class="sf-card"><header class="sf-card__header"><h3 class="sf-card__title">Thẻ thường</h3><div class="sf-card__actions"><span class="sf-badge sf-badge--success sf-badge--dot">Đang học</span></div></header><div class="sf-card__body">Lớp Rước Lễ 1 — 32 học viên, học Chủ nhật 8:00.</div><footer class="sf-card__footer"><button class="sf-btn sf-btn--secondary sf-btn--sm">Hủy</button><button class="sf-btn sf-btn--primary sf-btn--sm">Mở lớp</button></footer></section>
+    <section class="sf-card sf-card--flat"><header class="sf-card__header"><h3 class="sf-card__title">Thẻ phẳng (không bóng)</h3></header><div class="sf-card__body">Dùng khi thẻ nằm trong thẻ khác hoặc trên nền đã nhiều lớp.</div></section>
+    <section class="sf-card sf-card--interactive sf-card--selected" tabindex="0"><header class="sf-card__header"><h3 class="sf-card__title">Thẻ bấm được (đang chọn)</h3></header><div class="sf-card__body">Rê chuột hoặc dùng phím Tab để thấy hiệu ứng nổi và viền focus.</div></section>
+  </div>
+  <div class="sf-tabs" role="tablist" aria-label="Mẫu tab con"><button type="button" role="tab" class="sf-tab is-active" aria-selected="true">Điểm Danh</button><button type="button" role="tab" class="sf-tab" aria-selected="false">Bài Học</button><button type="button" role="tab" class="sf-tab" aria-selected="false">Học Viên</button></div>
+  <p class="sf-subtab-off">Vùng nội dung của tab không được chọn (ẩn).</p>
+  <div class="sf-stats">
+    <div class="sf-stat sf-stat--primary"><span class="sf-stat__icon" aria-hidden="true">👥</span><div class="sf-stat__body"><p class="sf-stat__label">Sĩ số</p><p class="sf-stat__value">32</p><p class="sf-stat__hint">Học viên trong lớp</p></div></div>
+    <div class="sf-stat sf-stat--success"><span class="sf-stat__icon" aria-hidden="true">✔</span><div class="sf-stat__body"><p class="sf-stat__label">Chuyên cần</p><p class="sf-stat__value">92%</p><p class="sf-stat__hint">Qua 12 buổi điểm danh</p></div></div>
+    <div class="sf-stat sf-stat--warning"><span class="sf-stat__icon" aria-hidden="true">★</span><div class="sf-stat__body"><p class="sf-stat__label">Điểm TB cả năm</p><p class="sf-stat__value">7.4</p><p class="sf-stat__hint">30/32 học viên đã có điểm</p></div></div>
+    <div class="sf-stat sf-stat--info"><span class="sf-stat__icon" aria-hidden="true">📖</span><div class="sf-stat__body"><p class="sf-stat__label">Bài học</p><p class="sf-stat__value">18</p><p class="sf-stat__hint">Gần nhất: 14/12/2026</p></div></div>
+    <div class="sf-stat sf-stat--danger"><span class="sf-stat__icon" aria-hidden="true">📉</span><div class="sf-stat__body"><p class="sf-stat__label">Tổng chi</p><p class="sf-stat__value">700.000đ</p></div></div>
+  </div>
+  <div class="card" style="margin-bottom:var(--sp-4)"><div class="row" style="margin:0"><span class="lbl">Huy hiệu</span>
+    <span class="sf-badge sf-badge--neutral">Nháp</span><span class="sf-badge sf-badge--primary">Mới</span><span class="sf-badge sf-badge--success">Đã nộp</span><span class="sf-badge sf-badge--warning">Sắp hạn</span><span class="sf-badge sf-badge--danger">Vắng</span><span class="sf-badge sf-badge--info">Thông tin</span><span class="sf-badge sf-badge--accent">Nổi bật</span></div>
+    <div class="row" style="margin:var(--sp-3) 0 0"><span class="lbl">Chấm / đặc / nhỏ</span>
+    <span class="sf-badge sf-badge--success sf-badge--dot">Có mặt</span><span class="sf-badge sf-badge--danger sf-badge--dot">Vắng</span><span class="sf-badge sf-badge--primary sf-badge--solid">Đã khóa</span><span class="sf-badge sf-badge--danger sf-badge--solid sf-badge--dot">Quá hạn</span><span class="sf-badge sf-badge--info sf-badge--sm">Nhỏ</span></div></div>
+  <section class="sf-card sf-card--flush"><header class="sf-card__header"><h3 class="sf-card__title">Bảng học viên (xen màu, đầu bảng cố định, hàng bấm được)</h3></header>
+  <div class="sf-card__body"><div class="sf-table-wrap" style="--sf-table-h:240px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--clickable"><thead><tr><th>STT</th><th>Họ và tên</th><th>Lớp</th><th class="sf-num">Điểm TB</th><th>Trạng thái</th><th class="sf-actions">Thao tác</th></tr></thead><tbody>
+    <tr><td>1</td><td>Nguyễn Văn An</td><td>Rước Lễ 1</td><td class="sf-num">8,5</td><td><span class="sf-badge sf-badge--success sf-badge--dot">Đang học</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr class="is-selected"><td>2</td><td>Trần Thị Bình</td><td>Rước Lễ 1</td><td class="sf-num">7,0</td><td><span class="sf-badge sf-badge--warning sf-badge--dot">Thiếu giấy tờ</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr><td>3</td><td>Lê Minh Châu</td><td>Thêm Sức 2</td><td class="sf-num">9,25</td><td><span class="sf-badge sf-badge--primary sf-badge--dot">Mới</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr><td>4</td><td>Phạm Quốc Dũng</td><td>Thêm Sức 2</td><td class="sf-num">5,5</td><td><span class="sf-badge sf-badge--danger sf-badge--dot">Nghỉ nhiều</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr><td>5</td><td>Võ Thị Em</td><td>Rước Lễ 1</td><td class="sf-num">8,0</td><td><span class="sf-badge sf-badge--neutral sf-badge--dot">Bảo lưu</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr><td>6</td><td>Đặng Gia Huy</td><td>Rước Lễ 1</td><td class="sf-num">6,75</td><td><span class="sf-badge sf-badge--success sf-badge--dot">Đang học</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+    <tr><td>7</td><td>Hoàng Thu Hà</td><td>Thêm Sức 2</td><td class="sf-num">9,0</td><td><span class="sf-badge sf-badge--success sf-badge--dot">Đang học</span></td><td class="sf-actions"><button class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Sửa">✏️</button></td></tr>
+  </tbody></table></div></div></section>
+  <div class="sf-table-wrap" style="margin-top:var(--sp-4)"><table class="sf-table sf-table--compact sf-table--striped"><thead><tr><th>Bảng gọn</th><th class="sf-num">Có mặt</th><th class="sf-num">Vắng</th></tr></thead><tbody><tr><td>Chủ nhật 1</td><td class="sf-num">30</td><td class="sf-num">2</td></tr><tr><td>Chủ nhật 2</td><td class="sf-num">28</td><td class="sf-num">4</td></tr><tr><td>Chủ nhật 3</td><td class="sf-num">31</td><td class="sf-num">1</td></tr></tbody></table></div>
+
+  <h2 id="mau-toast">2.4 Toast</h2>
+  <div class="card">
+    <div style="display:flex;flex-direction:column;gap:var(--sp-3);max-width:380px">
+      <div class="sf-toast sf-toast--success" role="status"><span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Đã lưu học viên Nguyễn Văn An.</p><button class="sf-toast__close" aria-label="Đóng">✕</button></div>
+      <div class="sf-toast sf-toast--info" role="status"><span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Đang đồng bộ 12 thay đổi.</p><button class="sf-toast__close" aria-label="Đóng">✕</button></div>
+      <div class="sf-toast sf-toast--warning" role="status"><span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Lớp đã đủ 40 học viên.</p><button class="sf-toast__close" aria-label="Đóng">✕</button></div>
+      <div class="sf-toast sf-toast--error" role="alert"><span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Không xuất được file: ổ đĩa đầy.</p><button class="sf-toast__action">Thử lại</button><button class="sf-toast__close" aria-label="Đóng">✕</button></div>
+    </div>
+    <div class="row mau-demo" style="margin:var(--sp-4) 0 0"><button type="button" id="mauToastBtn" class="sf-btn sf-btn--secondary">Hiện toast thật (3 giây)</button></div>
+  </div>
+  <div class="sf-toast-region" id="mauToastRegion" aria-live="polite"></div>
+
+  <h2 id="mau-hop-thoai">2.5 Hộp thoại</h2>
+  <p class="note">Khung bên dưới là hộp thoại xem thử (nền mờ giới hạn trong khung). Nội dung dài tự cuộn; tiêu đề và nút ở đáy luôn cố định.</p>
+  <div class="card" style="position:relative;height:560px;overflow:hidden;padding:0">
+    <div style="padding:var(--sp-4)"><p>Nội dung phía sau hộp thoại — bị làm mờ.</p><p>Danh sách học viên, bảng điểm…</p></div>
+    <div class="sf-modal sf-modal--inline is-open">
+      <div class="sf-modal__box sf-modal--lg" role="dialog" aria-modal="true" aria-labelledby="mdT1">
+        <header class="sf-modal__header"><h2 id="mdT1" class="sf-modal__title">Hồ sơ học viên</h2><button type="button" class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>
+        <div class="sf-modal__body">
+          <section class="sf-form-section" aria-labelledby="mdG1"><h3 class="sf-form-section__title" id="mdG1">Học viên</h3>
+            <div class="sf-form-grid">
+              <div class="sf-field"><label class="sf-label sf-label--req" for="md1">Họ và tên</label><input id="md1" class="sf-input" aria-invalid="true" aria-describedby="md1e" value=""><p class="sf-field__error" id="md1e" role="alert">Vui lòng nhập họ và tên.</p></div>
+              <div class="sf-field"><label class="sf-label" for="md2">Lớp</label><select id="md2" class="sf-select"><option>Rước Lễ 1</option></select></div>
+              <div class="sf-field sf-field--wide"><label class="sf-label" for="md3">Ghi chú</label><textarea id="md3" class="sf-textarea">Dòng 1</textarea></div>
+            </div>
+          </section>
+          <section class="sf-form-section" aria-labelledby="mdG2"><h3 class="sf-form-section__title" id="mdG2">Gia đình</h3>
+            <div class="sf-form-grid">
+              <div class="sf-field"><label class="sf-label" for="md4">Họ tên cha</label><input id="md4" class="sf-input" value="Nguyễn Văn Ba"></div>
+              <div class="sf-field"><label class="sf-label" for="md5">Họ tên mẹ</label><input id="md5" class="sf-input" value="Trần Thị Mai"></div>
+              <div class="sf-field"><label class="sf-label" for="md6">Điện thoại cha</label><input id="md6" class="sf-input" value="0901 234 567"></div>
+              <div class="sf-field"><label class="sf-label" for="md7">Điện thoại mẹ</label><input id="md7" class="sf-input" value="0902 345 678"></div>
+            </div>
+          </section>
+        </div>
+        <footer class="sf-modal__footer sf-modal__footer--split"><button type="button" class="sf-btn sf-btn--ghost">Xem lịch sử</button><span style="display:flex;gap:var(--sp-2)"><button type="button" class="sf-btn sf-btn--secondary">Hủy</button><button type="button" class="sf-btn sf-btn--primary">Lưu</button></span></footer>
+      </div>
+    </div>
+  </div>
+  <div class="row mau-demo" style="margin-top:var(--sp-3)"><button type="button" id="mauModalBtn" class="sf-btn sf-btn--secondary">Mở hộp thoại thật</button><button type="button" id="mauModalDangerBtn" class="sf-btn sf-btn--danger-soft">Mở hộp thoại xóa</button><button type="button" class="sf-btn sf-btn--secondary" data-mau-size="sf-modal--md">Cỡ vừa (560)</button><button type="button" class="sf-btn sf-btn--secondary" data-mau-size="sf-modal--lg">Cỡ lớn (800)</button><button type="button" class="sf-btn sf-btn--secondary" data-mau-size="sf-modal--xl">Cỡ rất lớn (1040)</button></div>
+  <section class="sf-card" style="margin-top:var(--sp-4);max-width:420px"><header class="sf-card__header"><h3 class="sf-card__title">Hộp quét QR (cỡ nhỏ): khung camera, trạng thái, nhật ký</h3></header>
+    <div class="sf-card__body">
+      <div class="sf-qr__view"></div>
+      <p class="sf-qr__status">Đưa mã QR trên thẻ học viên vào giữa khung hình…</p>
+      <div class="sf-qr__log" role="log"><div class="sf-qr__item sf-qr__item--ok">✓ Đã điểm danh: Nguyễn Văn A</div><div class="sf-qr__item sf-qr__item--err">✕ Mã QR không hợp lệ hoặc không phải thẻ đã in từ hệ thống</div></div>
+    </div></section>
+  <section class="sf-card" style="margin-top:var(--sp-4)"><header class="sf-card__header"><h3 class="sf-card__title">Hộp sinh đề thi (cỡ rất lớn): biểu mẫu 3 nhóm, ngân hàng + cảnh báo, xem trước đề</h3></header>
+    <div class="sf-card__body">
+      <div class="sf-eg">
+        <div class="sf-eg__form">
+          <section class="sf-form-section" aria-labelledby="mauEg1"><h3 class="sf-form-section__title" id="mauEg1">Thông tin đề</h3><div class="sf-form-grid">
+            <div class="sf-field sf-field--wide"><label class="sf-label" for="mauEgT">Tên bài thi</label><input id="mauEgT" class="sf-input" value="Kiểm tra Giáo lý học kỳ I"></div>
+            <div class="sf-field"><label class="sf-label" for="mauEgK">Khối</label><select id="mauEgK" class="sf-select"><option>Thiếu Nhi</option></select></div>
+            <div class="sf-field"><label class="sf-label" for="mauEgL">Lớp</label><select id="mauEgL" class="sf-select"><option>Lớp 1</option></select></div>
+            <div class="sf-field sf-field--wide"><label class="sf-label" for="mauEgB">Bài (chọn nhiều)</label><select id="mauEgB" multiple size="3" class="sf-select"><option>Bài 1</option><option selected>Bài 2</option><option>Bài 3</option></select><p class="sf-field__hint">Bỏ trống = tất cả các bài của khối/lớp.</p></div>
+          </div></section>
+          <section class="sf-form-section" aria-labelledby="mauEg3"><h3 class="sf-form-section__title" id="mauEg3">Độ khó và thời gian</h3><div class="sf-form-grid">
+            <div class="sf-field sf-field--wide"><label class="sf-label" for="mauEgP">Tỷ lệ độ khó (%)</label><div class="sf-eg__trio"><input id="mauEgP" type="number" class="sf-input" value="40" aria-label="Dễ"><input type="number" class="sf-input" value="40" aria-label="TB"><input type="number" class="sf-input" value="30" aria-label="Khó" aria-invalid="true"></div><p class="sf-field__error">Tổng tỷ lệ phải bằng 100%.</p></div>
+          </div></section>
+        </div>
+        <aside class="sf-eg__side" aria-labelledby="mauEg4"><h3 class="sf-form-section__title" id="mauEg4">Ngân hàng hiện có</h3><p class="sf-eg__stat">Dễ 12 / TB 9 / Khó 4</p><p class="sf-field__hint">Trắc nghiệm: 20 câu · Tự luận: 5 câu</p><p class="sf-eg__warn" role="alert">Thiếu 3 câu mức Khó (trắc nghiệm)</p></aside>
+      </div>
+      <section class="sf-eg__result" style="margin-top:var(--sp-4)" aria-labelledby="mauEg5"><h3 class="sf-form-section__title" id="mauEg5">Xem trước đề</h3>
+        <div class="sf-tabs" role="tablist" aria-label="Mã đề"><button type="button" class="sf-tab is-active" role="tab" aria-selected="true">Mã đề 101</button><button type="button" class="sf-tab" role="tab" aria-selected="false">Mã đề 102</button></div>
+        <div class="sf-eg__paper"><b>ĐỀ KIỂM TRA GIÁO LÝ</b><br>Câu 1 (0,6 điểm): Chúa Giêsu sinh ra ở đâu?<br>A. Bê-lem · B. Nadarét</div></section>
+      <div class="sf-eg__actions" style="margin-top:var(--sp-3)"><button type="button" class="sf-btn sf-btn--secondary">📥 Tải PDF Đề Thi</button><button type="button" class="sf-btn sf-btn--primary">Sinh Đề</button></div>
+    </div></section>
+  <section class="sf-card" style="margin-top:var(--sp-4)"><header class="sf-card__header"><h3 class="sf-card__title">Hộp Lên lớp / Đồng bộ bí tích (cỡ lớn): bảng Đạt – Không đạt, khung ghi đè, vùng nút</h3></header>
+    <div class="sf-card__body">
+      <div class="sf-alert sf-alert--info"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body">Tiêu chuẩn: ĐTB Cả Năm ≥ 5.0 và tỷ lệ vắng &lt; 20% (tổng 3 buổi điểm danh).</div></div>
+      <section class="sf-form-section" aria-labelledby="mauLop1" style="margin-top:var(--sp-4)"><h3 class="sf-form-section__title sf-lop__title--ok" id="mauLop1">✅ Đạt (1)</h3>
+        <div class="sf-table-wrap" style="--sf-table-h:160px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--compact"><thead><tr><th scope="col">Học Viên</th><th scope="col" class="sf-num">ĐTB Cả Năm</th><th scope="col" class="sf-num">Tỷ Lệ Vắng</th></tr></thead><tbody>
+          <tr><td><label class="sf-check"><input type="checkbox" class="sf-check__input" checked><span>Nguyễn Văn A</span></label></td><td class="sf-num"><span class="sf-badge sf-badge--sm sf-badge--success">7.1</span></td><td class="sf-num"><span class="sf-badge sf-badge--sm sf-badge--neutral">0%</span></td></tr>
+        </tbody></table></div></section>
+      <section class="sf-form-section" aria-labelledby="mauLop2"><h3 class="sf-form-section__title sf-lop__title--bad" id="mauLop2">⚠️ Không đạt (1)</h3>
+        <div class="sf-table-wrap" style="--sf-table-h:160px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--compact"><thead><tr><th scope="col">Học Viên</th><th scope="col" class="sf-num">ĐTB Cả Năm</th><th scope="col" class="sf-num">Tỷ Lệ Vắng</th></tr></thead><tbody>
+          <tr><td><label class="sf-check"><input type="checkbox" class="sf-check__input"><span>Trần Thị B</span></label></td><td class="sf-num"><span class="sf-badge sf-badge--sm sf-badge--danger">0.5</span></td><td class="sf-num"><span class="sf-badge sf-badge--sm sf-badge--danger">67%</span></td></tr>
+        </tbody></table></div></section>
+      <h3 class="sf-form-section__title sf-lop__title--bad sf-lop__gap">⚠️ Đã có ngày Rửa Tội (1) — mặc định BỎ QUA</h3>
+      <div class="sf-lop__dup"><label class="sf-check"><input type="checkbox" class="sf-check__input"><span>Anna Phạm Có Hộ <span class="sf-field__hint">(hiện: 2020-05-05)</span> — Ghi đè</span></label></div>
+      <div class="sf-lop__actions"><button type="button" class="sf-btn sf-btn--primary">🔄 Lên Lớp Tự Động</button><button type="button" class="sf-btn sf-btn--secondary">⛪ Đồng Bộ Bí Tích Vào Sổ Hộ</button><p class="sf-field__hint sf-lop__note">Lên lớp giữ nguyên dữ liệu năm cũ.</p></div>
+    </div></section>
+  <section class="sf-card" aria-labelledby="mauCert0"><div class="sf-card__body">
+    <h3 class="sf-form-section__title" id="mauCert0">Hộp Cấp Giấy Chứng Nhận (6.6)</h3>
+    <div class="sf-form-section" aria-labelledby="mauCert1"><h3 class="sf-form-section__title" id="mauCert1">Loại Chứng Nhận</h3>
+      <p class="sf-field__hint sf-cert__hint">Chọn 1 hoặc nhiều — chọn nhiều sẽ gộp chung vào 1 giấy</p>
+      <div class="sf-check-group sf-cert__list" role="group" aria-labelledby="mauCert1"><label class="sf-check"><input type="checkbox" class="sf-check__input" checked><span>Rửa Tội</span></label><label class="sf-check"><input type="checkbox" class="sf-check__input"><span>Thêm Sức</span></label></div>
+      <p class="sf-field__error">Cần chọn ít nhất 1 loại chứng nhận.</p></div>
+    <div class="sf-form-section" aria-labelledby="mauCert2"><h3 class="sf-form-section__title" id="mauCert2">Người nhận</h3>
+      <p class="sf-cert__who">Nguyễn Văn A</p>
+      <div class="sf-field sf-cert__field"><label class="sf-label" for="mauCertDx">Danh xưng</label><select id="mauCertDx" class="sf-select"><option>Em</option></select></div></div>
+    <div class="sf-alert sf-alert--warning" role="status"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>ĐÃ TỪNG CẤP GIẤY trước đó cho:</strong><ul class="sf-cert__dups"><li>Nguyễn Văn A — Rửa Tội (đã cấp ngày 01/02/2026)</li></ul></div></div>
+    <div class="sf-cert__preview" tabindex="0"><div class="sf-cert__page" style="background:#fdf9ef;padding:24px;text-align:center;color:#3b2f1e">GIẤY CHỨNG NHẬN BÍ TÍCH RỬA TỘI</div></div>
+    <p class="sf-field__hint sf-cert__note">Các dòng để trống sẽ được điền tay sau khi in.</p>
+  </div></section>
+  <section class="sf-card" aria-labelledby="mauCtf0"><div class="sf-card__body">
+    <h3 class="sf-form-section__title" id="mauCtf0">Form Loại Chứng Nhận (6.6b1)</h3>
+    <div class="sf-form-section" aria-labelledby="mauCtf1"><h3 class="sf-form-section__title" id="mauCtf1">Nội dung trên giấy</h3>
+      <div class="sf-field"><label class="sf-label sf-label--req" for="mauCtfName">Tên hiển thị (trong danh sách chọn)</label><input id="mauCtfName" class="sf-input" aria-invalid="true" aria-describedby="mauCtfErr"><p class="sf-field__error" id="mauCtfErr" role="alert">Cần nhập tên hiển thị.</p></div></div>
+    <div class="sf-form-section" aria-labelledby="mauCtf2"><h3 class="sf-form-section__title" id="mauCtf2">Hiển thị</h3>
+      <div class="sf-field sf-cert__order"><label class="sf-label" for="mauCtfSort">Thứ tự hiển thị</label><input type="number" id="mauCtfSort" class="sf-input" value="9"><p class="sf-field__hint">Số nhỏ hiện trước trong danh sách chọn.</p></div></div>
+    <p class="sf-field__error sf-cert__formerr" role="alert">Lưu thất bại: không ghi được dữ liệu.</p>
+  </div></section>
+  <section class="sf-card" aria-labelledby="mauIn0"><div class="sf-card__body">
+    <h3 class="sf-form-section__title" id="mauIn0">Khung xem trước bản in (6.7)</h3>
+    <div class="sf-print" style="padding:0 var(--sp-4) var(--sp-4);background:var(--print-bg);border-radius:var(--radius-md)">
+      <div class="sf-print__bar" style="position:static"><button type="button" class="sf-btn sf-btn--secondary">&larr; Quay lại</button><span class="sf-print__title">DANH SÁCH LỚP RƯỚC LỄ 1</span><button type="button" class="sf-btn sf-btn--primary">&#128424; In ngay</button></div>
+      <div class="sf-print__bar sf-print__bar--wide" style="position:static;display:none"></div>
+      <div style="max-width:210mm;margin:0 auto;background:#fff;color:#000;padding:var(--sp-4);text-align:center;font-family:'Times New Roman',serif">Tờ giấy luôn nền trắng chữ đen, ở cả chế độ sáng lẫn tối.</div>
+    </div>
+  </div></section>
+  <div class="sf-modal" id="mauModal">
+    <div class="sf-modal__box sf-modal--sm sf-modal--danger" role="dialog" aria-modal="true" aria-labelledby="mdT2">
+      <header class="sf-modal__header"><h2 id="mdT2" class="sf-modal__title">Xóa lớp?</h2></header>
+      <div class="sf-modal__body">Lớp Rước Lễ 1 và toàn bộ điểm danh sẽ bị xóa. Không thể hoàn tác.</div>
+      <footer class="sf-modal__footer"><button type="button" class="sf-btn sf-btn--secondary" data-close>Hủy</button><button type="button" class="sf-btn sf-btn--danger" data-close>Xóa lớp</button></footer>
+    </div>
+  </div>
+
+  <h2 id="mau-trang-thai">2.6 Trạng thái rỗng, đang tải, lỗi</h2>
+  <div class="grid2" style="margin-bottom:var(--sp-4)">
+    <section class="sf-card"><div class="sf-state sf-state--empty"><div class="sf-state__icon" aria-hidden="true">📭</div><h3 class="sf-state__title">Chưa có học viên</h3><p class="sf-state__text">Thêm học viên đầu tiên hoặc nhập danh sách từ Excel.</p><div class="sf-state__actions"><button class="sf-btn sf-btn--primary">Thêm học viên</button><button class="sf-btn sf-btn--secondary">Nhập Excel</button></div></div></section>
+    <section class="sf-card"><div class="sf-state sf-state--error" role="alert"><div class="sf-state__icon" aria-hidden="true">⚠</div><h3 class="sf-state__title">Không tải được dữ liệu</h3><p class="sf-state__text">Không đọc được file dữ liệu. Hãy thử lại; nếu vẫn lỗi, khôi phục từ bản sao lưu.</p><div class="sf-state__actions"><button class="sf-btn sf-btn--primary">Thử lại</button></div></div></section>
+    <section class="sf-card"><div class="sf-state sf-state--loading" role="status" aria-live="polite"><span class="sf-spinner sf-spinner--lg" aria-hidden="true"></span><p class="sf-state__text">Đang tải danh sách học viên…</p></div></section>
+    <section class="sf-card"><div class="sf-card__body"><div style="display:flex;gap:var(--sp-3);align-items:center"><span class="sf-skeleton sf-skeleton--circle"></span><div style="flex:1"><span class="sf-skeleton sf-skeleton--title"></span><span class="sf-skeleton sf-skeleton--text"></span><span class="sf-skeleton sf-skeleton--text" style="width:70%"></span></div></div><span class="sf-skeleton sf-skeleton--block" style="margin-top:var(--sp-3)"></span></div></section>
+  </div>
+  <div class="card" style="margin-bottom:var(--sp-4)"><div class="row" style="margin:0"><span class="lbl">Vòng quay</span><span class="sf-spinner sf-spinner--sm" aria-hidden="true"></span><span class="sf-spinner" aria-hidden="true"></span><span class="sf-spinner sf-spinner--lg" aria-hidden="true"></span></div></div>
+  <div class="card" style="margin-bottom:var(--sp-4)"><div class="sf-state sf-state--empty sf-state--compact"><div class="sf-state__icon" aria-hidden="true">🔍</div><h3 class="sf-state__title">Không có kết quả</h3><p class="sf-state__text">Thử bỏ bớt bộ lọc hoặc tìm bằng từ khác.</p></div></div>
+  <div style="display:flex;flex-direction:column;gap:var(--sp-3)">
+    <div class="sf-alert sf-alert--info" role="status"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>Mẹo.</strong> Bấm vào hàng để mở hồ sơ học viên.</div></div>
+    <div class="sf-alert sf-alert--success" role="status"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>Đã nhập xong.</strong> 32 học viên được thêm vào lớp.</div></div>
+    <div class="sf-alert sf-alert--warning" role="status"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>Chú ý.</strong> 3 học viên chưa có ngày sinh.</div></div>
+    <div class="sf-alert sf-alert--error" role="alert"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"><strong>Lỗi.</strong> File Excel thiếu cột "Họ và tên".</div></div>
+  </div>
+</main>
+<script>
+  document.getElementById('mInd').indeterminate = true;
+  /* Nút đổi sáng/tối của trang mẫu: mặc định theo máy, bấm để đổi (không lưu). */
+  var r = document.documentElement, q = matchMedia('(prefers-color-scheme: dark)');
+  var qs = location.search; if(/(^|[?&])tinh(&|=|$)/.test(qs)) r.classList.add('mau-tinh');
+  function set(d){ r.classList.toggle('dark', d); } set(/(^|[?&])toi(&|=|$)/.test(qs) ? true : /(^|[?&])sang(&|=|$)/.test(qs) ? false : q.matches); q.addEventListener('change', function(e){ if(!/(^|[?&])(toi|sang)(&|=|$)/.test(qs)) set(e.matches); });
+  document.getElementById('mauTheme').addEventListener('click', function(){ set(!r.classList.contains('dark')); });
+  /* Demo toast: hiện 3 giây rồi mờ đi và gỡ (chỉ cho trang mẫu). */
+  document.getElementById('mauToastBtn').addEventListener('click', function(){
+    var t = document.createElement('div'); t.className = 'sf-toast sf-toast--success'; t.setAttribute('role', 'status');
+    t.innerHTML = '<span class="sf-toast__icon" aria-hidden="true"></span><p class="sf-toast__msg">Đã lưu thay đổi.</p><button type="button" class="sf-toast__close" aria-label="Đóng">✕</button><span class="sf-toast__bar" style="--sf-toast-ms:3000ms"></span>';
+    var reg = document.getElementById('mauToastRegion'); reg.appendChild(t);
+    function bye(){ t.classList.add('is-leaving'); setTimeout(function(){ t.remove(); }, 220); }
+    t.querySelector('.sf-toast__close').addEventListener('click', bye); setTimeout(bye, 3000);
+  });
+  /* Demo hộp thoại thật: Esc / bấm nền mờ / nút Hủy để đóng, trả focus về nút đã mở (chỉ cho trang mẫu). */
+  (function(){ var m = document.getElementById('mauModal'), opener = null;
+    function open(b){ opener = b; m.classList.add('is-open'); r.classList.add('sf-modal-open'); m.querySelector('[data-close]').focus(); }
+    function close(){ m.classList.remove('is-open'); r.classList.remove('sf-modal-open'); if(opener) opener.focus(); }
+    var box = m.querySelector('.sf-modal__box');
+    ['mauModalBtn','mauModalDangerBtn'].forEach(function(id){ var b = document.getElementById(id); b.addEventListener('click', function(){ box.classList.remove('sf-modal--lg','sf-modal--xl'); box.classList.add('sf-modal--sm'); open(b); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mau-size]'), function(b){ b.addEventListener('click', function(){ box.classList.remove('sf-modal--sm','sf-modal--md','sf-modal--lg','sf-modal--xl'); box.classList.add(b.getAttribute('data-mau-size')); open(b); }); });
+    m.addEventListener('click', function(e){ if(e.target === m || e.target.hasAttribute('data-close')) close(); });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && m.classList.contains('is-open')) close(); });
+  })();
+</script>
+</body>
+</html>

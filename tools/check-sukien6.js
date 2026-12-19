@@ -22,7 +22,7 @@ const path=require('path'), {chromium}=require('playwright');
     SFIDES.db.table('profiles').push({id:SFIDES.db.uuid(),username:'ht1',full_name:'Huynh Trưởng Một',role:'huynh_truong',roles:['huynh_truong'],is_active:true,status:'active'});
     await c.from('giao_ly_su_kien').insert({ten:'Trại Hè',loai:'cam_trai',phi_tham_gia:100000,trang_thai:'dang_dien_ra'}); SFIDES.db.flush(); });
   await p.reload(); await wait();
-  await p.click('[data-gl-section="sukien"]'); await wait(); await wait(); await patch();
+  await p.click('[data-nav="sukien"]'); await wait(); await wait(); await patch();
   await p.locator('.sk-card',{hasText:'Trại Hè'}).first().click(); await wait(); await wait();
   await p.click('[data-sk-tab="overview"]'); await wait(); await wait();
   const BT=()=>p.evaluate(()=>({tin:SFIDES.db.table('giao_ly_su_kien_bang_tin').map(x=>x.noi_dung), tb:SFIDES.db.table('thong_bao_noi_bo').map(x=>x.tieu_de+'|'+x.so_nguoi_nhan)}));

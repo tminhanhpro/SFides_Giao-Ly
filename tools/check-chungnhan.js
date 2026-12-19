@@ -2,6 +2,7 @@
 const path=require('path'), {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:1280,height:900}}), errs=[];
+  require('./lib/tab-tu-dong.js')(p);
   p.on('pageerror',e=>errs.push(e.message)); p.setDefaultTimeout(6000);
   let promptAnswer=''; p.on('dialog',d=>{ if(d.type()==='prompt') d.accept(promptAnswer); else d.accept(); });
   p.on('console',m=>{ if(m.text().startsWith('TOAST')) console.log('  ',m.text()); });
@@ -23,7 +24,7 @@ const path=require('path'), {chromium}=require('playwright');
     await c.from('giao_ly_su_kien').insert({ten:'Trại Hè',loai:'cam_trai',phi_tham_gia:100000,trang_thai:'dang_dien_ra'}); SFIDES.db.flush(); });
   await p.reload(); await wait();
   const LOG=()=>p.evaluate(()=>SFIDES.db.table('certificate_logs').map(x=>x.certificate_type_code));
-  await step('mở danh sách học viên',async()=>{ await p.getByText('Lớp 1').first().click(); await wait(); if(!(await p.locator('[data-gl-cert]').count())){ await p.getByText('Học Viên').first().click(); await wait(); } console.log(await p.locator('[data-gl-cert]').count(),'nút chứng nhận'); });
+  await step('mở danh sách học viên',async()=>{ await p.selectOption('#glClassSelect',{label:'Lớp 1'}); await wait(); if(!(await p.locator('[data-gl-cert]').count())){ await p.getByText('Học Viên').first().click(); await wait(); } console.log(await p.locator('[data-gl-cert]').count(),'nút chứng nhận'); });
   await step('xem trước',async()=>{ await p.locator('[data-gl-cert]').first().click(); await wait(); await wait(); await p.click('#gxCertPreviewBtn'); await wait(); console.log((await p.locator('#gxCertStep2').innerText()).slice(0,400).replace(/\n+/g,' / ')); });
   await step('in',async()=>{ await p.click('#gxCertPrintBtn'); await wait(); await wait(); console.log(await LOG()); });
   console.log('Lỗi trang:',errs); await b.close();

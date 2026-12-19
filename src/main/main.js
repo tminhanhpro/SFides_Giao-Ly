@@ -10,6 +10,8 @@ const SyncDir = require('./syncdir');
 const Perm = require('./perm');
 const DataDir = require('./datadir');
 const Files = require('../renderer/js/files');
+const NgonNgu = require('./ngon-ngu');
+const MenuMau = require('./menu');
 
 app.setName('SFides');
 /* Phải đặt trước khóa chống mở trùng (khóa nằm trong thư mục dữ liệu). */
@@ -21,6 +23,8 @@ const INDEX_URL = pathToFileURL(INDEX).href;
 function normUrl(u) { u = String(u).split('#')[0]; try { u = decodeURIComponent(u); } catch (_) {} return u.replace(/\\/g, '/').toLowerCase(); }
 function sameIndex(u) { return normUrl(u) === normUrl(INDEX_URL); }
 let win = null, store = null, files = null, syncDir = null, saveWarned = false, pending = '';
+/* 4.6.3 — ngôn ngữ của menu và hộp thoại hệ thống (đọc từ dữ liệu khi mở; trang báo lại khi đổi bằng nút 🌐) */
+const L = NgonNgu.create('vi');
 protocol.registerSchemesAsPrivileged([{ scheme: 'sfides-file', privileges: { stream: true, supportFetchAPI: true } }]);
 
 /* sfides-file://<bucket>/<đường dẫn> → tệp trong thư mục dữ liệu */
@@ -47,22 +51,24 @@ function storage() {
     try { trusted(e); e.returnValue = { value: fn(arg) }; }
     catch (err) {
       e.returnValue = { error: err.message };
-      if (ch === 'db:save' && !saveWarned) { saveWarned = true; dialog.showErrorBox('Không lưu được dữ liệu', err.message + '\nKiểm tra ổ đĩa còn chỗ trống và quyền ghi.'); }
+      if (ch === 'db:save' && !saveWarned) { saveWarned = true; dialog.showErrorBox(L.t('Không lưu được dữ liệu'), L.tr(err.message) + '\n' + L.t('Kiểm tra ổ đĩa còn chỗ trống và quyền ghi.')); }
     }
   });
   sync('db:load', () => {
     const r = store.load();
     const warn = r.warning || pending; pending = '';
-    if (warn) dialog.showMessageBoxSync({ type: 'warning', title: 'SFides', message: warn });
+    if (warn) dialog.showMessageBoxSync({ type: 'warning', title: 'SFides', message: L.tr(warn) });
     return r.text;
   });
   sync('db:save', text => { store.save(text); saveWarned = false; });
   sync('db:backup', () => store.backupNow());
   ipcMain.handle('syncdir:choose', async e => {
     trusted(e);
-    const r = await dialog.showOpenDialog(win, { title: 'Chọn thư mục chung (Google Drive / OneDrive / Dropbox)', properties: ['openDirectory', 'createDirectory'] });
+    const r = await dialog.showOpenDialog(win, { title: L.t('Chọn thư mục chung (Google Drive / OneDrive / Dropbox)'), properties: ['openDirectory', 'createDirectory'] });
     return r.canceled || !r.filePaths[0] ? syncDir.get() : syncDir.set(r.filePaths[0]);
   });
+  /* 4.6.3 — trang báo ngôn ngữ đang dùng (vi | en) → dựng lại menu */
+  ipcMain.on('ui:lang', (e, lang) => { try { trusted(e); if (L.set(lang)) Menu.setApplicationMenu(menu()); } catch (_) { } });
   for (const op of ['get', 'clear', 'list', 'read', 'write', 'remove'])
     ipcMain.handle('syncdir:' + op, (e, a, b) => { trusted(e); return syncDir[op](a, b); });
   for (const op of ['write', 'read', 'remove', 'exists'])
@@ -74,11 +80,12 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
   app.whenReady().then(() => {
+    L.set(NgonNgu.fromFile(path.join(app.getPath('userData'), 'data.json')));
     try {
       const moved = DataDir.migrate(dataDir);
       storage(); pending = [dataDir.warning, moved, store.load().warning].filter(Boolean).join('\n\n');
     }
-    catch (e) { dialog.showErrorBox('SFides không mở được dữ liệu', e.message); return app.exit(1); }
+    catch (e) { dialog.showErrorBox(L.t('SFides không mở được dữ liệu'), L.tr(e.message)); return app.exit(1); }
     if (process.platform === 'darwin' && app.dock) app.dock.setIcon(path.join(__dirname, '..', '..', 'assets', 'logo.png'));
     permissions(); Menu.setApplicationMenu(menu()); createWindow();
   });
@@ -91,8 +98,8 @@ function permissions() {
   const mac = process.platform === 'darwin' ? {
     status: () => systemPreferences.getMediaAccessStatus('camera'),
     ask: () => systemPreferences.askForMediaAccess('camera'),
-    onDenied: () => dialog.showMessageBox(win, { type: 'info', title: 'SFides', message: 'SFides chưa được dùng camera.',
-      detail: 'Mở Cài đặt Hệ thống → Quyền riêng tư & Bảo mật → Camera, bật SFides, rồi mở lại SFides.', buttons: ['Đóng'] })
+    onDenied: () => dialog.showMessageBox(win, { type: 'info', title: 'SFides', message: L.t('SFides chưa được dùng camera.'),
+      detail: L.t('Mở Cài đặt Hệ thống → Quyền riêng tư & Bảo mật → Camera, bật SFides, rồi mở lại SFides.'), buttons: [L.t('Đóng')] })
   } : null;
   session.defaultSession.setPermissionRequestHandler((wc, perm, ok, d) => {
     Perm.allowMedia(perm, d.requestingUrl, d.mediaTypes, mac).then(ok, () => ok(false));
@@ -102,7 +109,7 @@ function permissions() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 850, minWidth: 900, minHeight: 600, show: false, title: 'SFides', icon: path.join(__dirname, '..', '..', 'assets', 'logo.png'),
+    width: 1280, height: 850, minWidth: 900, minHeight: 480, show: false, title: 'SFides', icon: path.join(__dirname, '..', '..', 'assets', 'logo.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.once('ready-to-show', () => { win.maximize(); win.show(); });
@@ -118,33 +125,17 @@ function createWindow() {
 }
 
 function about() {
-  dialog.showMessageBox(win, { type: 'info', title: 'Giới thiệu', message: 'SFides ' + app.getVersion(), detail: 'Quản lý lớp giáo lý, chạy ngoại tuyến.', buttons: ['Đóng'] });
+  dialog.showMessageBox(win, { type: 'info', title: L.t('Giới thiệu'), message: 'SFides ' + app.getVersion(), detail: L.t('Quản lý lớp giáo lý, chạy ngoại tuyến.'), buttons: [L.t('Đóng')] });
+}
+
+function backup() {
+  try { const n = store.backupNow(); dialog.showMessageBox(win, { type: 'info', message: n ? L.t('Đã sao lưu: {0}', n) : L.t('Chưa có dữ liệu để sao lưu.'), buttons: [L.t('Đóng')] }); }
+  catch (e) { dialog.showErrorBox(L.t('Không sao lưu được'), L.tr(e.message)); }
 }
 
 function menu() {
-  const sep = { type: 'separator' };
-  const mac = process.platform === 'darwin';
-  return Menu.buildFromTemplate([
-    ...(mac ? [{ label: 'SFides', submenu: [
-      { label: 'Giới thiệu SFides', click: about }, sep,
-      { role: 'hide', label: 'Ẩn SFides' }, { role: 'hideOthers', label: 'Ẩn các ứng dụng khác' }, { role: 'unhide', label: 'Hiện tất cả' }, sep,
-      { role: 'quit', label: 'Thoát SFides' }] }] : []),
-    { label: 'Tệp', submenu: [
-      { label: 'Sao lưu ngay', click: () => {
-        try { const n = store.backupNow(); dialog.showMessageBox(win, { type: 'info', message: n ? 'Đã sao lưu: ' + n : 'Chưa có dữ liệu để sao lưu.', buttons: ['Đóng'] }); }
-        catch (e) { dialog.showErrorBox('Không sao lưu được', e.message); }
-      } },
-      { label: 'Mở thư mục sao lưu', click: () => shell.openPath(store.backupDir) },
-      { label: 'Mở thư mục dữ liệu', click: () => shell.openPath(store.dataDir) }, sep,
-      mac ? { role: 'close', label: 'Đóng cửa sổ' } : { role: 'quit', label: 'Thoát' }] },
-    { label: 'Sửa', submenu: [
-      { role: 'undo', label: 'Hoàn tác' }, { role: 'redo', label: 'Làm lại' }, sep,
-      { role: 'cut', label: 'Cắt' }, { role: 'copy', label: 'Sao chép' }, { role: 'paste', label: 'Dán' }, { role: 'selectAll', label: 'Chọn tất cả' }] },
-    { label: 'Xem', submenu: [
-      { role: 'reload', label: 'Tải lại' }, sep,
-      { role: 'zoomIn', label: 'Phóng to' }, { role: 'zoomOut', label: 'Thu nhỏ' }, { role: 'resetZoom', label: 'Cỡ gốc' }, sep,
-      { role: 'togglefullscreen', label: 'Toàn màn hình' }, { role: 'toggleDevTools', label: 'Công cụ gỡ lỗi' }] },
-    ...(mac ? [{ label: 'Cửa sổ', submenu: [{ role: 'minimize', label: 'Thu nhỏ' }, { role: 'zoom', label: 'Phóng cửa sổ' }, sep, { role: 'front', label: 'Đưa tất cả lên trước' }] }] : []),
-    { label: 'Trợ giúp', submenu: mac ? [{ label: 'Mở thư mục dữ liệu', click: () => shell.openPath(store.dataDir) }] : [{ label: 'Giới thiệu SFides', click: about }] }
-  ]);
+  return Menu.buildFromTemplate(MenuMau.build({
+    t: L.t, mac: process.platform === 'darwin', about, backup,
+    openBackup: () => shell.openPath(store.backupDir), openData: () => shell.openPath(store.dataDir)
+  }));
 }

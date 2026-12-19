@@ -20,3 +20,5 @@ contextBridge.exposeInMainWorld('sfSyncDir', {
   write: (name, bytes) => ipcRenderer.invoke('syncdir:write', name, bytes),
   remove: name => ipcRenderer.invoke('syncdir:remove', name)
 });
+/* 4.6.3 — báo cho tiến trình chính biết ngôn ngữ đang dùng để menu và hộp thoại hệ thống đổi theo */
+contextBridge.exposeInMainWorld('sfLang', { set: lang => ipcRenderer.send('ui:lang', lang) });

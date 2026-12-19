@@ -8,32 +8,29 @@
   function isBGL(){ try{ return !!(window.isBGL && window.isBGL()); }catch(_){ return false; } }
   function isAdmin(){ try{ return !!(window.isAdmin && window.isAdmin()); }catch(_){ return false; } }
   function isBHG(){ try{ return isAdmin() || !!(window.hasRole && window.hasRole('bhg_admin')); }catch(_){ return isAdmin(); } }
-  var NOTE = 'text-[12px] text-muted-foreground';
-  var LBL  = 'text-[13px] font-semibold';
-  var INP  = 'h-10 w-full rounded-md border border-parish-border bg-parish-surface px-3 text-[15px]';
-
-  /* ---------- Overlay dùng chung: KHÔNG đóng khi bấm ra ngoài ---------- */
-  function overlay(id, title, bodyHtml, footHtml, width){
-    var old = D.getElementById(id); if(old) old.remove();
-    var w = D.createElement('div');
-    w.id = id;
-    w.className = 'fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/50 p-4';
-    w.innerHTML =
-      '<div class="my-6 w-full '+(width||'max-w-3xl')+' rounded-lg bg-parish-surface shadow-2xl">'+
-        '<div class="flex items-center justify-between rounded-t-lg bg-parish-blue px-5 py-3">'+
-          '<h3 class="text-[15px] font-bold text-white">'+title+'</h3>'+
-          '<button type="button" data-x class="flex h-8 w-8 items-center justify-center rounded-md text-white hover:bg-white/15">✕</button>'+
-        '</div>'+
-        '<div class="p-5" data-body>'+bodyHtml+'</div>'+
-        '<div class="flex flex-wrap justify-end gap-2 border-t border-parish-border p-4" data-foot>'+(footHtml||'')+'</div>'+
-      '</div>';
-    /* chặn mọi click lọt xuống nền — popup chỉ đóng bằng nút */
-    w.addEventListener('click', function(e){ e.stopPropagation(); });
-    D.body.appendChild(w);
-    w.querySelector('[data-x]').onclick = function(){ w.remove(); };
+  /* ---------- Hộp thoại (6.5): .sf-modal dùng SfidesModal (6.1); không đóng khi bấm nền mờ, chỉ đóng bằng Esc / ✕ / Đóng ---------- */
+  var _open = {};
+  function hide(el, h){ if(el) el.hidden = !!h; return el; }
+  function msgOf(el, t){ if(!el) return; el.textContent = t; el.hidden = !t; }
+  function alertErr(t){ return '<div class="sf-alert sf-alert--error" role="alert"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body">'+t+'</div></div>'; }
+  function loading(t){ return '<div class="sf-state sf-state--loading sf-state--compact" role="status" aria-live="polite"><span class="sf-spinner" aria-hidden="true"></span><p class="sf-state__text">'+t+'</p></div>'; }
+  function overlay(id, title, bodyHtml, footHtml, size){
+    if(_open[id]) _open[id].close('replace');
+    var box = D.createElement('div');
+    box.id = id; box.className = 'sf-modal__box ' + (size || 'sf-modal--lg');
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby', id+'Heading');
+    box.innerHTML =
+      '<header class="sf-modal__header"><h2 id="'+id+'Heading" class="sf-modal__title">'+title+'</h2>'+
+        '<button type="button" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'+
+      '<div class="sf-modal__body" data-body>'+bodyHtml+'</div>'+
+      '<footer class="sf-modal__footer" data-foot>'+(footHtml||'')+'</footer>';
+    var h = window.SfidesModal.open(box, { onClose:function(){ box._closed = true; if(_open[id] === h) delete _open[id]; } });
+    _open[id] = h; box._h = h;
+    box.querySelector('[data-x]').onclick = function(){ h.close('x'); };
     ic();
-    return w;
+    return box;
   }
+  function closeW(w){ if(w && w._h) w._h.close('code'); }
 
   /* ================= A. LÊN LỚP TỰ ĐỘNG ================= */
   function cols(hk){ return { mieng: hk+'_mieng', p15: hk+'_15p', giua: hk+'_giua_ky', thi: hk+'_thi' }; }
@@ -60,10 +57,13 @@
     var s = sb(); if(!s){ T('Chưa cấu hình kết nối dữ liệu.','error'); return; }
 
     var w = overlay('gxPromoteModal','🔄 Lên Lớp Tự Động — '+esc(lop.ten_lop||''),
-      '<p class="'+NOTE+'">Đang tải dữ liệu học viên, điểm và điểm danh…</p>','', 'max-w-4xl');
+      loading('Đang tải dữ liệu học viên, điểm và điểm danh…'),
+      '<button type="button" class="sf-btn sf-btn--secondary" data-pr-cancel>Đóng</button>', 'sf-modal--lg');
+    w.querySelector('[data-pr-cancel]').onclick = function(){ closeW(w); };
 
     var rHV = await s.from('giao_ly_hoc_vien').select('*').eq('lop_id', lop.id).limit(500);
-    if(rHV.error){ T('Lỗi tải học viên: '+rHV.error.message,'error'); w.remove(); return; }
+    if(w._closed) return;
+    if(rHV.error){ T('Lỗi tải học viên: '+rHV.error.message,'error'); closeW(w); return; }
     var hv = rHV.data||[];
     var ids = hv.map(function(r){ return r.id; });
 
@@ -80,6 +80,7 @@
     if(rL.error){ T('Lỗi tải danh sách lớp: '+rL.error.message,'error'); }
     _pr.lops = (rL.data||[]).filter(function(x){ return String(x.id)!==String(lop.id); });
 
+    if(w._closed) return;
     /* buổi học của lớp = số ngày điểm danh khác nhau */
     var days = {}; att.forEach(function(a){ var d=String(a.ngay_diem_danh||'').slice(0,10); if(d) days[d]=1; });
     var sessions = Object.keys(days).length;
@@ -97,17 +98,15 @@
   }
 
   function prTable(list, empty){
-    if(!list.length) return '<p class="'+NOTE+'">'+empty+'</p>';
-    return '<div class="overflow-x-auto"><table class="w-full text-left text-[13px]">'+
-      '<thead><tr class="border-b border-parish-border text-[12px] text-muted-foreground">'+
-      '<th class="w-10 py-2 pr-2"></th><th class="py-2 pr-2">Học Viên</th>'+
-      '<th class="w-28 py-2 pr-2 text-center">ĐTB Cả Năm</th><th class="w-28 py-2 text-center">Tỷ Lệ Vắng</th></tr></thead><tbody>'+
-      list.map(function(x,i){
-        return '<tr class="border-b border-parish-border/60 '+(i%2?'bg-foreground/[0.02]':'')+'">'+
-          '<td class="py-2 pr-2"><input type="checkbox" data-pr="'+esc(x.hv.id)+'" class="h-4 w-4 accent-[#16a34a]"'+(x.pick?' checked':'')+'></td>'+
-          '<td class="py-2 pr-2">'+esc(((x.hv.ten_thanh?x.hv.ten_thanh+' ':'')+nameOf(x.hv)).trim())+'</td>'+
-          '<td class="py-2 pr-2 text-center font-semibold '+(x.dtb>=5?'text-parish-green':'text-parish-danger')+'">'+f1(x.dtb)+'</td>'+
-          '<td class="py-2 text-center '+(x.absent<0.2?'':'text-parish-danger font-semibold')+'">'+Math.round(x.absent*100)+'%</td>'+
+    if(!list.length) return '<p class="sf-field__hint">'+empty+'</p>';
+    return '<div class="sf-table-wrap" style="--sf-table-h:240px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--compact">'+
+      '<thead><tr><th scope="col">Học Viên</th><th scope="col" class="sf-num">ĐTB Cả Năm</th><th scope="col" class="sf-num">Tỷ Lệ Vắng</th></tr></thead><tbody>'+
+      list.map(function(x){
+        return '<tr data-pr-row="'+esc(x.hv.id)+'">'+
+          '<td><label class="sf-check"><input type="checkbox" data-pr="'+esc(x.hv.id)+'" class="sf-check__input"'+(x.pick?' checked':'')+'>'+
+            '<span data-no-i18n>'+esc(((x.hv.ten_thanh?x.hv.ten_thanh+' ':'')+nameOf(x.hv)).trim())+'</span></label></td>'+
+          '<td class="sf-num"><span class="sf-badge sf-badge--sm '+(x.dtb>=5?'sf-badge--success':'sf-badge--danger')+'">'+f1(x.dtb)+'</span></td>'+
+          '<td class="sf-num"><span class="sf-badge sf-badge--sm '+(x.absent<0.2?'sf-badge--neutral':'sf-badge--danger')+'">'+Math.round(x.absent*100)+'%</span></td>'+
         '</tr>';
       }).join('')+'</tbody></table></div>';
   }
@@ -119,23 +118,25 @@
       return '<option value="'+esc(l.id)+'">'+esc(l.ten_lop||'')+(l.nien_khoa||l.nam_hoc?(' — '+esc(l.nien_khoa||l.nam_hoc)):'')+'</option>';
     }).join('');
     w.querySelector('[data-body]').innerHTML =
-      '<p class="'+NOTE+'">Tiêu chuẩn: ĐTB Cả Năm ≥ 5.0 và tỷ lệ vắng &lt; 20% (tổng '+sessions+' buổi điểm danh). Có thể tick / bỏ tick để sửa tay. Dữ liệu năm cũ được giữ nguyên.</p>'+
-      '<div class="mt-4"><h4 class="'+LBL+' text-parish-green mb-2">✅ Đạt ('+pass.length+')</h4>'+prTable(pass,'Không có học viên đạt.')+'</div>'+
-      '<div class="mt-5"><h4 class="'+LBL+' text-parish-danger mb-2">⚠️ Không đạt ('+fail.length+')</h4>'+prTable(fail,'Không có học viên không đạt.')+'</div>'+
-      '<div class="mt-5"><label class="'+LBL+'">Lớp đích (năm học kế tiếp)</label>'+
-        '<select id="prTarget" class="'+INP+' mt-1">'+(opts||'<option value="">(Chưa có lớp khác)</option>')+'</select></div>'+
-      '<p id="prMsg" class="mt-2 text-[13px] font-semibold text-parish-danger hidden"></p>';
+      '<div class="sf-alert sf-alert--info"><span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body">Tiêu chuẩn: ĐTB Cả Năm ≥ 5.0 và tỷ lệ vắng &lt; 20% (tổng '+sessions+' buổi điểm danh). Có thể tick / bỏ tick để sửa tay. Dữ liệu năm cũ được giữ nguyên.</div></div>'+
+      '<section class="sf-form-section" aria-labelledby="prG1"><h3 class="sf-form-section__title sf-lop__title--ok" id="prG1">✅ Đạt ('+pass.length+')</h3>'+prTable(pass,'Không có học viên đạt.')+'</section>'+
+      '<section class="sf-form-section" aria-labelledby="prG2"><h3 class="sf-form-section__title sf-lop__title--bad" id="prG2">⚠️ Không đạt ('+fail.length+')</h3>'+prTable(fail,'Không có học viên không đạt.')+'</section>'+
+      '<section class="sf-form-section"><div class="sf-field"><label class="sf-label" for="prTarget">Lớp đích (năm học kế tiếp)</label>'+
+        '<select id="prTarget" class="sf-select" aria-describedby="prMsg">'+(opts||'<option value="">(Chưa có lớp khác)</option>')+'</select>'+
+        '<p id="prMsg" class="sf-field__error" role="alert" hidden></p></div></section>';
     w.querySelector('[data-foot]').innerHTML =
-      '<button type="button" data-pr-cancel class="h-10 rounded-md bg-foreground/10 px-4 text-[14px] font-semibold hover:bg-foreground/15">Đóng</button>'+
-      '<button type="button" id="prRun" class="h-10 rounded-md bg-parish-gold px-4 text-[14px] font-semibold text-white hover:opacity-90">Xác Nhận Lên Lớp</button>';
-    w.querySelector('[data-pr-cancel]').onclick = function(){ w.remove(); };
+      '<button type="button" class="sf-btn sf-btn--secondary" data-pr-cancel>Đóng</button>'+
+      '<button type="button" id="prRun" class="sf-btn sf-btn--primary">Xác Nhận Lên Lớp</button>';
+    w.querySelector('[data-pr-cancel]').onclick = function(){ closeW(w); };
     w.querySelectorAll('[data-pr]').forEach(function(cb){
       cb.onchange = function(){
         var id = cb.getAttribute('data-pr');
         var row = _pr.rows.find(function(x){ return String(x.hv.id)===String(id); });
         if(row) row.pick = cb.checked;
+        msgOf(w.querySelector('#prMsg'), '');
       };
     });
+    w.querySelector('#prTarget').onchange = function(){ this.removeAttribute('aria-invalid'); msgOf(w.querySelector('#prMsg'), ''); };
     w.querySelector('#prRun').onclick = function(){ runPromote(w, lop); };
     ic();
   }
@@ -151,15 +152,15 @@
      cần "dropCols" (workaround dò cột thiếu qua lỗi 42703 của schema cũ) — RPC viết thẳng theo đúng
      schema hiện có, không có khái niệm lệch cột giữa các lần chạy trong CÙNG 1 phiên. */
   async function runPromote(w, lop){
-    var msg = w.querySelector('#prMsg');
-    function bad(t){ msg.textContent = t; msg.classList.remove('hidden'); }
-    msg.classList.add('hidden');
-    var target = (w.querySelector('#prTarget')||{}).value || '';
-    if(!target){ bad('Vui lòng chọn lớp đích.'); return; }
+    var msg = w.querySelector('#prMsg'), sel = w.querySelector('#prTarget');
+    function bad(t, f){ msgOf(msg, t); if(f){ f.setAttribute('aria-invalid','true'); f.focus(); } }
+    msgOf(msg, ''); sel.removeAttribute('aria-invalid');
+    var target = (sel||{}).value || '';
+    if(!target){ bad('Vui lòng chọn lớp đích.', sel); return; }
     var picked = _pr.rows.filter(function(x){ return x.pick; });
     if(!picked.length){ bad('Chưa chọn học viên nào.'); return; }
     var s = sb(); if(!s){ bad('Chưa cấu hình kết nối dữ liệu.'); return; }
-    var btn = w.querySelector('#prRun'); if(btn.disabled) return; btn.disabled = true; btn.textContent = 'Đang xử lý…';
+    var btn = w.querySelector('#prRun'); if(btn.disabled) return; btn.disabled = true; btn.classList.add('is-loading'); btn.textContent = 'Đang xử lý…';
 
     var lopMoi = _pr.lops.find(function(x){ return String(x.id)===String(target); }) || null;
     var tenLopMoi = (lopMoi && (lopMoi.ten_lop||'')) || '';
@@ -179,17 +180,17 @@
       bad('Lên lớp thất bại: '+res.error.message+'. Không có học viên nào bị thay đổi (transaction đã cuộn ngược, không kẹt nửa chừng).');
       console.error(res.error);
       T('Lên lớp thất bại: '+res.error.message,'warning');
-      btn.disabled=false; btn.textContent='Xác Nhận Lên Lớp';
+      btn.disabled=false; btn.classList.remove('is-loading'); btn.textContent='Xác Nhận Lên Lớp';
       return;
     }
     var moved = (res.data && res.data.moved) || 0;
     var skip = (res.data && res.data.skipped) || 0;
-    if(!moved){ bad('Không có học viên nào được chuyển'+(skip?(' (đã có '+skip+' em trong lớp đích)'):'')+'.'); btn.disabled=false; btn.textContent='Xác Nhận Lên Lớp'; return; }
+    if(!moved){ bad('Không có học viên nào được chuyển'+(skip?(' (đã có '+skip+' em trong lớp đích)'):'')+'.'); btn.disabled=false; btn.classList.remove('is-loading'); btn.textContent='Xác Nhận Lên Lớp'; return; }
 
     T('Đã chuyển '+moved+' học viên lên lớp '+tenLopMoi+' thành công.'+(skip?(' Bỏ qua '+skip+' em đã có sẵn.'):''),'success');
     try{ if(typeof window.loadGiaoLyTabs==='function') await window.loadGiaoLyTabs(true); }catch(_){ }
     try{ window.renderGiaoLy(); }catch(_){ }
-    w.remove();
+    closeW(w);
   }
 
   /* ================= B. ĐỒNG BỘ BÍ TÍCH VÀO SỔ GIÁO XỨ ================= */
@@ -200,47 +201,67 @@
   };
   var _sy = { rows:[], key:'rua_toi', date:'' };
 
+  var SY_HINT = 'Bấm “Xem trước” để tải danh sách sẽ ghi vào sổ giáo xứ.';
   function openSacSync(){
     var lop = window.__glLop;
     if(!isBHG()){ T('Chỉ Admin / Ban Hành Giáo được đồng bộ bí tích.','warning'); return; }
     if(!lop){ T('Chưa chọn lớp.','warning'); return; }
     var today = new Date().toISOString().slice(0,10);
     var w = overlay('gxSacSyncModal','⛪ Đồng Bộ Bí Tích Vào Sổ Hộ — '+esc(lop.ten_lop||''),
-      '<div class="grid gap-3 md:grid-cols-2">'+
-        '<div><label class="'+LBL+'">Loại bí tích</label>'+
-          '<select id="sySac" class="'+INP+' mt-1">'+
+      '<section class="sf-form-section"><div class="sf-form-grid">'+
+        '<div class="sf-field"><label class="sf-label" for="sySac">Loại bí tích</label>'+
+          '<select id="sySac" class="sf-select">'+
             '<option value="rua_toi">Rửa Tội</option><option value="thanh_the">Thánh Thể</option><option value="them_suc">Thêm Sức</option>'+
           '</select></div>'+
-        '<div><label class="'+LBL+'">Ngày lãnh nhận</label>'+
-          '<input id="syDate" type="date" value="'+today+'" class="'+INP+' mt-1"></div>'+
-      '</div>'+
-      '<div id="syPreview" class="mt-4"><p class="'+NOTE+'">Bấm “Xem trước” để tải danh sách sẽ ghi vào sổ giáo xứ.</p></div>'+
-      '<p id="syMsg" class="mt-2 text-[13px] font-semibold text-parish-danger hidden"></p>',
-      '<button type="button" data-sy-cancel class="h-10 rounded-md bg-foreground/10 px-4 text-[14px] font-semibold hover:bg-foreground/15">Đóng</button>'+
-      '<button type="button" id="syPrev" class="h-10 rounded-md bg-parish-power px-4 text-[14px] font-semibold text-white hover:opacity-90">Xem Trước</button>'+
-      '<button type="button" id="sySave" class="h-10 rounded-md bg-parish-blue px-4 text-[14px] font-semibold text-white hover:opacity-90" disabled>Ghi Vào Sổ</button>',
-      'max-w-4xl');
-    w.querySelector('[data-sy-cancel]').onclick = function(){ w.remove(); };
+        '<div class="sf-field"><label class="sf-label" for="syDate">Ngày lãnh nhận</label>'+
+          '<input id="syDate" type="date" value="'+today+'" class="sf-input" aria-describedby="syDateErr">'+
+          '<p id="syDateErr" class="sf-field__error" role="alert" hidden>Vui lòng chọn ngày lãnh nhận.</p></div>'+
+      '</div></section>'+
+      '<section class="sf-form-section"><div id="syPreview" aria-live="polite"><p class="sf-field__hint">'+SY_HINT+'</p></div>'+
+      '<p id="syMsg" class="sf-field__error" role="alert" hidden></p></section>',
+      '<button type="button" class="sf-btn sf-btn--secondary" data-sy-cancel>Đóng</button>'+
+      '<button type="button" id="syPrev" class="sf-btn sf-btn--secondary">Xem Trước</button>'+
+      '<button type="button" id="sySave" class="sf-btn sf-btn--primary" disabled>Ghi Vào Sổ</button>',
+      'sf-modal--lg');
+    w.querySelector('[data-sy-cancel]').onclick = function(){ closeW(w); };
     w.querySelector('#syPrev').onclick = function(){ loadSacPreview(w, lop); };
     w.querySelector('#sySave').onclick = function(){ saveSacSync(w); };
+    /* đổi loại bí tích / ngày sau khi xem trước → danh sách cũ không còn đúng: xóa xem trước, phải bấm Xem Trước lại */
+    function stale(){
+      _sy.rows = [];
+      w.querySelector('#sySave').disabled = true;
+      w.querySelector('#syPreview').innerHTML = '<p class="sf-field__hint">'+SY_HINT+'</p>';
+      w.querySelector('#syDate').removeAttribute('aria-invalid'); hide(w.querySelector('#syDateErr'), true);
+      msgOf(w.querySelector('#syMsg'), '');
+    }
+    w.querySelector('#sySac').onchange = stale;
+    w.querySelector('#syDate').oninput = stale;
   }
 
   async function loadSacPreview(w, lop){
     var s = sb(); if(!s){ T('Chưa cấu hình kết nối dữ liệu.','error'); return; }
+    var dateEl = w.querySelector('#syDate'), prevBtn = w.querySelector('#syPrev'), saveBtn = w.querySelector('#sySave');
+    if(prevBtn.disabled) return;
     _sy.key = w.querySelector('#sySac').value;
-    _sy.date = w.querySelector('#syDate').value;
+    _sy.date = dateEl.value;
     var box = w.querySelector('#syPreview');
-    if(!_sy.date){ box.innerHTML = '<p class="text-[13px] font-semibold text-parish-danger">Vui lòng chọn ngày lãnh nhận.</p>'; return; }
-    box.innerHTML = '<p class="'+NOTE+'">Đang tải…</p>';
+    msgOf(w.querySelector('#syMsg'), ''); saveBtn.disabled = true; _sy.rows = [];
+    if(!_sy.date){ dateEl.setAttribute('aria-invalid','true'); hide(w.querySelector('#syDateErr'), false); dateEl.focus(); return; }
+    dateEl.removeAttribute('aria-invalid'); hide(w.querySelector('#syDateErr'), true);
+    prevBtn.disabled = true; prevBtn.classList.add('is-loading');
+    box.innerHTML = loading('Đang tải…');
+    function done(){ prevBtn.disabled = false; prevBtn.classList.remove('is-loading'); }
 
     var rHV = await s.from('giao_ly_hoc_vien').select('*').eq('lop_id', lop.id).limit(500);
-    if(rHV.error){ box.innerHTML = '<p class="text-[13px] font-semibold text-parish-danger">Lỗi tải học viên: '+esc(rHV.error.message)+'</p>'; return; }
+    if(w._closed) return;
+    if(rHV.error){ box.innerHTML = alertErr('Lỗi tải học viên: '+esc(rHV.error.message)); done(); return; }
     var hv = (rHV.data||[]).filter(function(r){ return r.member_id; });
-    if(!hv.length){ box.innerHTML = '<p class="'+NOTE+'">Không có học viên nào liên kết với sổ giáo xứ (thiếu member_id).</p>'; return; }
+    if(!hv.length){ box.innerHTML = '<p class="sf-field__hint">Không có học viên nào liên kết với sổ giáo xứ (thiếu member_id).</p>'; done(); return; }
 
     var col = SAC[_sy.key].col;
     var rM = await s.from('household_members').select('*').in('id', hv.map(function(r){ return r.member_id; }));
-    if(rM.error){ box.innerHTML = '<p class="text-[13px] font-semibold text-parish-danger">Lỗi tải sổ giáo xứ: '+esc(rM.error.message)+'</p>'; return; }
+    if(w._closed) return;
+    if(rM.error){ box.innerHTML = alertErr('Lỗi tải sổ giáo xứ: '+esc(rM.error.message)); done(); return; }
     var byId = {}; (rM.data||[]).forEach(function(m){ byId[String(m.id)] = m; });
 
     _sy.rows = hv.map(function(r){
@@ -253,16 +274,16 @@
     var dup   = _sy.rows.filter(function(x){ return !!x.cur; });
 
     box.innerHTML =
-      '<h4 class="'+LBL+' text-parish-green mb-2">Sẽ ghi mới ('+fresh.length+')</h4>'+
-      (fresh.length ? '<ul class="text-[13px] list-disc pl-5">'+fresh.map(function(x){ return '<li>'+esc(((x.mem.saint_name?x.mem.saint_name+' ':'')+(x.mem.full_name||'')).trim())+'</li>'; }).join('')+'</ul>'
-        : '<p class="'+NOTE+'">Không có ai.</p>')+
-      '<h4 class="'+LBL+' text-parish-danger mt-4 mb-2">⚠️ Đã có ngày '+esc(SAC[_sy.key].label)+' ('+dup.length+') — mặc định BỎ QUA</h4>'+
-      (dup.length ? '<div class="rounded-md bg-parish-danger/10 p-3">'+dup.map(function(x){
-          return '<label class="flex items-center gap-2 py-1 text-[13px]">'+
-            '<input type="checkbox" data-sy-over="'+esc(x.mem.id)+'" class="h-4 w-4 accent-[#dc2626]">'+
-            '<span>'+esc(((x.mem.saint_name?x.mem.saint_name+' ':'')+(x.mem.full_name||'')).trim())+
-            ' <span class="'+NOTE+'">(hiện: '+esc(String(x.cur).slice(0,10))+')</span> — Ghi đè</span></label>';
-        }).join('')+'</div>' : '<p class="'+NOTE+'">Không có ai.</p>');
+      '<h3 class="sf-form-section__title sf-lop__title--ok">Sẽ ghi mới ('+fresh.length+')</h3>'+
+      (fresh.length ? '<div class="sf-table-wrap" style="--sf-table-h:220px"><table class="sf-table sf-table--striped sf-table--sticky sf-table--compact"><thead><tr><th scope="col">Học Viên</th></tr></thead><tbody>'+
+          fresh.map(function(x){ return '<tr><td>'+'<span data-no-i18n>'+esc(((x.mem.saint_name?x.mem.saint_name+' ':'')+(x.mem.full_name||'')).trim())+'</span>'+'</td></tr>'; }).join('')+'</tbody></table></div>'
+        : '<p class="sf-field__hint">Không có ai.</p>')+
+      '<h3 class="sf-form-section__title sf-lop__title--bad sf-lop__gap">⚠️ Đã có ngày '+esc(SAC[_sy.key].label)+' ('+dup.length+') — mặc định BỎ QUA</h3>'+
+      (dup.length ? '<div class="sf-lop__dup">'+dup.map(function(x){
+          return '<label class="sf-check">'+
+            '<input type="checkbox" data-sy-over="'+esc(x.mem.id)+'" class="sf-check__input">'+
+            '<span>'+'<span data-no-i18n>'+esc(((x.mem.saint_name?x.mem.saint_name+' ':'')+(x.mem.full_name||'')).trim())+'</span>'+' <span class="sf-field__hint">(hiện: '+esc(String(x.cur).slice(0,10))+')</span> — Ghi đè</span></label>';
+        }).join('')+'</div>' : '<p class="sf-field__hint">Không có ai.</p>');
 
     box.querySelectorAll('[data-sy-over]').forEach(function(cb){
       cb.onchange = function(){
@@ -271,7 +292,7 @@
         if(row) row.over = cb.checked;
       };
     });
-    w.querySelector('#sySave').disabled = false;
+    saveBtn.disabled = false; done();
   }
 
   /* [ĐỢT 4-5 — A13.2] `col` (ngay_rua_toi/ngay_thanh_the/ngay_them_suc) KHÔNG BAO GIỜ tồn tại
@@ -285,12 +306,12 @@
   var SAC_BOOK_TABLE = { rua_toi:'book_baptisms', them_suc:'book_confirmations' };
   async function saveSacSync(w){
     var s = sb(); if(!s){ T('Chưa cấu hình kết nối dữ liệu.','error'); return; }
-    var msg = w.querySelector('#syMsg'); msg.classList.add('hidden');
+    var msg = w.querySelector('#syMsg'); msgOf(msg, '');
     var label = SAC[_sy.key].label, bookTable = SAC_BOOK_TABLE[_sy.key] || null;
     var todo = _sy.rows.filter(function(x){ return !x.cur || x.over; });
     var skip = _sy.rows.length - todo.length;
-    if(!todo.length){ msg.textContent = 'Không có bản ghi nào để cập nhật.'; msg.classList.remove('hidden'); return; }
-    var btn = w.querySelector('#sySave'); btn.disabled = true; btn.textContent = 'Đang ghi…';
+    if(!todo.length){ msgOf(msg, 'Không có bản ghi nào để cập nhật.'); return; }
+    var btn = w.querySelector('#sySave'); if(btn.disabled) return; btn.disabled = true; btn.classList.add('is-loading'); btn.textContent = 'Đang ghi…';
 
     var done = 0, fail = 0, lastErr = '', bookAdded = 0;
     for(var i=0;i<todo.length;i++){
@@ -312,9 +333,9 @@
         }catch(_){ }
       }
     }
-    btn.disabled = false; btn.textContent = 'Ghi Vào Sổ';
-    if(fail){ msg.textContent = 'Cập nhật '+done+', bỏ qua '+skip+', lỗi '+fail+': '+lastErr; msg.classList.remove('hidden'); T('Có '+fail+' bản ghi lỗi.','error'); }
-    else { T('Cập nhật '+done+', bỏ qua '+skip+(bookTable?('. Đã thêm '+bookAdded+' dòng vào Sổ Bộ Bí Tích'):'')+'.','success'); w.remove(); }
+    btn.disabled = false; btn.classList.remove('is-loading'); btn.textContent = 'Ghi Vào Sổ';
+    if(fail){ msgOf(msg, 'Cập nhật '+done+', bỏ qua '+skip+', lỗi '+fail+': '+lastErr); T('Có '+fail+' bản ghi lỗi.','error'); }
+    else { T('Cập nhật '+done+', bỏ qua '+skip+(bookTable?('. Đã thêm '+bookAdded+' dòng vào Sổ Bộ Bí Tích'):'')+'.','success'); closeW(w); }
   }
 
   /* ================= CHÈN NÚT ================= */
@@ -326,16 +347,16 @@
     if(!area){
       area = D.createElement('div');
       area.id = 'gxPromoteArea';
-      area.className = 'mt-4 border-t border-parish-border pt-4 flex flex-wrap items-center gap-2';
+      area.className = 'sf-lop__actions';
       card.appendChild(area);
     } else if(area.parentNode !== card){ card.appendChild(area); }
     var want = (isBGL()?'p':'')+(isBHG()?'s':'');
     if(area.getAttribute('data-want') === want) return;
     area.setAttribute('data-want', want);
     area.innerHTML =
-      (isBGL() ? '<button type="button" id="gxBtnPromote" class="bg-parish-gold hover:opacity-90 text-white text-[14px] font-semibold px-4 py-2 rounded-md shadow-sm">🔄 Lên Lớp Tự Động</button>' : '')+
-      (isBHG() ? '<button type="button" id="gxBtnSacSync" class="bg-parish-blue hover:opacity-90 text-white text-[14px] font-semibold px-4 py-2 rounded-md shadow-sm">⛪ Đồng Bộ Bí Tích Vào Sổ Hộ</button>' : '')+
-      '<p class="w-full text-[18px] text-muted-foreground">Lên lớp giữ nguyên dữ liệu năm cũ. Đồng bộ bí tích ghi vào sổ giáo xứ, người đã có ngày sẽ bị bỏ qua trừ khi tick ghi đè.</p>';
+      (isBGL() ? '<button type="button" id="gxBtnPromote" class="sf-btn sf-btn--primary">🔄 Lên Lớp Tự Động</button>' : '')+
+      (isBHG() ? '<button type="button" id="gxBtnSacSync" class="sf-btn sf-btn--secondary">⛪ Đồng Bộ Bí Tích Vào Sổ Hộ</button>' : '')+
+      '<p class="sf-field__hint sf-lop__note">Lên lớp giữ nguyên dữ liệu năm cũ. Đồng bộ bí tích ghi vào sổ giáo xứ, người đã có ngày sẽ bị bỏ qua trừ khi tick ghi đè.</p>';
     var b1 = D.getElementById('gxBtnPromote'); if(b1) b1.onclick = function(){ openPromote(); };
     var b2 = D.getElementById('gxBtnSacSync'); if(b2) b2.onclick = function(){ openSacSync(); };
     ic();

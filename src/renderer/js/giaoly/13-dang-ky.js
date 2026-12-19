@@ -24,28 +24,54 @@
 
   function clusterKeyLabel(k){ return k ? k : 'Chưa chọn lớp mong muốn'; }
 
+  /* [7.4a] Trạng thái (đang tải / rỗng / lỗi) dùng .sf-state; lỗi có nút Thử lại (#dkglRetry); lỗi bất ngờ không để màn kẹt ở "Đang tải...";
+     tải chồng nhau chỉ vẽ lần cuối (LOAD_SEQ). */
+  var LOAD_SEQ = 0;
+  function dkState(kind, icon, text, retry){
+    return '<div class="sf-state sf-state--'+kind+' dk-state"'+(kind==='error'?' role="alert"':(kind==='compact'?' role="status"':''))+'>'
+      +(icon?'<div class="sf-state__icon" aria-hidden="true">'+icon+'</div>':'')
+      +'<p class="sf-state__text">'+text+'</p>'
+      +(retry?'<div class="sf-state__actions"><button type="button" id="dkglRetry" class="sf-btn sf-btn--secondary sf-btn--sm">Thử lại</button></div>':'')
+      +'</div>';
+  }
+  function dkError(host, text){
+    host.removeAttribute('aria-busy');
+    host.innerHTML = dkState('error','⚠️',text,true);
+    var rb = D.getElementById('dkglRetry'); if(rb) rb.onclick = function(){ dkglLoad(); var h = D.getElementById('dkglClusters'); if(h){ h.setAttribute('tabindex','-1'); h.focus(); } };
+  }
   async function dkglLoad(){
     var host = D.getElementById('dkglClusters'); if(!host) return;
+    var my = ++LOAD_SEQ;
     var c = sb();
-    if(!c){ host.innerHTML = '<p class="rounded-lg bg-parish-surface p-5 text-[13px] text-muted-foreground shadow-sm">Chưa kết nối CSDL.</p>'; return; }
-    host.innerHTML = '<p class="rounded-lg bg-parish-surface p-5 text-[13px] text-muted-foreground shadow-sm">Đang tải...</p>';
-    /* [VÁ LỖI #5] Nạp thêm 'du_tong' (dự tòng) — sau khi duyệt, đơn dự tòng giờ cũng dừng lại ở
-       status='approved' chờ xếp lớp giống 'giao_ly' (xem reviewRequest), nên phải hiện ở đây. */
-    var r = await c.from('pastoral_registrations').select('*').in('type',['giao_ly','du_tong']).eq('status','approved').order('created_at',{ascending:false});
-    if(r.error){ host.innerHTML = '<p class="rounded-lg bg-parish-surface p-5 text-[13px] text-parish-danger shadow-sm">Lỗi tải danh sách (bảng pastoral_registrations): '+esc(r.error.message)+'</p>'; return; }
-    DATA = {}; META = {};
-    (r.data||[]).forEach(function(row){
-      var isDT = String(row.type||'').toLowerCase()==='du_tong';
-      /* Dự tòng luôn gộp chung 1 cụm duy nhất (form đăng ký dự tòng không có ô "Chọn lớp" như
-         giáo lý) — dùng key riêng để không lẫn với cụm "Chưa chọn lớp mong muốn" của giáo lý. */
-      var k = isDT ? '__dutong__' : ('gl:' + clusterKeyLabel((row.class_level||'').trim()));
-      if(!META[k]) META[k] = isDT ? { icon:'🕊️', label:'Dự Tòng — Chờ Xếp Lớp' } : { icon:'📚', label: clusterKeyLabel((row.class_level||'').trim()) };
-      (DATA[k] = DATA[k] || []).push(row);
-    });
-    dkglRender();
+    if(!c){ host.removeAttribute('aria-busy'); host.innerHTML = dkState('compact','🔌','Chưa kết nối CSDL.'); return; }
+    host.setAttribute('aria-busy','true');
+    host.innerHTML = dkState('compact','','Đang tải...');
+    try{
+      /* [VÁ LỖI #5] Nạp thêm 'du_tong' (dự tòng) — sau khi duyệt, đơn dự tòng giờ cũng dừng lại ở
+         status='approved' chờ xếp lớp giống 'giao_ly' (xem reviewRequest), nên phải hiện ở đây. */
+      var r = await c.from('pastoral_registrations').select('*').in('type',['giao_ly','du_tong']).eq('status','approved').order('created_at',{ascending:false});
+      if(my !== LOAD_SEQ) return;
+      if(r.error){ dkError(host, 'Lỗi tải danh sách (bảng pastoral_registrations): '+esc(r.error.message)); return; }
+      DATA = {}; META = {};
+      (r.data||[]).forEach(function(row){
+        var isDT = String(row.type||'').toLowerCase()==='du_tong';
+        /* Dự tòng luôn gộp chung 1 cụm duy nhất (form đăng ký dự tòng không có ô "Chọn lớp" như
+           giáo lý) — dùng key riêng để không lẫn với cụm "Chưa chọn lớp mong muốn" của giáo lý. */
+        var k = isDT ? '__dutong__' : ('gl:' + clusterKeyLabel((row.class_level||'').trim()));
+        if(!META[k]) META[k] = isDT ? { icon:'🕊️', label:'Dự Tòng — Chờ Xếp Lớp', fixed:true } : { icon:'📚', label: clusterKeyLabel((row.class_level||'').trim()), fixed: !(row.class_level||'').trim() };
+        (DATA[k] = DATA[k] || []).push(row);
+      });
+      host.removeAttribute('aria-busy');
+      dkglRender();
+    }catch(ex){
+      if(my !== LOAD_SEQ) return;
+      dkError(host, 'Lỗi tải danh sách (bảng pastoral_registrations): '+esc((ex&&ex.message)||ex));
+    }
   }
   window.dkglLoad = dkglLoad;
 
+  /* [7.4a] Mỗi cụm là một thẻ .sf-card--flush (tiêu đề + sĩ số + nút In), bảng .sf-table--striped trong .sf-table-wrap, nút .sf-btn--sm.
+     Giữ nguyên: #dkglClusters, onclick dkglViewDetail / dkglOpenAssign / dkglDelete / dkglPrintCluster, data-no-i18n trên dữ liệu người nhập, mọi câu chữ cũ. */
   function dkglRender(){
     var host = D.getElementById('dkglClusters'); if(!host) return;
     var keys = Object.keys(DATA).sort(function(a,b){
@@ -53,31 +79,32 @@
       if(b==='__dutong__') return 1;
       return META[a].label.localeCompare(META[b].label,'vi');
     });
-    if(!keys.length){ host.innerHTML = '<p class="rounded-lg bg-parish-surface p-5 text-[13px] text-muted-foreground shadow-sm">Chưa có đăng ký học giáo lý / dự tòng nào đã được duyệt.</p>'; return; }
+    if(!keys.length){ host.innerHTML = dkState('empty','📋','Chưa có đăng ký học giáo lý / dự tòng nào đã được duyệt.'); return; }
     var canAct = dkglFull();
-    host.innerHTML = keys.map(function(k){
+    function cell(v){ v = String(v==null?'':v).trim(); return v ? esc(v) : '<span class="dk-cl__none" aria-hidden="true">—</span>'; }
+    host.innerHTML = keys.map(function(k, ci){
       var rows = DATA[k];
       var meta = META[k];
       var body = rows.map(function(row){
-        return '<tr class="border-b border-parish-border align-top">'
-          + '<td class="px-3 py-2 text-[14px] font-semibold">'+esc(row.full_name||'')+'</td>'
-          + '<td class="px-3 py-2 text-[14px]">'+esc(row.phone||'')+'</td>'
-          + '<td class="px-3 py-2 text-[14px]">'+esc(row.zone||'')+'</td>'
-          + '<td class="px-3 py-2 text-[13px] text-muted-foreground whitespace-nowrap">'+esc(vnDate(row.created_at))+'</td>'
-          + '<td class="px-3 py-2"><div class="flex flex-wrap gap-1.5">'
-          +   '<button type="button" onclick="dkglViewDetail(\''+esc(row.id)+'\')" class="h-8 rounded-md border border-parish-border bg-parish-surface px-2.5 text-[12px] font-semibold text-foreground">👁 Xem chi tiết</button>'
-          +   (canAct ? '<button type="button" onclick="dkglOpenAssign(\''+esc(row.id)+'\')" class="h-8 rounded-md bg-parish-blue px-2.5 text-[12px] font-semibold text-white">➡ Chuyển vào lớp</button>' : '')
-          +   (canAct ? '<button type="button" onclick="dkglDelete(\''+esc(row.id)+'\')" class="h-8 rounded-md bg-parish-danger/10 px-2.5 text-[12px] font-semibold text-parish-danger border border-parish-danger/30">🗑 Xoá</button>' : '')
+        return '<tr>'
+          + '<td data-no-i18n class="dk-cl__name">'+esc(row.full_name||'')+'</td>'
+          + '<td data-no-i18n class="dk-cl__phone">'+cell(row.phone)+'</td>'
+          + '<td data-no-i18n>'+cell(row.zone)+'</td>'
+          + '<td data-no-i18n class="dk-cl__date">'+esc(vnDate(row.created_at))+'</td>'
+          + '<td class="sf-actions"><div class="dk-cl__acts">'
+          +   '<button type="button" onclick="dkglViewDetail(\''+esc(row.id)+'\')" class="sf-btn sf-btn--secondary sf-btn--sm">👁 Xem chi tiết</button>'
+          +   (canAct ? '<button type="button" onclick="dkglOpenAssign(\''+esc(row.id)+'\')" class="sf-btn sf-btn--primary sf-btn--sm">➡ Chuyển vào lớp</button>' : '')
+          +   (canAct ? '<button type="button" onclick="dkglDelete(\''+esc(row.id)+'\')" class="sf-btn sf-btn--danger-soft sf-btn--sm">🗑 Xoá</button>' : '')
           + '</div></td></tr>';
       }).join('');
-      return '<div class="mb-4 rounded-lg bg-parish-surface p-4 shadow-sm">'
-        + '<div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-parish-border pb-2">'
-        +   '<h3 class="text-[15px] font-bold uppercase tracking-wide text-parish-blue">'+meta.icon+' '+esc(meta.label)+' <span class="text-[13px] font-normal normal-case text-muted-foreground">('+rows.length+' người)</span></h3>'
-        +   (canAct ? '<button type="button" onclick="dkglPrintCluster(\''+esc(k)+'\')" class="h-9 rounded-md bg-parish-power px-3 text-[13px] font-semibold text-white">🖨️ In danh sách</button>' : '')
+      return '<section class="sf-card sf-card--flush dk-cl" data-dk-cluster aria-labelledby="dkClT'+ci+'">'
+        + '<div class="sf-card__header">'
+        +   '<h3 id="dkClT'+ci+'" class="sf-card__title dk-cl__title">'+meta.icon+' '+(meta.fixed ? esc(meta.label) : '<span data-no-i18n>'+esc(meta.label)+'</span>')+' <span class="dk-cl__count">('+rows.length+' người)</span></h3>'
+        +   (canAct ? '<div class="sf-card__actions"><button type="button" onclick="dkglPrintCluster(\''+esc(k)+'\')" class="sf-btn sf-btn--secondary sf-btn--sm">🖨️ In danh sách</button></div>' : '')
         + '</div>'
-        + '<div class="overflow-x-auto"><table class="w-full border-collapse text-left">'
-        +   '<thead><tr class="bg-parish-blue/5 text-parish-blue"><th class="px-3 py-2 text-[12px] font-bold uppercase">Họ Tên</th><th class="px-3 py-2 text-[12px] font-bold uppercase">SĐT</th><th class="px-3 py-2 text-[12px] font-bold uppercase">Giáo Khu</th><th class="px-3 py-2 text-[12px] font-bold uppercase">Ngày Gửi</th><th class="px-3 py-2 text-[12px] font-bold uppercase">Thao Tác</th></tr></thead>'
-        +   '<tbody>'+body+'</tbody></table></div></div>';
+        + '<div class="sf-table-wrap dk-cl__wrap"><table class="sf-table sf-table--striped sf-table--compact sf-table--sticky">'
+        +   '<thead><tr><th>Họ Tên</th><th>SĐT</th><th>Giáo Khu</th><th>Ngày Gửi</th><th class="sf-actions">Thao Tác</th></tr></thead>'
+        +   '<tbody>'+body+'</tbody></table></div></section>';
     }).join('');
     ic();
   }
@@ -87,78 +114,112 @@
     return null;
   }
 
+  /* ---------- Hộp thoại (7.4b) ----------
+     [7.4b] Hộp Chi Tiết và Chuyển Vào Lớp dùng hộp thoại chung SfidesModal (6.1): khóa cuộn nền, giữ Tab trong hộp, Esc đóng, trả tiêu điểm về nút đã mở.
+     Hộp vẫn mang id #dkglModal (dựng lúc mở, gỡ lúc đóng); window.dkglCloseModal giữ nguyên tên. Nhập Đơn nằm ở dang-ky-nhap.js (#dkNhap). */
+  function dkHead(id, titleHtml){
+    return '<header class="sf-modal__header"><h2 id="'+id+'" class="sf-modal__title">'+titleHtml+'</h2>'
+      + '<button type="button" data-dk-close onclick="dkglCloseModal()" class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>';
+  }
+  function dkBox(titleId){
+    var box = D.createElement('div');
+    box.id = 'dkglModal'; box.className = 'sf-modal__box sf-modal--md';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby',titleId);
+    return box;
+  }
+  function dkglOpenModal(box, focus){
+    dkglCloseModal();
+    var h = window.SfidesModal.open(box, { focus: focus, onClose: function(){ box._closed = true; } });
+    box._h = h;
+    box.querySelectorAll('[data-dk-close]').forEach(function(b){ b.onclick = function(){ h.close('x'); }; });
+    ic();
+    return h;
+  }
+  window.dkglCloseModal = function(){ var m = D.getElementById('dkglModal'); if(!m) return; if(m._h) m._h.close('api'); else m.remove(); };
+
   /* ---------- Xem chi tiết ---------- */
   window.dkglViewDetail = function(id){
     var row = rowById(id); if(!row) return;
-    var html = '<div class="w-full max-w-md rounded-xl bg-parish-surface p-5 shadow-2xl">'
-      + '<div class="mb-3 flex items-center justify-between border-b border-parish-border pb-2">'
-      +   '<h3 class="text-[16px] font-bold text-parish-blue">Chi Tiết Đăng Ký Học Giáo Lý</h3>'
-      +   '<button type="button" onclick="dkglCloseModal()" class="text-[20px] leading-none text-muted-foreground hover:text-parish-danger">&times;</button></div>'
-      + '<div class="space-y-1.5 text-[14px]">'
-      +   '<p><b>Họ tên:</b> '+esc(row.full_name||'—')+'</p>'
-      +   '<p><b>Số điện thoại:</b> '+esc(row.phone||'—')+'</p>'
-      +   '<p><b>Giáo khu:</b> '+esc(row.zone||'—')+'</p>'
-      +   '<p><b>Lớp mong muốn:</b> '+esc(row.class_level||'—')+'</p>'
-      +   (row.birth_date ? '<p><b>Ngày sinh:</b> '+esc(vnDate(row.birth_date))+'</p>' : '')
-      +   (row.note ? '<p><b>Ghi chú:</b> '+esc(row.note)+'</p>' : '')
-      +   '<p><b>Mã tra cứu:</b> '+esc(row.lookup_code||'—')+'</p>'
-      +   '<p><b>Ngày gửi:</b> '+esc(fmtDT(row.created_at))+'</p>'
-      + '</div>'
-      + '<div class="mt-4 text-right"><button type="button" onclick="dkglCloseModal()" class="h-9 rounded-md bg-parish-blue px-4 text-[13px] font-semibold text-white">Đóng</button></div>'
-      + '</div>';
-    dkglOpenModal(html);
+    var box = dkBox('dkDtTitle');
+    box.innerHTML = dkHead('dkDtTitle','Chi Tiết Đăng Ký Học Giáo Lý')
+      + '<div class="sf-modal__body"><dl class="dk-dl">'
+      +   '<dt>Họ tên</dt><dd data-no-i18n>'+esc(row.full_name||'—')+'</dd>'
+      +   '<dt>Số điện thoại</dt><dd data-no-i18n>'+esc(row.phone||'—')+'</dd>'
+      +   '<dt>Giáo khu</dt><dd data-no-i18n>'+esc(row.zone||'—')+'</dd>'
+      +   '<dt>Lớp mong muốn</dt><dd data-no-i18n>'+esc(row.class_level||'—')+'</dd>'
+      +   (row.birth_date ? '<dt>Ngày sinh</dt><dd data-no-i18n>'+esc(vnDate(row.birth_date))+'</dd>' : '')
+      +   (row.note ? '<dt>Ghi chú</dt><dd data-no-i18n>'+esc(row.note)+'</dd>' : '')
+      +   '<dt>Mã tra cứu</dt><dd data-no-i18n>'+esc(row.lookup_code||'—')+'</dd>'
+      +   '<dt>Ngày gửi</dt><dd data-no-i18n>'+esc(fmtDT(row.created_at))+'</dd>'
+      + '</dl></div>'
+      + '<footer class="sf-modal__footer"><button type="button" data-dk-close onclick="dkglCloseModal()" class="sf-btn sf-btn--primary">Đóng</button></footer>';
+    dkglOpenModal(box, '.sf-modal__footer .sf-btn');
   };
 
-  function dkglOpenModal(innerHtml){
-    dkglCloseModal();
-    var w = D.createElement('div');
-    w.id = 'dkglModal';
-    w.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4';
-    w.innerHTML = innerHtml;
-    D.body.appendChild(w);
-    ic();
-  }
-  window.dkglCloseModal = function(){ var m = D.getElementById('dkglModal'); if(m) m.remove(); };
-
   /* ---------- Chuyển vào lớp ---------- */
+  var ASSIGN_SEQ = 0, ASSIGNING = false;
   window.dkglOpenAssign = async function(id){
     if(!dkglFull()){ T('Bạn không có quyền chuyển lớp.','warning'); return; }
     var row = rowById(id); if(!row) return;
     var c = sb(); if(!c){ T('Chưa kết nối CSDL.','warning'); return; }
-    var r = await c.from('giao_ly_lop').select('id,ten_lop,nien_khoa,nam_hoc').order('thu_tu',{ascending:true}).order('ten_lop',{ascending:true});
-    if(r.error){ T('Không tải được danh sách lớp: '+r.error.message,'warning'); return; }
+    var my = ++ASSIGN_SEQ, r;
+    try{ r = await c.from('giao_ly_lop').select('id,ten_lop,nien_khoa,nam_hoc').order('thu_tu',{ascending:true}).order('ten_lop',{ascending:true}); }
+    catch(ex){ r = { error: ex }; }
+    if(my !== ASSIGN_SEQ) return;
+    if(r.error){ T('Không tải được danh sách lớp: '+(r.error.message||r.error),'warning'); return; }
     LOP_CACHE = r.data||[];
     if(!LOP_CACHE.length){ T('Chưa có lớp giáo lý nào trong "Lớp Giáo Lý & Khảo Thí" để chuyển vào.','warning'); return; }
     var opts = LOP_CACHE.map(function(l){
-      return '<button type="button" onclick="dkglConfirmAssign(\''+esc(id)+'\',\''+esc(l.id)+'\')" class="block w-full rounded-md border border-parish-border px-3 py-2 text-left text-[14px] hover:bg-parish-blue/5">'
-        + esc(l.ten_lop||'(Không tên)') + (l.nien_khoa||l.nam_hoc ? ' <span class="text-[12px] text-muted-foreground">— Năm học '+esc(l.nien_khoa||l.nam_hoc)+'</span>' : '')
-        + '</button>';
+      return '<li><button type="button" onclick="dkglConfirmAssign(\''+esc(id)+'\',\''+esc(l.id)+'\')" class="dk-as__opt">'
+        + (l.ten_lop ? '<span class="dk-as__name" data-no-i18n>'+esc(l.ten_lop)+'</span>' : '<span class="dk-as__name">(Không tên)</span>')
+        + (l.nien_khoa||l.nam_hoc ? ' <span class="dk-as__year">— Năm học <span data-no-i18n>'+esc(l.nien_khoa||l.nam_hoc)+'</span></span>' : '')
+        + '</button></li>';
     }).join('');
-    var html = '<div class="w-full max-w-md rounded-xl bg-parish-surface p-5 shadow-2xl">'
-      + '<div class="mb-3 flex items-center justify-between border-b border-parish-border pb-2">'
-      +   '<h3 class="text-[16px] font-bold text-parish-blue">Chuyển "'+esc(row.full_name||'')+'" Vào Lớp</h3>'
-      +   '<button type="button" onclick="dkglCloseModal()" class="text-[20px] leading-none text-muted-foreground hover:text-parish-danger">&times;</button></div>'
-      + '<div class="space-y-2">'+opts+'</div>'
-      + '</div>';
-    dkglOpenModal(html);
+    var box = dkBox('dkAsTitle');
+    box.innerHTML = dkHead('dkAsTitle','Chuyển "'+esc(row.full_name||'')+'" Vào Lớp')
+      + '<div class="sf-modal__body"><p class="dk-as__hint" id="dkAsHint">Chọn lớp để xếp học viên này vào.</p>'
+      +   '<ul class="dk-as__list" aria-describedby="dkAsHint">'+opts+'</ul></div>'
+      + '<footer class="sf-modal__footer dk-foot"><p class="sf-field__error dk-foot__err" id="dkAsErr" role="alert" hidden></p>'
+      +   '<button type="button" data-dk-close class="sf-btn sf-btn--secondary">Huỷ</button></footer>';
+    dkglOpenModal(box, '.dk-as__opt');
   };
 
+  /* [7.4b] Bấm hai lần nhanh chỉ xếp lớp một lần (ASSIGNING + khóa các nút lớp); lỗi hiện ngay trong hộp, hộp còn để chọn lại;
+     chỉ đóng hộp khi đã ghi xong. Lỗi bất ngờ (mất mạng…) được bắt thay vì để im lặng. */
   window.dkglConfirmAssign = async function(regId, lopId){
+    if(ASSIGNING) return;
     var row = rowById(regId); if(!row) return;
     var lop = LOP_CACHE.filter(function(l){ return String(l.id)===String(lopId); })[0]; if(!lop) return;
     var c = sb(); if(!c){ T('Chưa kết nối CSDL.','warning'); return; }
-    dkglCloseModal();
+    var box = D.getElementById('dkglModal'); if(box && !box.querySelector('.dk-as__opt')) box = null;
+    function busy(on){
+      if(!box) return;
+      if(on) box.setAttribute('aria-busy','true'); else box.removeAttribute('aria-busy');
+      box.querySelectorAll('.dk-as__opt').forEach(function(b){ b.disabled = !!on; });
+    }
+    function fail(m){
+      var er = D.getElementById('dkAsErr');
+      if(box && !box._closed && er){ er.textContent = m; er.hidden = false; } else T(m,'error');
+    }
+    ASSIGNING = true; busy(true);
+    var er0 = D.getElementById('dkAsErr'); if(er0 && box){ er0.textContent = ''; er0.hidden = true; }
     var stu = {
       lop_id: lop.id, ho_ten: row.full_name||'', ten_thanh: row.saint_name||null,
       ngay_sinh: row.birth_date||null, giao_khu: row.zone||null,
       ghi_chu: 'Chuyển từ Đăng Ký Học Giáo Lý — mã tra cứu '+(row.lookup_code||row.id)
     };
-    var ins = await c.from('giao_ly_hoc_vien').insert(stu);
-    if(ins.error){ T('Xếp lớp thất bại (bảng giao_ly_hoc_vien): '+ins.error.message,'error'); return; }
-    var upd = await c.from('pastoral_registrations').update({ status:'assigned', class_name: lop.ten_lop||null }).eq('id', regId).eq('status','approved');
-    if(upd.error){ T('Đã thêm học viên nhưng cập nhật đơn đăng ký thất bại: '+upd.error.message,'warning'); }
+    var ins;
+    try{ ins = await c.from('giao_ly_hoc_vien').insert(stu); }catch(ex){ ins = { error: ex }; }
+    if(ins.error){ ASSIGNING = false; busy(false); fail('Xếp lớp thất bại (bảng giao_ly_hoc_vien): '+(ins.error.message||ins.error)); return; }
+    var upd;
+    try{ upd = await c.from('pastoral_registrations').update({ status:'assigned', class_name: lop.ten_lop||null }).eq('id', regId).eq('status','approved'); }
+    catch(ex){ upd = { error: ex }; }
+    ASSIGNING = false;
+    dkglCloseModal();
+    if(upd.error){ T('Đã thêm học viên nhưng cập nhật đơn đăng ký thất bại: '+(upd.error.message||upd.error),'warning'); }
     else T('Đã chuyển "'+(row.full_name||'')+'" vào lớp '+(lop.ten_lop||'')+'.','success');
     dkglLoad();
+    var hostEl = D.getElementById('dkglClusters'); if(hostEl){ hostEl.setAttribute('tabindex','-1'); hostEl.focus(); }
     try{ if(typeof window.loadGiaoLyTabs==='function') window.loadGiaoLyTabs(true); }catch(_){ }
   };
 

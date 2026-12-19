@@ -1,0 +1,20 @@
+'use strict';
+/* 7.3d5 — Sự Kiện › góc nhìn phụ huynh (.sf-card, .sf-badge, .sf-state) + hộp Đồng Ý (.sf-modal qua SfidesModal); giữ id/class/data-*, truy vấn, chống bấm đôi. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css');
+const v = sk.slice(sk.indexOf('async function renderRosterParentView('), sk.indexOf('function openConsentModal('));
+const m = sk.slice(sk.indexOf('function openConsentModal('), sk.indexOf('TAB 4: KANBAN PHÂN CÔNG'));
+assert(/sf-card/.test(v) && /sf-badge--success/.test(v) && /sf-badge--neutral/.test(v) && /sf-state--compact/.test(v), 'dùng .sf-card, .sf-badge, .sf-state');
+for (const k of ['skParentReg', 'skParentConsent', 'skParentYte']) assert(v.includes(k), 'giữ class ' + k);
+assert(/data-hv=/.test(v) && /data-tv=/.test(v) && /data-no-i18n/.test(v), 'giữ data-hv, data-tv; tên em không dịch');
+assert(/\.eq\('household_id', u\.household_id\)/.test(v) && /giao_ly_su_kien_thanh_vien/.test(v), 'giữ truy vấn theo hộ');
+assert(/_busy/.test(v), 'chống đăng ký trùng khi bấm đôi');
+assert(!/bg-parish-|text-\[1[0-9]px\]|rounded-md bg-/.test(v + m), 'không còn Tailwind cũ');
+for (const id of ['skConsentModal', 'skConsentCk', 'skConsentSave', 'skConsentErr']) assert(m.includes('"' + id + '"') || m.includes("'" + id + "'"), 'giữ id #' + id);
+assert(/SfidesModal\.open\(box/.test(m) && /aria-modal/.test(m) && /aria-labelledby/.test(m) && /sf-modal__footer/.test(m), 'SfidesModal + role dialog + chân');
+assert(/_saving/.test(m) && /aria-busy/.test(m) && /aria-invalid/.test(m) && /role="alert"/.test(m), 'chặn bấm đôi + lỗi dưới ô');
+assert(/giao_ly_su_kien_dong_y/.test(m) && /da_ky:true/.test(m) && /chu_ky_data:'tick'/.test(m) && /da_ky_dong_y/.test(m), 'giữ ghi đồng ý');
+const c = css.slice(css.indexOf('7.3d5 Sự Kiện'));
+assert(c.includes('.sk-pv__kid{') && !/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3d5 dùng token');
+console.log('OK su-kien-phu-huynh');

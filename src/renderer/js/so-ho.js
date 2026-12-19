@@ -1,8 +1,8 @@
 /* SFides — 4.3: mini sổ hộ (hộ + thành viên) và tự điền hồ sơ học viên từ thành viên. */
 (function(root){
   'use strict';
-  var HO = [['household_code','Mã hộ *'],['head_name','Chủ hộ *'],['zone','Giáo khu *'],['group_unit','Tổ / xóm đạo'],['address','Địa chỉ'],['phone','Điện thoại']];
-  var TV = [['saint_name','Tên thánh'],['full_name','Họ và tên *'],['relationship','Quan hệ','rel'],['gender','Giới tính','sex'],['dob','Ngày sinh','date'],['phone','Điện thoại']];
+  var HO = [['household_code','Mã hộ','text',1],['head_name','Chủ hộ','text',1],['zone','Giáo khu','text',1],['group_unit','Tổ / xóm đạo'],['address','Địa chỉ'],['phone','Điện thoại']];
+  var TV = [['saint_name','Tên thánh'],['full_name','Họ và tên','text',1],['relationship','Quan hệ','rel'],['gender','Giới tính','sex'],['dob','Ngày sinh','date'],['phone','Điện thoại']];
   var OPT = { rel:['Chủ hộ','Vợ/Chồng','Con','Cha','Mẹ','Khác'], sex:['Nam','Nữ'] };
 
   /* Trường hồ sơ học viên suy ra từ sổ hộ. Cha/mẹ chỉ tự điền khi thành viên là "Con". */
@@ -39,59 +39,103 @@
     return r.data || [];
   }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
-  var INP = 'mt-1 w-full rounded-md border border-parish-border bg-transparent px-2 py-1';
   var BTN = 'rounded-md border border-parish-blue px-3 py-1 text-[13px] font-semibold text-parish-blue';
+  var B2 = 'sf-btn sf-btn--secondary sf-btn--sm';
 
+  /* [7.5] Hộp Sổ Hộ dùng hộp thoại chung SfidesModal (6.1), cỡ lớn (800 px): đầu hộp (tiêu đề + ✕), thân cuộn (danh sách bằng bảng chung + biểu mẫu),
+     chân cố định (Đóng). Mỗi ô có nhãn thật (label for/id), lỗi bắt buộc / trùng mã hiện ngay dưới ô, lỗi ghi hiện dưới biểu mẫu (#sohoErr),
+     bấm Lưu / Bỏ nhiều lần cùng nhịp chỉ ghi một lần, chuyển màn nhanh chỉ vẽ màn cuối (SEQ). Giữ nguyên: [data-soho], [data-body], [data-open|edit|del|back|x|err],
+     tên ô, bảng households / household_members, status active/inactive, mọi câu chữ cũ. */
+  function field(f, pre){
+    var id = pre + f[0], req = !!f[3], c = OPT[f[2]]
+      ? '<select id="'+id+'" name="'+f[0]+'" class="sf-select"><option value="">—</option>'+OPT[f[2]].map(function(o){ return '<option>'+o+'</option>'; }).join('')+'</select>'
+      : '<input id="'+id+'" name="'+f[0]+'" type="'+(f[2]||'text')+'" class="sf-input" autocomplete="off"'+(req?' aria-required="true"':'')+' aria-describedby="'+id+'Err">';
+    return '<div class="sf-field"><label class="sf-label'+(req?' sf-label--req':'')+'" for="'+id+'">'+f[1]+'</label>'+c+'<p class="sf-field__error" id="'+id+'Err" role="alert" hidden></p></div>';
+  }
   function formHtml(fields){
-    return '<form class="my-3 grid grid-cols-2 gap-2 text-[13px]">' + fields.map(function(f){
-      var c = OPT[f[2]] ? '<select name="'+f[0]+'" class="'+INP+'"><option value="">—</option>'+OPT[f[2]].map(function(o){ return '<option>'+o+'</option>'; }).join('')+'</select>'
-        : '<input name="'+f[0]+'" type="'+(f[2]||'text')+'" class="'+INP+'">';
-      return '<label>'+f[1]+c+'</label>';
-    }).join('') + '<button type="submit" class="'+BTN+' col-span-2">Lưu</button></form>';
+    return '<form class="sf-form-grid soho__form" novalidate>' + fields.map(function(f){ return field(f, 'soho_'); }).join('')
+      + '<div class="sf-field sf-field--wide soho__acts"><button type="submit" class="sf-btn sf-btn--primary">Lưu</button><button type="button" data-cancel class="sf-btn sf-btn--secondary" hidden>Huỷ</button></div></form>';
+  }
+  function tbl(head, rows){
+    return '<div class="sf-table-wrap soho__wrap"><table class="sf-table sf-table--striped sf-table--compact sf-table--sticky"><thead><tr>'+head+'<th class="sf-actions">Thao Tác</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   }
 
   async function open(){
-    var el = document.createElement('div');
-    el.className = 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4';
-    el.innerHTML = '<div class="my-6 w-full max-w-2xl rounded-xl bg-parish-surface p-5 shadow-2xl"><h3 class="mb-3 text-[17px] font-bold text-parish-blue">Sổ hộ</h3><div data-body></div><button type="button" data-x class="mt-3 w-full rounded-md border border-parish-border py-2">Đóng</button></div>';
-    el.querySelector('[data-x]').onclick = function(){ el.remove(); };
-    document.body.appendChild(el);
-    var body = el.querySelector('[data-body]');
+    if(document.getElementById('sohoModal')) return;
+    var box = document.createElement('div'), SEQ = 0, busy = false;
+    box.id = 'sohoModal'; box.className = 'sf-modal__box sf-modal--lg';
+    box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','sohoTitle');
+    box.innerHTML = '<header class="sf-modal__header"><h2 id="sohoTitle" class="sf-modal__title">Sổ hộ</h2>'
+      + '<button type="button" data-x class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'
+      + '<div class="sf-modal__body" data-body></div>'
+      + '<footer class="sf-modal__footer"><button type="button" data-x class="sf-btn sf-btn--secondary">Đóng</button></footer>';
+    var h = window.SfidesModal.open(box, { onClose: function(){ box._closed = true; } });
+    box.querySelectorAll('[data-x]').forEach(function(b){ b.onclick = function(){ h.close('x'); }; });
+    var body = box.querySelector('[data-body]');
+    function setBusy(on){ busy = !!on; if(on) box.setAttribute('aria-busy','true'); else box.removeAttribute('aria-busy'); body.querySelectorAll('button').forEach(function(b){ b.disabled = !!on; }); }
 
     /* Một màn hình: danh sách + form thêm/sửa. ho=null là danh sách hộ. */
-    async function show(ho, edit){
-      var list = ho ? await members(ho.id) : await households();
+    async function show(ho, edit, keepFocus){
+      var my = ++SEQ, list;
+      try{ list = ho ? await members(ho.id) : await households(); }catch(ex){ list = null; }
+      if(my !== SEQ || box._closed) return;
+      if(!list){ body.innerHTML = '<div class="sf-state sf-state--error" role="alert"><p class="sf-state__text">Không tải được dữ liệu.</p></div>'; return; }
       var fields = ho ? TV : HO;
-      body.innerHTML = (ho ? '<button type="button" data-back class="'+BTN+'">← Danh sách hộ</button><p class="mt-2 font-semibold">Hộ '+esc(ho.household_code)+' — '+esc(ho.head_name)+'</p>' : '') +
-        '<div class="max-h-60 overflow-auto">' + list.map(function(x, i){
-          var label = ho ? [x.saint_name, x.full_name, x.relationship && '('+x.relationship+')'].filter(Boolean).join(' ') : x.household_code+' — '+x.head_name+' · '+(x.zone||'');
-          return '<div class="flex items-center gap-2 border-b border-parish-border py-1 text-[13px]"><span class="flex-1">'+esc(label)+'</span>' +
-            (ho ? '' : '<button type="button" data-open="'+i+'" class="'+BTN+'">Thành viên</button>') +
-            '<button type="button" data-edit="'+i+'" class="'+BTN+'">Sửa</button>' +
-            (ho ? '<button type="button" data-del="'+i+'" class="'+BTN+'">Bỏ</button>' : '') + '</div>';
-        }).join('') + '</div><p class="mt-3 font-semibold">' + (edit ? 'Sửa' : 'Thêm') + (ho ? ' thành viên' : ' hộ') + '</p>' + formHtml(fields) + '<p data-err class="text-[13px] text-parish-danger"></p>';
+      /* tên, mã hộ, giáo khu là dữ liệu (không dịch); quan hệ là giá trị chọn sẵn nên vẫn dịch được */
+      var rows = list.map(function(x, i){
+        return ho
+          ? '<tr><td data-no-i18n>'+esc([x.saint_name, x.full_name].filter(Boolean).join(' '))+'</td><td>'+esc(x.relationship||'')+'</td><td data-no-i18n>'+esc(x.dob||x.birth_date||'')+'</td><td data-no-i18n>'+esc(x.phone||'')+'</td>'
+            + '<td class="sf-actions"><div class="soho__acts-r"><button type="button" data-edit="'+i+'" class="'+B2+'">Sửa</button><button type="button" data-del="'+i+'" class="'+B2+' sf-btn--danger-soft">Bỏ</button></div></td></tr>'
+          : '<tr><td data-no-i18n>'+esc(x.household_code)+'</td><td data-no-i18n>'+esc(x.head_name)+'</td><td data-no-i18n>'+esc(x.zone||'')+'</td>'
+            + '<td class="sf-actions"><div class="soho__acts-r"><button type="button" data-open="'+i+'" class="'+B2+'">Thành viên</button><button type="button" data-edit="'+i+'" class="'+B2+'">Sửa</button></div></td></tr>';
+      }).join('');
+      var title = ho ? (edit ? 'Sửa thành viên' : 'Thêm thành viên') : (edit ? 'Sửa hộ' : 'Thêm hộ');
+      body.innerHTML = (ho ? '<div class="soho__head"><button type="button" data-back class="'+B2+'">← Danh sách hộ</button><p class="soho__ho">Hộ <span data-no-i18n>'+esc(ho.household_code)+' — '+esc(ho.head_name)+'</span></p></div>' : '')
+        + (list.length ? tbl(ho ? '<th>Họ và tên</th><th>Quan hệ</th><th>Ngày sinh</th><th>Điện thoại</th>' : '<th>Mã hộ</th><th>Chủ hộ</th><th>Giáo khu</th>', rows)
+          : '<div class="sf-state sf-state--compact" role="status"><p class="sf-state__text">'+(ho ? 'Hộ này chưa có thành viên.' : 'Chưa có hộ nào.')+'</p></div>')
+        + '<section class="sf-form-section soho__sec" aria-labelledby="sohoFT"><h3 class="sf-form-section__title" id="sohoFT">'+title+'</h3>' + formHtml(fields) + '<p data-err id="sohoErr" class="sf-field__error soho__err" role="alert" hidden></p></section>';
       var form = body.querySelector('form'), err = body.querySelector('[data-err]');
-      if(edit) fields.forEach(function(f){ form.elements[f[0]].value = edit[f[0]] || ''; });
-      var back = body.querySelector('[data-back]'); if(back) back.onclick = function(){ show(null); };
-      body.querySelectorAll('[data-open]').forEach(function(b){ b.onclick = function(){ show(list[b.getAttribute('data-open')]); }; });
-      body.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ show(ho, list[b.getAttribute('data-edit')]); }; });
+      function gErr(m){ err.textContent = m || ''; err.hidden = !m; }
+      function fErr(name, m){
+        var e = form.querySelector('#soho_'+name+'Err'), i = form.elements[name]; if(!e || !i) return;
+        e.textContent = m || ''; e.hidden = !m;
+        if(m) i.setAttribute('aria-invalid','true'); else i.removeAttribute('aria-invalid');
+      }
+      if(edit){ fields.forEach(function(f){ form.elements[f[0]].value = edit[f[0]] || ''; }); var cb = form.querySelector('[data-cancel]'); cb.hidden = false; cb.onclick = function(){ show(ho); }; }
+      form.addEventListener('input', function(ev){ if(ev.target && ev.target.name) fErr(ev.target.name, ''); gErr(''); });
+      var back = body.querySelector('[data-back]'); if(back) back.onclick = function(){ show(null, null, true); };
+      body.querySelectorAll('[data-open]').forEach(function(b){ b.onclick = function(){ show(list[b.getAttribute('data-open')], null, true); }; });
+      body.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick = function(){ show(ho, list[b.getAttribute('data-edit')], true); }; });
       body.querySelectorAll('[data-del]').forEach(function(b){ b.onclick = async function(){
-        var r = await db().from('household_members').update({ status:'inactive' }).eq('id', list[b.getAttribute('data-del')].id);
-        if(r.error) err.textContent = r.error.message; else show(ho);
+        if(busy) return;
+        setBusy(true);
+        var r; try{ r = await db().from('household_members').update({ status:'inactive' }).eq('id', list[b.getAttribute('data-del')].id); }catch(ex){ r = { error: ex }; }
+        if(box._closed) return;
+        if(r.error){ setBusy(false); gErr(r.error.message || String(r.error)); return; }
+        setBusy(false); show(ho);
       }; });
       form.onsubmit = async function(ev){
         ev.preventDefault();
-        var d = {}; fields.forEach(function(f){ d[f[0]] = form.elements[f[0]].value.trim() || null; });
-        if(fields.some(function(f){ return /\*$/.test(f[1]) && !d[f[0]]; })){ err.textContent = 'Vui lòng điền các ô có dấu *.'; return; }
-        if(!ho && list.some(function(x){ return x.household_code===d.household_code && (!edit || x.id!==edit.id); })){ err.textContent = 'Mã hộ đã tồn tại.'; return; }
+        if(busy || box._closed) return;
+        var d = {}, bad = null; gErr('');
+        fields.forEach(function(f){ d[f[0]] = form.elements[f[0]].value.trim() || null; fErr(f[0], ''); });
+        fields.forEach(function(f){ if(f[3] && !d[f[0]]){ fErr(f[0], 'Vui lòng điền ô này.'); bad = bad || f[0]; } });
+        if(!bad && !ho && list.some(function(x){ return x.household_code===d.household_code && (!edit || x.id!==edit.id); })){ fErr('household_code', 'Mã hộ đã tồn tại.'); bad = 'household_code'; }
+        if(bad){ form.elements[bad].focus(); return; }
         if(ho){ d.household_id = ho.id; d.household_code = ho.household_code; d.birth_date = d.dob; d.is_head = d.relationship==='Chủ hộ'; }
         d.status = 'active';
-        var t = db().from(ho ? 'household_members' : 'households');
-        var r = edit ? await t.update(d).eq('id', edit.id).select() : await t.insert(d).select();
-        if(r.error || !(r.data||[]).length){ err.textContent = r.error ? r.error.message : 'Không lưu được.'; return; }
+        setBusy(true);
+        var r;
+        try{ var t = db().from(ho ? 'household_members' : 'households'); r = edit ? await t.update(d).eq('id', edit.id).select() : await t.insert(d).select(); }
+        catch(ex){ r = { error: ex }; }
+        if(box._closed) return;
+        if(r.error || !(r.data||[]).length){ setBusy(false); gErr(r.error ? (r.error.message || String(r.error)) : 'Không lưu được.'); return; }
+        setBusy(false);
         if(!ho) await households();
-        show(ho);
+        await show(ho);
+        var first = body.querySelector('form input'); if(first) first.focus();
       };
+      if(keepFocus){ body.setAttribute('tabindex','-1'); body.focus(); }
     }
     show(null);
   }

@@ -1,6 +1,6 @@
 # SFides — Hướng dẫn sử dụng nhanh
 
-SFides là app quản lý **lớp giáo lý** chạy hoàn toàn trên máy của bạn (không cần mạng). Tài liệu này đi qua những việc thường làm nhất. Ảnh minh họa dùng dữ liệu mẫu.
+SFides là app quản lý **lớp giáo lý** chạy hoàn toàn trên máy của bạn (không cần mạng). Tài liệu này đi qua những việc thường làm nhất (hướng dẫn tiếng Anh: `HUONG-DAN-SU-DUNG.en.md`). Ảnh minh họa dùng dữ liệu mẫu.
 
 > Cài đặt và cảnh báo khi mở lần đầu: xem `HUONG-DAN-MO-APP-LAN-DAU.md`.
 > Sao lưu và khôi phục dữ liệu: xem `HUONG-DAN-SAO-LUU-KHOI-PHUC.md`.
@@ -36,48 +36,99 @@ Mỗi lần mở app, đăng nhập bằng tên đăng nhập và mật khẩu.
 
 ## 3. Màn hình chính
 
-Thanh trên cùng có tên người đăng nhập và các nút **Tài khoản**, **Đồng bộ** (chỉ quản trị và trưởng ban thấy), **Đổi mật khẩu**, **Đăng xuất**. Bên dưới là ba tab:
-
-| Tab | Dùng để |
-|---|---|
-| **Lớp Giáo Lý & Khảo Thí** | lớp, học viên, điểm danh, bảng điểm, đề thi, lịch học |
-| **Sự Kiện & Ngoại Khóa** | cắm trại, văn nghệ, bác ái… từ kế hoạch tới quyết toán |
-| **Đăng Ký Học Giáo Lý** | nhập đơn đăng ký, duyệt và xếp lớp |
+Giao diện chia ba vùng: **menu bên trái**, **thanh đầu trang** và **vùng nội dung**.
 
 ![Màn hình chính](anh/04-man-hinh-chinh.png)
+
+**Menu bên trái** gồm hai nhóm:
+
+| Nhóm | Mục | Dùng để |
+|---|---|---|
+| Giáo lý | **Lớp Giáo Lý** | lớp, học viên, điểm danh, bảng điểm, đề thi, lịch học |
+| | **Sự Kiện** | cắm trại, văn nghệ, bác ái… từ kế hoạch tới quyết toán |
+| | **Đăng Ký** | nhập đơn đăng ký học giáo lý, duyệt và xếp lớp |
+| Hệ thống | **Đồng bộ** | chuyển dữ liệu giữa các máy (chỉ quản trị và trưởng ban thấy) |
+| | **Tài khoản** | quản lý người dùng (quản trị và trưởng ban) |
+| | **Kiểm tra máy** | thử camera, in giấy, thư mục chung… |
+
+Bấm nút thu gọn ở góc trên trái để thu menu thành một cột biểu tượng khi cần thêm chỗ. **Sổ Hộ** mở từ nút **Sổ hộ** trong tab **Học Viên** (mục 4). Giáo Lý Viên chỉ thấy các mục mình được phép dùng.
+
+**Thanh đầu trang** có tên mục đang mở cùng tên giáo xứ, nút **chế độ sáng/tối**, nút **🌐 ngôn ngữ**, và tên người đăng nhập. Bấm vào tên để mở menu nhỏ gồm **Đổi mật khẩu** và **Đăng xuất**.
+
+### Sáng / tối và ngôn ngữ
+
+![Nút chế độ và ngôn ngữ](anh/14-nut-sang-toi-ngon-ngu.png)
+
+- Nút **Tối** (hoặc **Sáng**) đổi chế độ màu cho toàn app. Lần đầu app theo cài đặt của Windows/macOS.
+- Nút **English** (hoặc **Tiếng Việt**) đổi ngôn ngữ giao diện giữa tiếng Việt và tiếng Anh. Có bản hướng dẫn tiếng Anh: `HUONG-DAN-SU-DUNG.en.md`.
+- Lựa chọn được **nhớ trên máy này** và không đồng bộ sang máy khác, nên mỗi máy chọn riêng.
+- Tên học viên, tên giáo xứ và mọi nội dung bạn nhập giữ nguyên, không bị dịch. **Bản in A4 và giấy chứng nhận luôn bằng tiếng Việt**, dù đang dùng giao diện tiếng Anh.
+
+![Chế độ tối](anh/13-che-do-toi.png)
+
+![Giao diện tiếng Anh](anh/15-doi-ngon-ngu.png)
+
+### Dùng bàn phím
+
+| Phím | Tác dụng |
+|---|---|
+| **Tab** (lần đầu sau khi mở) | hiện liên kết **Chuyển tới nội dung chính**; nhấn Enter để nhảy thẳng vào nội dung |
+| **Alt+1 … Alt+6** | mở các mục menu theo thứ tự đang hiện (Alt+1 là mục đầu tiên) |
+| **← →** (đang ở một tab con) | chuyển qua lại giữa các tab con; **Home**, **End** về tab đầu, tab cuối |
+| **↓ ↑** (trong menu **Thao tác**) | di chuyển giữa các lệnh |
+| **Esc** | đóng hộp thoại đang mở; trong menu **Thao tác** và menu tên người dùng, Esc đóng menu khi con trỏ đang ở trong menu (mở bằng phím ↓). Mở menu bằng chuột thì bấm lại nút hoặc bấm ra ngoài để đóng |
 
 ---
 
 ## 4. Lớp và học viên
 
-**Tạo lớp:** bấm **+ Tạo Lớp Mới**. Chọn một lớp ở dãy tên lớp thì các phần bên dưới (điểm danh, bài học, học viên, bảng điểm…) hiện dữ liệu của lớp đó. Các nút **Sửa Lớp**, **Phân Công GLV**, **Xóa Lớp** nằm cùng hàng.
+Vào **Lớp Giáo Lý**. Đầu trang là ô **Lớp Giáo Lý** để chọn lớp đang làm việc, kèm nút **Thao tác**. Mọi thứ bên dưới đều theo lớp bạn vừa chọn.
 
-**Thêm học viên** (ở phần **Học Viên**), có ba cách:
+**Thao tác** gom các lệnh về lớp: **Tạo Lớp Mới**, **Phân Công GLV**, **Sửa Lớp**, **Xóa Lớp** (xóa lớp là thao tác nhạy cảm nên app hỏi mật khẩu quản trị; lệnh nào bạn không đủ quyền sẽ không hiện).
 
-1. **+ Thêm Học Viên** hoặc **+ Hồ sơ đầy đủ**: nhập tay, hồ sơ đầy đủ có cả thông tin gia đình/phụ huynh.
+Dưới ô chọn lớp là **bốn ô thống kê** tính từ dữ liệu thật của lớp:
+
+| Ô | Ý nghĩa |
+|---|---|
+| **Sĩ số** | số học viên trong lớp |
+| **Chuyên cần** | tỷ lệ có mặt, từ các buổi đã điểm danh |
+| **Điểm TB cả năm** | điểm trung bình của những học viên đã có điểm |
+| **Bài học** | số bài đã soạn và ngày bài gần nhất |
+
+Chưa có dữ liệu thì ô hiện dấu **—** kèm lời nhắc, không phải lỗi.
+
+Bên dưới là **sáu tab con**: **Điểm Danh**, **Bài Học**, **Học Viên**, **Bảng Điểm**, **Khảo Thí**, **Lịch Học**. Bấm tab để chuyển phần; tab nào bạn không có quyền dùng sẽ không hiện.
+
+**Thêm học viên** (tab **Học Viên**), có ba cách:
+
+1. **+ Thêm Học Viên** hoặc **+ Hồ sơ đầy đủ**: nhập tay, hồ sơ đầy đủ có cả thông tin gia đình/phụ huynh. Lỗi nhập được báo ngay dưới từng ô.
 2. **Nhập Excel**: bấm **Tải file mẫu**, điền theo mẫu, chọn lại file. App báo lỗi theo từng dòng và cho **xem trước** trước khi lưu.
 3. **Sổ hộ**: quản lý hộ gia đình và thành viên; chọn một thành viên thì thông tin tự điền vào học viên.
 
 App cảnh báo khi có học viên trùng (cùng họ tên, ngày sinh, lớp).
 
-![Phần Học Viên](anh/05-hoc-vien.png)
+Danh sách học viên có thanh lọc (tìm theo tên, tên Thánh, hộ gia đình; lọc theo giáo khu, tổ) luôn nằm trên đầu bảng. **Bấm vào một hàng để mở hồ sơ** học viên.
 
-Cuối phần này có **Lên Lớp Tự Động** (chuyển cả lớp sang lớp mới, giữ nguyên dữ liệu năm cũ) và **Đồng Bộ Bí Tích Vào Sổ Hộ**. In thẻ QR, in danh sách lớp, chứng nhận hàng loạt cũng ở đây.
+![Tab Học Viên](anh/05-hoc-vien.png)
+
+Cuối tab này có **Lên Lớp Tự Động** (chuyển cả lớp sang lớp mới, giữ nguyên dữ liệu năm cũ) và **Đồng Bộ Bí Tích Vào Sổ Hộ**. In thẻ QR, in danh sách lớp, chứng nhận hàng loạt cũng ở đây.
 
 ---
 
 ## 5. Điểm danh, điểm số, đề thi, lịch học
 
-- **Điểm danh:** bấm **Điểm Danh Hôm Nay** để chấm tay, hoặc **Quét QR Điểm Danh** để quét thẻ QR bằng camera (lần đầu máy sẽ hỏi quyền dùng camera, chọn cho phép).
-- **Bảng Điểm:** chuyển giữa **HK1**, **HK2**, **Cả Năm**; nhập điểm Miệng, 15p, Giữa Kỳ, Thi HK. **Khóa Sổ HK1/HK2** để chốt điểm; **In Phiếu Liên Lạc** để in phiếu gửi phụ huynh.
+Mỗi mục dưới đây là một tab con của lớp đang chọn.
+
+- **Điểm danh** (tab **Điểm Danh**): bấm **Điểm Danh Hôm Nay** để chấm tay, hoặc **Quét QR Điểm Danh** để quét thẻ QR bằng camera (lần đầu máy sẽ hỏi quyền dùng camera, chọn cho phép).
+- **Bảng Điểm** (tab **Bảng Điểm**): chuyển giữa **HK1**, **HK2**, **Cả Năm**; nhập điểm Miệng, 15p, Giữa Kỳ, Thi HK. **Khóa Sổ HK1/HK2** để chốt điểm; **In Phiếu Liên Lạc** để in phiếu gửi phụ huynh.
 
   ![Bảng điểm](anh/06-bang-diem.png)
 
-- **Khảo Thí:** lưu **ngân hàng câu hỏi** (trắc nghiệm, tự luận, đúng/sai; lọc theo khối, lớp, bài, mức độ) và **Tạo Đề Thi Tự Động** (rút câu theo độ khó, xáo trộn, lưu nguyên văn để in lại y hệt).
+- **Khảo Thí** (tab **Khảo Thí**): lưu **ngân hàng câu hỏi** (trắc nghiệm, tự luận, đúng/sai; lọc theo khối, lớp, bài, mức độ) và **Tạo Đề Thi Tự Động** (rút câu theo độ khó, xáo trộn, lưu nguyên văn để in lại y hệt).
 
   ![Khảo thí](anh/09-khao-thi.png)
 
-- **Lịch Học:** **+ Thêm Lịch Học**, **Sao Chép Lịch**, **In Lịch Học A4**.
+- **Lịch Học** (tab **Lịch Học**): **+ Thêm Lịch Học**, **Sao Chép Lịch**, **In Lịch Học A4**.
 
   ![Lịch học](anh/10-lich-hoc.png)
 
@@ -85,11 +136,11 @@ Cuối phần này có **Lên Lớp Tự Động** (chuyển cả lớp sang l�
 
 ## 6. Sự kiện và đăng ký học
 
-**Sự Kiện & Ngoại Khóa:** bấm **Tạo Hoạt Động Mới**, lọc theo loại hoạt động và trạng thái, bấm **Chi tiết →** để quản lý thành viên, điểm danh, công việc, thu chi, khảo sát, y tế, bảng tin, thư viện ảnh của hoạt động đó.
+**Sự Kiện:** hoạt động hiện dạng thẻ có huy hiệu trạng thái và thanh tiến độ; có thể chuyển giữa dạng lịch và danh sách. Bấm **Tạo Hoạt Động Mới**, lọc theo loại hoạt động và trạng thái, bấm **Chi tiết →** để quản lý thành viên, điểm danh, công việc, thu chi, khảo sát, y tế, bảng tin, thư viện ảnh của hoạt động đó.
 
 ![Sự kiện](anh/11-su-kien.png)
 
-**Đăng Ký Học Giáo Lý:** SFides không có phần để giáo dân tự nộp đơn. Người phụ trách bấm **+ Nhập Đơn** để nhập đơn thay, sau đó duyệt và xếp lớp (có gom cụm để in).
+**Đăng Ký:** SFides không có phần để giáo dân tự nộp đơn. Người phụ trách bấm **+ Nhập Đơn** để nhập đơn thay, sau đó duyệt và xếp lớp (có gom cụm để in).
 
 ![Đăng ký học giáo lý](anh/12-dang-ky.png)
 
@@ -97,7 +148,7 @@ Cuối phần này có **Lên Lớp Tự Động** (chuyển cả lớp sang l�
 
 ## 7. Tài khoản và phân quyền
 
-Bấm **Tài khoản** để xem danh sách, **+ Thêm tài khoản**, **Sửa**, **Đặt lại MK** (hoặc khóa tài khoản). Có ba vai trò:
+Bấm **Tài khoản** ở menu trái để xem danh sách, **+ Thêm tài khoản**, **Sửa**, **Đặt lại MK** (hoặc khóa tài khoản). Có ba vai trò:
 
 | Vai trò | Quyền |
 |---|---|
@@ -114,7 +165,7 @@ Bấm **Tài khoản** để xem danh sách, **+ Thêm tài khoản**, **Sửa**
 
 ## 8. Đồng bộ giữa các máy
 
-SFides không có máy chủ nên **đồng bộ thủ công**. Bấm **Đồng bộ** (quản trị/trưởng ban):
+SFides không có máy chủ nên **đồng bộ thủ công**. Bấm **Đồng bộ** ở menu trái (quản trị/trưởng ban):
 
 ![Đồng bộ thủ công](anh/08-dong-bo.png)
 
@@ -130,9 +181,9 @@ SFides không có máy chủ nên **đồng bộ thủ công**. Bấm **Đồng 
 
 1. **Cất file khóa khôi phục** ở nơi an toàn (mục 1).
 2. **Sao lưu ra ngoài máy** (USB hoặc đám mây) định kỳ, vì app chỉ giữ bản sao lưu trên chính máy này. Cách làm: `HUONG-DAN-SAO-LUU-KHOI-PHUC.md`.
-3. Đổi mật khẩu tạm ngay khi được cấp tài khoản.
+3. Đổi mật khẩu tạm ngay khi được cấp tài khoản (bấm tên của bạn ở đầu trang → **Đổi mật khẩu**).
 4. Đóng app đàng hoàng trước khi tắt máy hoặc chép dữ liệu.
 
 ## Kiểm tra máy (camera, thư mục chung, in giấy, kéo-thả, Lưu PDF)
 
-Bấm **Kiểm tra máy** ở thanh trên cùng để thử nhanh năm việc phụ thuộc vào máy của bạn. Làm từng bài, bấm **Đạt** hoặc **Lỗi**, rồi **Sao chép báo cáo** và gửi lại khi cần hỗ trợ. Bài thư mục chung cần hai máy cùng chọn một thư mục Drive; bấm **Xóa tệp thử** sau khi xong.
+Bấm **Kiểm tra máy** ở menu trái để thử nhanh năm việc phụ thuộc vào máy của bạn. Làm từng bài, bấm **Đạt** hoặc **Lỗi**, rồi **Sao chép báo cáo** và gửi lại khi cần hỗ trợ. Bài thư mục chung cần hai máy cùng chọn một thư mục Drive; bấm **Xóa tệp thử** sau khi xong.

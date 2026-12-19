@@ -231,7 +231,7 @@
       var ans = ['a','b','c','d'].map(function(k){
         var v = r['dap_an_'+k]; if(!v) return '';
         var on = String(r.dap_an_dung||'').toUpperCase()===k.toUpperCase();
-        return '<div class="text-[13px] '+(on?'font-semibold text-parish-green':'')+'">'+k.toUpperCase()+'. '+esc(v)+(on?' ✓':'')+'</div>';
+        return '<div data-no-i18n class="text-[13px] '+(on?'font-semibold text-parish-green':'')+'">'+k.toUpperCase()+'. '+esc(v)+(on?' ✓':'')+'</div>';
       }).join('');
       return '<div class="rounded-md border border-parish-border p-3">'+
         '<div class="flex items-start justify-between gap-2">'+
@@ -240,12 +240,12 @@
               (mine? '<input type="checkbox" data-qb-sel="'+esc(r.id)+'"'+checked+' class="h-4 w-4" />' : '')+
               badgeMuc(r.muc_do)+
               '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-parish-power/10 text-parish-power">'+esc(labelOf(LOAI,r.loai))+'</span>'+
-              '<span class="'+NOTE+'">'+esc([r.nganh,r.khoi,r.bai].filter(Boolean).join(' • '))+'</span>'+
+              '<span data-no-i18n class="'+NOTE+'">'+esc([r.nganh,r.khoi,r.bai].filter(Boolean).join(' • '))+'</span>'+
               '<span class="'+NOTE+'">'+esc(String(r.thang_diem==null?1:r.thang_diem))+' điểm</span>'+
             '</div>'+
-            '<div class="text-[13px] font-semibold">'+(i+1)+'. '+esc(r.noi_dung||'')+'</div>'+
+            '<div data-no-i18n class="text-[13px] font-semibold">'+(i+1)+'. '+esc(r.noi_dung||'')+'</div>'+
             (ans?'<div class="mt-1 space-y-0.5">'+ans+'</div>':'')+
-            (r.giai_thich?'<div class="mt-1 '+NOTE+'">Giải thích: '+esc(r.giai_thich)+'</div>':'')+
+            (r.giai_thich?'<div class="mt-1 '+NOTE+'">Giải thích: <span data-no-i18n>'+esc(r.giai_thich)+'</span></div>':'')+
           '</div>'+
           '<div class="flex shrink-0 items-center gap-1">'+
             (canCopy()? '<button type="button" data-qb-copy="'+esc(r.id)+'" title="Sao chép" class="hover:bg-parish-power/10 p-1.5 rounded-md"><i data-lucide="copy" class="h-4 w-4 text-parish-power pointer-events-none"></i></button>' : '')+
@@ -455,8 +455,8 @@
     if(!_session.length){ box.innerHTML = '<p class="'+NOTE+'">Chưa có câu nào.</p>'; return; }
     box.innerHTML = _session.map(function(r,i){
       return '<div class="rounded-md border border-parish-border px-3 py-2 text-[13px]">'+
-        badgeMuc(r.muc_do)+' <span class="ml-1 font-semibold">'+esc(r.noi_dung)+'</span>'+
-        '<span class="ml-2 '+NOTE+'">'+esc([r.nganh,r.khoi,r.bai].filter(Boolean).join(' • '))+'</span></div>';
+        badgeMuc(r.muc_do)+' <span data-no-i18n class="ml-1 font-semibold">'+esc(r.noi_dung)+'</span>'+
+        '<span data-no-i18n class="ml-2 '+NOTE+'">'+esc([r.nganh,r.khoi,r.bai].filter(Boolean).join(' • '))+'</span></div>';
     }).join('');
   }
 
@@ -765,7 +765,7 @@
     w.innerHTML =
       '<div class="w-full max-w-md rounded-xl border border-parish-border bg-parish-surface p-4 text-foreground shadow-2xl">'+
         '<h3 class="text-[15px] font-bold">Sao ch\u00e9p c\u00e2u h\u1ecfi</h3>'+
-        '<p class="mt-1 '+NOTE+'">'+esc(String(row.noi_dung||'').slice(0,120))+'</p>'+
+        '<p data-no-i18n class="mt-1 '+NOTE+'">'+esc(String(row.noi_dung||'').slice(0,120))+'</p>'+
         '<div class="mt-3 space-y-3">'+
           '<div><label class="text-[12px] font-semibold text-muted-foreground">Kh\u1ed1i</label>'+
             '<input id="qbCpBlock" list="blockOptions" class="h-9 w-full rounded-md border border-parish-border bg-transparent px-3 text-[13px]" value="'+esc(row.nganh||'')+'" placeholder="Nh\u1eadp ho\u1eb7c ch\u1ecdn kh\u1ed1i" /></div>'+

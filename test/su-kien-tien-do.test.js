@@ -1,0 +1,21 @@
+'use strict';
+/* 7.1c — Sự Kiện: thanh tiến độ trên thẻ hoạt động (chỉ đọc __cnt, không đổi dữ liệu). */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css');
+const td = sk.slice(sk.indexOf('function tienDoThe('), sk.indexOf('function cardHtml('));
+const ch = sk.slice(sk.indexOf('function cardHtml('), sk.indexOf('function calendarHtml('));
+assert(td.length > 50, 'có hàm tienDoThe');
+assert(/dang_dien_ra[^;]*hoan_thanh/.test(td) && /tu = cnt\.attended; den = cnt\.total/.test(td), 'đang diễn ra/hoàn thành: đã điểm danh / đã đăng ký');
+assert(/den = Number\(r\.si_so_du_kien\)\|\|0/.test(td) && /tu = cnt\.total/.test(td), 'còn lại: đã đăng ký / sĩ số dự kiến');
+assert(/if\(!\(den>0\)\) return null/.test(td), 'mẫu số 0 → không vẽ thanh');
+assert(/role="progressbar"/.test(ch) && /aria-valuemin="0"/.test(ch) && /aria-valuemax="100"/.test(ch) && /aria-valuenow=/.test(ch), 'thanh có role=progressbar + aria-value*');
+assert(/aria-labelledby="skc-'\+r\.id/.test(ch) && /class="sk-card__count" id="skc-'\+r\.id/.test(ch), 'thanh gắn nhãn bằng dòng chữ ở chân thẻ');
+assert(/Math\.min\(tdo\.pct,100\)/.test(ch) && /sk-bar--over/.test(ch) && /sk-bar--full/.test(ch), 'vượt 100% → thanh dừng 100%, đổi màu');
+assert(/data-sk-id="'\+r\.id\+'" tabindex="0" role="button"/.test(ch) && /class="sk-card sf-card sf-card--interactive"/.test(ch), 'giữ nguyên thẻ 7.1b (data-sk-id, tabindex, role)');
+assert(/data-no-i18n class="sk-card__title"/.test(ch), 'tên hoạt động vẫn data-no-i18n');
+const c7 = css.slice(css.indexOf('7.1c Sự Kiện'));
+assert(/\.sk-bar\{/.test(c7) && /\.sk-bar__fill\{/.test(c7) && /\.sk-bar--full\{/.test(c7) && /\.sk-bar--over\{/.test(c7) && /\.sk-card__prog\{/.test(c7), 'CSS thanh tiến độ');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c7.replace(/<[^>]*>/g, '')), 'CSS 7.1c dùng token, không màu cứng');
+assert(/prefers-reduced-motion:reduce\)\{ \.sk-bar__fill\{ transition:none/.test(c7), 'tôn trọng giảm chuyển động');
+console.log('OK su-kien-tien-do');

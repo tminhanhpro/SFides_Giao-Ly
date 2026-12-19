@@ -1,0 +1,25 @@
+'use strict';
+/* 7.3f1 — Sự Kiện › tab Kết Quả & Thu Chi: 3 ô tổng .sf-stat + thẻ Sổ Thu Chi (.sf-card, .sf-table, huy hiệu Thu/Chi, nút .sf-btn);
+   giữ id/class cũ; chống bấm dồn khi xoá dòng sổ. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css'), dic = rd('src/renderer/js/i18n-tu-dien.js');
+const bd = sk.slice(sk.indexOf('async function renderBudgetTab('), sk.indexOf('async function deleteBudgetEntry('));
+for (const k of ['skTcAdd', 'skTcPdf', 'skTcXlsx']) assert(new RegExp('id="' + k + '" class="sf-btn ').test(bd), 'giữ #' + k + ' dùng sf-btn');
+assert(/skTcReceipt/.test(bd) && /data-url="/.test(bd), 'giữ .skTcReceipt + data-url');
+assert(/skTcDel sf-btn sf-btn--ghost sf-btn--icon/.test(bd) && /data-id="/.test(bd) && /aria-label="Xoá dòng này"/.test(bd), 'giữ .skTcDel + data-id, nút biểu tượng có aria-label');
+assert(/class="sf-stats sk-bd__stats"/.test(bd) && /class="sf-stat sf-stat--'\+tone/.test(bd) && (bd.match(/\+ stat\(|\bstat\('/g) || []).length >= 3, 'ba ô tổng dùng sf-stat');
+assert(/data-stat="'\+id\+'"/.test(bd), 'ô tổng có data-stat');
+assert(/sf-card sf-card--flush sk-bd/.test(bd) && /sf-table sf-table--striped sf-table--compact sf-table--sticky/.test(bd), 'thẻ + bảng dùng thành phần chung');
+assert(/sf-badge sf-badge--success/.test(bd) && /sf-badge sf-badge--danger/.test(bd), 'huy hiệu Thu / Chi (luôn có chữ)');
+assert(/sf-state sf-state--compact/.test(bd) && /sf-state--error" role="alert"/.test(bd), 'trạng thái rỗng + lỗi dùng sf-state');
+assert(/data-no-i18n class="sk-bd__text"/.test(bd) && /sk-bd__amt[^"]*" data-no-i18n/.test(bd), 'nội dung khoản và số tiền data-no-i18n');
+assert(!/text-\[1[0-9]px\]|bg-parish-|rounded-lg bg-|rounded-md|text-white|border-parish|text-parish-|grid-cols-1/.test(bd), 'không còn class Tailwind cũ');
+assert(/r\.error/.test(bd) && /renderReadOnlyExtras\(pane, row\)/.test(bd), 'giữ báo lỗi tải + khối ảnh/khảo sát');
+const del = sk.slice(sk.indexOf('async function deleteBudgetEntry('), sk.indexOf('async function renderReadOnlyExtras('));
+assert(/TC_DELETING/.test(del) && /delete_sukien_budget_entry/.test(del) && /catch\(e\)/.test(del) && /focus\(\)/.test(del), 'xoá: chặn bấm dồn, bắt lỗi bất ngờ, trả tiêu điểm');
+assert(dic.includes("'Xoá dòng này':'Delete this row'"), 'từ điển có Xoá dòng này');
+const c = css.slice(css.indexOf('7.3f1 Sự Kiện'));
+for (const k of ['.sf-stat--danger{', '.sk-bd__wrap{', '.sk-bd__amt{', '.sk-bd__amt--thu{', '.sk-bd__amt--chi{']) assert(c.includes(k), 'CSS có ' + k);
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3f1 dùng token');
+console.log('OK su-kien-so-thu-chi');

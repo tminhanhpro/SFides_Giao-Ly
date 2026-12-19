@@ -105,9 +105,14 @@
   }
   window.closePrintView=function(){
     var st=D.getElementById('gxPrintPageSize'); if(st) st.remove();
-    var v=D.getElementById('gxPrintView'); if(v) v.remove();
+    var v=D.getElementById('gxPrintView'), prev=v && v._prev;
+    if(v) v.remove();
     D.body.classList.remove('gx-print-mode');
+    /* 6.7: trả focus về nút đã mở bản in (nếu nút đó còn trong trang) */
+    if(prev && prev.focus && D.contains(prev)){ try{ prev.focus(); }catch(_){ } }
   };
+  /* 6.7: nút "In ngay" — bản gốc gọi gxDoPrint() nhưng hàm này chưa được định nghĩa ở đâu trong mã đã tách, nên bấm không có tác dụng. */
+  window.gxDoPrint=function(){ try{ window.print(); }catch(_){ } };
 
   window.openPrintView=function(opts){
     opts=opts||{};
@@ -138,17 +143,23 @@
        màn hình — không đụng gì tới mọi bản in dạng portrait khác (giữ nguyên 210mm mặc định). */
     var isLandscapePreview = /landscape/i.test(String(opts.pageSize||''));
     var paperInlineStyle = isLandscapePreview ? ' style="max-width:297mm;'+(opts.rawBody?'padding:0;':'')+'"' : '';
-    var toolbarWidthClass = isLandscapePreview ? 'max-w-[297mm]' : 'max-w-[210mm]';
+    var barClass = 'no-print sf-print__bar' + (isLandscapePreview ? ' sf-print__bar--wide' : '');
     /* [BƯỚC 13] opts.rawBody===true: bỏ khối tiêu đề chuẩn (giáo phận/giáo xứ/tiêu đề) — dùng
        cho nội dung tự quản lý toàn bộ bố cục trang của chính nó (vd Giấy Chứng Nhận có khung
        viền/tiêu đề riêng, không phải báo cáo dạng bảng thông thường). Mọi lời gọi openPrintView
        cũ không truyền opts.rawBody vẫn chạy y hệt như trước (mặc định false). */
+    /* 6.7: khung xem trước là hộp thoại toàn màn hình: thanh công cụ dính trên cùng (Quay lại · tên bản in · In ngay), tờ giấy giữ nền trắng */
+    w.className='sf-print';
+    w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','gxPrintTitle');
+    w.tabIndex=-1;
+    w._prev=D.activeElement;
     w.innerHTML=
-      '<div class="no-print mx-auto mb-3 flex '+toolbarWidthClass+' items-center justify-between gap-2">'+
-        '<button type="button" onclick="closePrintView()" class="no-print h-9 rounded-md border border-parish-border bg-parish-surface px-3 text-[13px] font-semibold text-foreground">&larr; Quay lại</button>'+
-        '<button type="button" onclick="gxDoPrint()" class="no-print h-9 rounded-md bg-parish-power px-3 text-[13px] font-semibold text-white hover:opacity-90">&#128424; In ngay</button>'+
+      '<div class="'+barClass+'">'+
+        '<button type="button" id="gxPrintBackBtn" onclick="closePrintView()" class="sf-btn sf-btn--secondary no-print">&larr; Quay lại</button>'+
+        '<span id="gxPrintTitle" class="sf-print__title" data-no-i18n>'+esc(opts.title||'BẢN IN')+'</span>'+
+        '<button type="button" id="gxPrintGoBtn" onclick="gxDoPrint()" class="sf-btn sf-btn--primary no-print">&#128424; In ngay</button>'+
       '</div>'+
-      '<div class="gx-paper"'+paperInlineStyle+'>'+
+      '<div class="gx-paper" data-no-i18n'+paperInlineStyle+'>'+
         (opts.rawBody ? '' :
         '<div style="text-align:center;line-height:1.45;">'+
           '<div style="font-size:13px;text-transform:uppercase;">'+esc(h.diocese)+'</div>'+
@@ -161,6 +172,7 @@
     D.body.appendChild(w);
     D.body.classList.add('gx-print-mode');
     w.scrollTop = 0;
+    try{ var go=D.getElementById('gxPrintGoBtn'); (go||w).focus(); }catch(_){ }
     /* làm tươi danh xưng nếu vừa đổi Cấu hình — bỏ qua khi rawBody vì không có khối tiêu đề
        chuẩn ở vị trí cố định để cập nhật lại (tránh ghi nhầm vào nội dung tự quản lý riêng). */
     if(!opts.rawBody){
@@ -174,7 +186,16 @@
 
     ic();
   };
-  D.addEventListener('keydown', function(e){ if(e.key==='Escape' && D.getElementById('gxPrintView')) window.closePrintView(); });
+  /* 6.7: Esc đóng khung xem trước (ưu tiên hơn hộp .sf-modal bên dưới); Tab xoay vòng giữa Quay lại ↔ In ngay */
+  D.addEventListener('keydown', function(e){
+    var v=D.getElementById('gxPrintView'); if(!v) return;
+    if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); window.closePrintView(); return; }
+    if(e.key!=='Tab') return;
+    var a=D.getElementById('gxPrintBackBtn'), b=D.getElementById('gxPrintGoBtn'); if(!a||!b) return;
+    var cur=D.activeElement;
+    if(e.shiftKey && (cur===a || !v.contains(cur))){ e.preventDefault(); b.focus(); }
+    else if(!e.shiftKey && (cur===b || !v.contains(cur))){ e.preventDefault(); a.focus(); }
+  }, true);
 
   /* [BƯỚC 6A] Kho Bản Nhạc — popup đầy đủ (bản cũ, đã bị đè) — đã dời hẳn sang mục
      "Thánh Ca & Kinh", xoá theo R2. */

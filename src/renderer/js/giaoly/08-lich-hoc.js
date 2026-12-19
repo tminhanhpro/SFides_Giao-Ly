@@ -57,8 +57,8 @@
           '<td class="py-2 pr-2">'+(i+1)+'</td>'+
           '<td class="py-2 pr-2 font-semibold text-parish-blue">'+esc(DOW[Number(r.thu)||0])+'</td>'+
           '<td class="py-2 pr-2">'+esc(gio||'—')+'</td>'+
-          '<td class="py-2 pr-2">'+esc(r.dia_diem||'—')+'</td>'+
-          '<td class="py-2 pr-2 text-muted-foreground">'+esc(r.ghi_chu||'')+'</td>'+
+          '<td data-no-i18n class="py-2 pr-2">'+esc(r.dia_diem||'—')+'</td>'+
+          '<td data-no-i18n class="py-2 pr-2 text-muted-foreground">'+esc(r.ghi_chu||'')+'</td>'+
           '<td class="py-2 pr-2 text-[12px]">'+(r.ap_dung_ca_nam===false?'Tuần lẻ':'Mọi tuần trong năm học')+'</td>'+
           (admin?('<td class="py-2 whitespace-nowrap">'+
             '<button type="button" data-sched-edit="'+esc(r.id)+'" class="text-parish-power hover:bg-parish-power/10 p-1.5 rounded-md text-[12px] font-medium">✏️ Sửa</button> '+

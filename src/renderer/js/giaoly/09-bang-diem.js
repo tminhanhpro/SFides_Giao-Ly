@@ -18,7 +18,7 @@
   var SQL_HINT = "create table public.giao_ly_bang_diem (id uuid primary key default gen_random_uuid(), lop_id uuid references public.giao_ly_lop(id) on delete cascade, hoc_vien_id uuid unique references public.giao_ly_hoc_vien(id) on delete cascade, hk1_mieng float8[] default '{}', hk1_15p float8[] default '{}', hk1_giua_ky float8, hk1_thi float8, hk2_mieng float8[] default '{}', hk2_15p float8[] default '{}', hk2_giua_ky float8, hk2_thi float8, tac_phong text, nhan_xet text, updated_at timestamptz default now());";
 
   var _hk = 'hk1';
-  var _students = [], _grades = {}, _sessions = 0, _present = {}, _missing = false;
+  var _students = [], _grades = {}, _sessions = 0, _present = {}, _missing = false, _loadedLop = null;
   var _chanG = null, _chanA = null, _chanLop = null;
 
   function cols(hk){ return { mieng: hk+'_mieng', p15: hk+'_15p', giua: hk+'_giua_ky', thi: hk+'_thi' }; }
@@ -144,7 +144,7 @@
         _students.map(function(r,i){
           return '<tr class="border-b border-parish-border/60 '+(i%2===1?'bg-foreground/[0.02]':'')+'" data-gd-row="'+esc(r.id)+'">'+
             '<td class="py-2 pr-2">'+(i+1)+'</td>'+
-            '<td class="py-2 pr-2 font-semibold">'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()||'(Không tên)')+'</td>'+
+            '<td class="py-2 pr-2 font-semibold">'+(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim()?'<span data-no-i18n>'+esc(((saintOf(r)?saintOf(r)+' ':'')+nameOf(r)).trim())+'</span>':'(Không tên)')+'</td>'+
             rowCells(r)+'</tr>';
         }).join('')+'</tbody></table></div>'+
         '<p class="mt-2 text-[18px] text-muted-foreground">Miệng / 15p: nhập nhiều điểm cách nhau dấu phẩy (ví dụ: 8, 9, 7). Điểm hợp lệ từ 0 đến 10.</p>';
@@ -298,7 +298,7 @@
           '<td class="ctr">'+(num(g[c.thi])==null?'—':f1(num(g[c.thi])))+'</td>'+
           '<td class="ctr"><b>'+f1(hk==='hk1'?d1:d2)+'</b></td></tr>';
       }
-      return '<div style="'+(idx < _students.length-1 ? 'page-break-after:always;' : '')+'">'+
+      return '<div data-no-i18n style="'+(idx < _students.length-1 ? 'page-break-after:always;' : '')+'">'+
         '<p class="gx-h1">'+esc(parishName())+'</p>'+
         '<p class="gx-h2">PHIẾU LIÊN LẠC GIÁO LÝ</p>'+
         '<p class="gx-sub">Lớp: '+esc(lop.ten_lop||'')+(nam?(' — Năm học '+esc(nam)):'')+'</p>'+
@@ -342,8 +342,24 @@
     _missing = false;
     _grades = {};
     (rg.data||[]).forEach(function(g){ _grades[String(g.hoc_vien_id)] = g; });
+    _loadedLop = String(lop.id);
     paint(null);
+    /* [5.2] báo cho ô thống kê (03-lop.js) đọc lại điểm TB */
+    try{ document.dispatchEvent(new CustomEvent('gl:grades-loaded', { detail:{ lop_id:_loadedLop } })); }catch(_){ }
   }
+
+  /* [5.2] Điểm TB cả năm của lớp — dùng ĐÚNG công thức của bảng điểm (dtbYear + chuyên cần), chỉ tính học viên đã có điểm. */
+  window.glClassAvg = function(){
+    var sum = 0, n = 0;
+    _students.forEach(function(st){
+      var g = _grades[String(st.id)]; if(!g) return;
+      var has = ['hk1','hk2'].some(function(hk){ var c = cols(hk); return arr(g[c.mieng]).length || arr(g[c.p15]).length || num(g[c.giua])!=null || num(g[c.thi])!=null; });
+      if(!has) return;
+      var d = dtbYear(g, ccOf(st.id)); if(isNaN(d)) return;
+      sum += d; n++;
+    });
+    return { lop_id:_loadedLop, n:n, total:_students.length, avg: n ? sum/n : null };
+  };
 
   function subscribe(lop){
     var s = sb(); if(!s) return;

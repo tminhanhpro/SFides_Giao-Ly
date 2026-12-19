@@ -22,7 +22,7 @@ const path=require('path'), {chromium}=require('playwright');
     SFIDES.db.table('profiles').push({id:SFIDES.db.uuid(),username:'ht1',full_name:'Huynh Trưởng Một',role:'huynh_truong',roles:['huynh_truong'],is_active:true,status:'active'});
     await c.from('giao_ly_su_kien').insert({ten:'Trại Hè',loai:'cam_trai',phi_tham_gia:100000,trang_thai:'dang_dien_ra'}); SFIDES.db.flush(); });
   await p.reload(); await wait();
-  const go=async()=>{ await p.click('[data-gl-section="dangky"]'); await wait(); await wait(); await patch(); };
+  const go=async()=>{ await p.click('[data-nav="dangky"]'); await wait(); await wait(); await patch(); };
   const DK=()=>p.evaluate(()=>({don:SFIDES.db.table('pastoral_registrations').map(x=>x.full_name+'|'+x.status+'|'+(x.class_name||'-')), hv:SFIDES.db.table('giao_ly_hoc_vien').map(h=>h.ho_ten+'|'+(h.ngay_sinh||'-'))}));
   const nhap=async(n,l)=>{ await p.click('#dkBtnNhap'); await p.fill('#dkNhap [name=full_name]',n); await p.fill('#dkNhap [name=birth_date]','2016-03-02'); await p.fill('#dkNhap [name=class_level]',l); await p.click('#dkNhap [type=submit]'); await wait(); };
   await step('nhập đơn',async()=>{ await go(); await nhap('Lê Mới','Khai Tâm'); await nhap('Đỗ Thử','Rước Lễ'); console.log(await DK()); });

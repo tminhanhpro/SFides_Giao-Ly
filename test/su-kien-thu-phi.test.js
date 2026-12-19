@@ -1,0 +1,20 @@
+'use strict';
+/* 7.3d3b — Sự Kiện › hộp Thu Phí: .sf-modal qua SfidesModal; giữ id, RPC cộng dồn, ghi Sổ Thu Chi; chống ghi trùng; lỗi dưới ô. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const sk = rd('src/renderer/js/giaoly/15-su-kien.js'), css = rd('src/renderer/css/components.css'), dic = rd('src/renderer/js/i18n-tu-dien.js');
+const m = sk.slice(sk.indexOf('function openThuPhiModal('), sk.indexOf('ĐIỂM DANH: OFFLINE-FIRST'));
+for (const id of ['skThuPhiModal', 'skThuPhiForm', 'skThuPhiSoTien']) assert(m.includes('"' + id + '"') || m.includes("'" + id + "'"), 'giữ id #' + id);
+assert(/data-gx-money="1"/.test(m), 'giữ data-gx-money');
+assert(/SfidesModal\.open\(box/.test(m) && /aria-modal/.test(m) && /aria-labelledby/.test(m), 'SfidesModal + role dialog');
+assert(/sf-modal__header/.test(m) && /sf-modal__body/.test(m) && /sf-modal__footer/.test(m) && /type="submit" form="skThuPhiForm"/.test(m), 'đầu/thân/chân, nút ở chân gắn form=');
+assert(/data-sk-close/.test(m) && /_saving/.test(m) && /aria-busy/.test(m), 'nút đóng + chặn bấm đôi');
+assert(/for="skThuPhiSoTien"/.test(m) && /sf-label--req/.test(m) && /skThuPhiErr/.test(m) && /aria-invalid/.test(m), 'nhãn + lỗi dưới ô');
+assert(/sb\(\)|c\.rpc\('sk_add_phi_da_nop', \{ p_thanh_vien_id: tvId, p_amount: soTien \}\)/.test(m) && /giao_ly_su_kien_thu_chi/.test(m) && /thanh_vien_id: tvId/.test(m) && /loai:'thu'/.test(m) && /'Phí tham gia — '\+name/.test(m), 'giữ RPC + dòng Sổ Thu Chi');
+assert(/rpcDone/.test(m) && /catch\(ex\)/.test(m), 'đã cộng phí thì không cho ghi lại');
+assert(/isSkManager\(\)/.test(m), 'giữ kiểm quyền');
+assert(!/bg-parish-|bg-black\/50|z-\[9500\]|text-\[1[0-9]px\]/.test(m), 'không còn Tailwind cũ');
+assert(dic.includes("'Số tiền thu thêm lần này':"), 'từ điển có nhãn mới');
+const c = css.slice(css.indexOf('7.3d3b Sự Kiện'));
+assert(c.includes('.sk-tp__sum{') && !/#[0-9a-fA-F]{3,6}\b/.test(c), 'CSS 7.3d3b dùng token');
+console.log('OK su-kien-thu-phi');

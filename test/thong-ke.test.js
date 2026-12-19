@@ -1,0 +1,20 @@
+'use strict';
+/* 5.2 — 4 ô thống kê: vùng #glStats nằm ngoài #glTabsBar, chỉ đọc dữ liệu (không ghi), dùng công thức điểm TB của Bảng Điểm. */
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const lop = rd('src/renderer/js/giaoly/03-lop.js'), diem = rd('src/renderer/js/giaoly/09-bang-diem.js'), view = rd('src/renderer/views/giaoly.html'), css = rd('src/renderer/css/components.css');
+const idx = rd('src/renderer/index.html');
+assert(/id="glStats" class="sf-stats hidden"/.test(view) && /id="glStats"/.test(idx), 'vùng #glStats có trong view và index.html');
+assert(view.indexOf('id="glTabsBar"') < view.indexOf('id="glStats"') && view.indexOf('id="glStats"') < view.indexOf('id="glAttendanceArea"'), '#glStats nằm giữa thanh chọn lớp và Điểm Danh');
+['sisso', 'chuyencan', 'diemtb', 'baihoc'].forEach(k => assert(lop.indexOf("stTile('" + k + "'") > 0, 'có ô ' + k));
+const mod = lop.slice(lop.indexOf('[5.2] 4 Ô THỐNG KÊ'), lop.indexOf('Modal host'));
+assert(mod.length > 500, 'tìm thấy khối thống kê');
+assert(!/\.(insert|update|upsert|delete)\(/.test(mod), 'khối thống kê chỉ đọc, không ghi dữ liệu');
+assert(/isBGL\(\) \|\| isGLV\(\)/.test(mod), 'chỉ hiện cho Ban Giáo Lý / Giáo Lý Viên');
+assert(/\.eq\('lop_id', lop\.id\)/.test(mod) && /_stSeq/.test(mod), 'lọc theo lớp đang chọn và bỏ kết quả của lớp cũ');
+assert(/window\.glStatsRefresh\(\);\s*\n\s*\}/.test(lop), 'renderTabs gọi làm mới thống kê sau khi vẽ lớp');
+assert(/window\.glClassAvg = function/.test(diem) && /dtbYear\(g, ccOf\(st\.id\)\)/.test(diem), 'điểm TB lấy từ công thức của Bảng Điểm (không chép lại)');
+assert(/gl:grades-loaded/.test(diem) && /gl:grades-loaded/.test(lop), 'Bảng Điểm báo, ô thống kê nghe sự kiện nạp điểm');
+assert(/\.sf-stats\{/.test(css) && /\.sf-stat__value\{/.test(css) && /\.sf-stats\.hidden\{/.test(css), 'có CSS .sf-stats / .sf-stat');
+assert(!/#[0-9a-fA-F]{3,6}\b/.test(css.slice(css.indexOf('5.2 Ô thống kê'))), 'CSS ô thống kê dùng token, không màu cứng');
+console.log('OK thong-ke');

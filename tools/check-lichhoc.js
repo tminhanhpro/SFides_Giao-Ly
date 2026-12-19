@@ -2,6 +2,7 @@
 const path=require('path'), {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:1280,height:900}}), errs=[];
+  require('./lib/tab-tu-dong.js')(p);
   p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept()); p.setDefaultTimeout(6000);
   p.on('console',m=>{ if(m.text().startsWith('TOAST')) console.log('  ',m.text()); });
   await p.addInitScript(`window.lucide={createIcons(){}};`);
@@ -12,7 +13,7 @@ const path=require('path'), {chromium}=require('playwright');
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
   await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
-  const tab=async()=>{ await p.click('[data-gl-section="lop"]'); await wait(); await wait(); await patch(); };
+  const tab=async()=>{ await p.click('[data-nav="lop"]'); await wait(); await wait(); await patch(); };
   await tab();
   // dữ liệu nền: 2 lớp, học viên có điểm + điểm danh, liên kết sổ hộ
   await p.evaluate(async()=>{ const c=SFIDES.db.client;
@@ -26,7 +27,7 @@ const path=require('path'), {chromium}=require('playwright');
     const att=[]; for(const d of ['2026-10-04','2026-10-11','2026-10-18','2026-10-25','2026-11-01']){ att.push({lop_id:L1.id,hoc_vien_id:hs[0].id,ngay_diem_danh:d,co_mat:true},{lop_id:L1.id,hoc_vien_id:hs[1].id,ngay_diem_danh:d,co_mat:d==='2026-10-04'},{lop_id:L1.id,hoc_vien_id:hs[2].id,ngay_diem_danh:d,co_mat:true}); }
     await c.from('giao_ly_diem_danh').insert(att); SFIDES.db.flush(); });
   await p.reload(); await wait(); await tab();
-  const open=async(n)=>{ await p.getByText(n,{exact:true}).first().click(); await wait(); await wait(); };
+  const open=async(n)=>{ await p.selectOption('#glClassSelect',{label:n}); await wait(); await wait(); };
   const S=()=>p.evaluate(()=>SFIDES.db.table('giao_ly_lich_hoc').map(r=>[r.thu,r.gio_bat_dau,r.gio_ket_thuc,r.dia_diem,r.ap_dung_ca_nam].join('|')));
   await open('Lớp 1');
   await step('lịch: thêm', async()=>{ await p.click('#glBtnAddSched'); await wait(); await p.selectOption('#schThu','0'); await p.fill('#schStart','08:00'); await p.fill('#schEnd','09:30'); await p.fill('#schPlace','Phòng 1'); await p.fill('#schNote','Sau lễ'); await p.click('#schSubmit'); await wait(); console.log('  db:',JSON.stringify(await S())); });

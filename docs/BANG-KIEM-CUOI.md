@@ -1,14 +1,14 @@
-# SFides — Bảng kiểm cuối (9.3)
+# SFides — Bảng kiểm cuối (8.6, giao diện mới)
 
-> Chạy ngày **2026-12-17** bằng Chromium + Playwright trên Linux (không phải cửa sổ Electron, không phải Windows/Mac thật). Tạo lại: `sh tools/chay-kiem-nut.sh`.
+> Chạy ngày **2026-12-19** bằng Chromium + Playwright trên Linux (không phải cửa sổ Electron, không phải Windows/Mac thật). Tạo lại: `sh tools/chay-kiem-nut.sh`.
 
 ## Tóm tắt
 
 | Hạng mục | Kết quả |
 |---|---|
-| Test logic tự động (`npm test`, 25 bộ) | chạy cùng ngày: **đạt** (kết quả mới nhất nằm ở GitHub Actions "Kiem thu") |
+| Test logic tự động (`npm test`, 118 bộ) | chạy cùng ngày: **đạt** (kết quả mới nhất nằm ở GitHub Actions "Kiem thu") |
 | Các bước thao tác thật trên giao diện (mục A) | **119 / 119** đạt |
-| Bấm thử mọi nút hiển thị trên 3 tab + 5 tab con sự kiện (mục B) | **58** nút bấm được, 1 nút đang tắt đúng lúc (thiếu điều kiện), 0 lỗi |
+| Bấm thử mọi nút hiển thị trên 3 mục menu, 6 tab con Lớp Giáo Lý + 5 tab con sự kiện (mục B) | **103** nút bấm được, 1 nút đang tắt đúng lúc (thiếu điều kiện), 0 lỗi |
 
 ## A. Quy trình từng khu vực: bấm được, lưu đúng, tải lại còn dữ liệu, in/xuất đúng
 
@@ -61,17 +61,39 @@
 
 Mỗi nút được bấm từ trạng thái mới tải lại; đạt khi không phát sinh lỗi mã (`pageerror`/console). Đây là kiểm "bấm không vỡ"; nút có thao tác phức tạp đã được kiểm kỹ ở mục A.
 
-**Tab Lớp Giáo Lý & Khảo Thí** (30 nút)
+**Mục Lớp Giáo Lý (khung chung)** (10 nút)
 
-- ✅ + Tạo Lớp Mới
-- ✅ ✏️ Sửa Lớp
-- ✅ 👥 Phân Công GLV
-- ✅ 🗑️ Xóa Lớp
-- ✅ Rước Lễ 1
-- ✅ Lớp B (không phân công)
-- ✅ 📋 Điểm Danh Hôm Nay
-- ✅ Quét QR Điểm Danh
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
+- ✅ 📋 Sao Chép Lịch
+- ✅ + Thêm Lịch Học
+- ✅ 🖨️ In Lịch Học A4
+
+**Lớp Giáo Lý › Bài học** (8 nút)
+
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
 - ✅ + Thêm Bài Học
+
+**Lớp Giáo Lý › Học viên** (24 nút)
+
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
 - ✅ + Thêm Học Viên
 - ✅ + Hồ sơ đầy đủ
 - ⏸️ 🏅 Chứng Nhận Hàng Loạt — đang tắt (cần điều kiện, ví dụ chọn học viên)
@@ -79,17 +101,55 @@ Mỗi nút được bấm từ trạng thái mới tải lại; đạt khi khôn
 - ✅ 🖨️ In Danh Sách Lớp
 - ✅ Nhập Excel
 - ✅ Sổ hộ
+- ✅ Sửa
+- ✅ Xoá
+- ✅ Chứng Nhận
+- ✅ Hồ sơ
+- ✅ Sửa
+- ✅ Xoá
+- ✅ Chứng Nhận
+- ✅ Hồ sơ
 - ✅ 🔄 Lên Lớp Tự Động
 - ✅ ⛪ Đồng Bộ Bí Tích Vào Sổ Hộ
+
+**Lớp Giáo Lý › Bảng điểm** (13 nút)
+
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
 - ✅ 🔒 Khóa Sổ HK1
 - ✅ 🔒 Khóa Sổ HK2
 - ✅ 🖨️ In Phiếu Liên Lạc
 - ✅ HK1
 - ✅ HK2
 - ✅ Cả Năm
+
+**Lớp Giáo Lý › Khảo thí** (10 nút)
+
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
 - ✅ 🙈 Ẩn Ngân Hàng
 - ✅ + Nhập Câu Hỏi
 - ✅ 🎲 Tạo Đề Thi Tự Động
+
+**Lớp Giáo Lý › Lịch học** (10 nút)
+
+- ✅ Thao tác
+- ✅ Điểm Danh
+- ✅ Bài Học
+- ✅ Học Viên
+- ✅ Bảng Điểm
+- ✅ Khảo Thí
+- ✅ Lịch Học
 - ✅ 📋 Sao Chép Lịch
 - ✅ + Thêm Lịch Học
 - ✅ 🖨️ In Lịch Học A4
@@ -148,7 +208,7 @@ Mỗi nút được bấm từ trạng thái mới tải lại; đạt khi khôn
 
 Theo kế hoạch (`docs/giao ly.md`). Đánh dấu vào khi đã thử:
 
-> **Công cụ hỗ trợ:** bấm nút **Kiểm tra máy** ở thanh trên cùng của app — có 5 bài hướng dẫn thử (camera · thư mục chung · in giấy · kéo-thả thẻ việc · Lưu PDF chứng nhận), tự dò lỗi, rồi bấm **Sao chép báo cáo** để gửi lại kết quả. Cả 5 bài đã chạy thử trong Electron thật (Linux, camera giả, thư mục giả lập Drive); phần còn lại là thử bằng phần cứng/dịch vụ thật.
+> **Công cụ hỗ trợ:** bấm mục **Kiểm tra máy** ở menu bên trái của app — có 5 bài hướng dẫn thử (camera · thư mục chung · in giấy · kéo-thả thẻ việc · Lưu PDF chứng nhận), tự dò lỗi, rồi bấm **Sao chép báo cáo** để gửi lại kết quả. Cả 5 bài đã chạy thử trong Electron thật (Linux, camera giả, thư mục giả lập Drive); phần còn lại là thử bằng phần cứng/dịch vụ thật.
 
 - [ ] **Windows (6.5)**: cài bản `CaiDat` và bản `ChayNgay`, cảnh báo SmartScreen, mặc định cài vào ổ D/E/F (chỉ có ổ C mới cài C), dữ liệu nằm ở thư mục `data` trong thư mục cài (bản `ChayNgay`: thư mục `SFides-data` cạnh tệp .exe), gỡ cài đặt không mất `data`, tự sao lưu hằng ngày, menu **Tệp**
 - [ ] **macOS (8.4)**: tệp `.dmg` đúng loại máy, cách mở lần đầu, quyền camera, menu kiểu Mac
@@ -158,6 +218,18 @@ Theo kế hoạch (`docs/giao ly.md`). Đánh dấu vào khi đã thử:
 - [ ] **Sổ hộ**: liên kết Sổ hộ và đồng bộ bí tích (thử với dữ liệu thật)
 - [ ] **Đồng bộ qua thư mục chung** với Google Drive/OneDrive/Dropbox thật, hai máy (Kiểm tra máy, bài 2)
 - [ ] **Sao lưu/khôi phục/cập nhật**: làm theo `HUONG-DAN-SAO-LUU-KHOI-PHUC.md` và `HUONG-DAN-CAP-NHAT.md` một lần trên máy thật
+- [ ] **Windows phóng 125–150%** (Cài đặt › Hiển thị › Tỷ lệ): mở từng mục menu, hộp thoại lớn, cửa sổ nhỏ nhất 900 × 480; chữ không bị cắt, không có thanh cuộn ngang
+- [ ] **Máy yếu**: chuyển cảnh nhẹ (8.5) không làm giật khi đổi mục/mở hộp thoại; nếu giật thì báo lại để tắt chuyển cảnh
 - [ ] **In giấy** (A4): danh sách lớp, lịch học, phiếu liên lạc, đề thi (Kiểm tra máy, bài 3, rồi in thật các bản này)
 
 > Nút liên kết sang app tổng đã được duyệt xử lý ở 5.5 (`docs/nut-lien-ket.md`), không nằm trong bảng này.
+
+## D. Bộ kiểm giao diện của Bước 8
+
+| Bộ kiểm | Nội dung | Số mục | Kết quả |
+|---|---|---|---|
+| `check-co-gian` | Co giãn theo cửa sổ (8.1, tối thiểu 900 px) | 34 | ✅ đạt |
+| `check-phong-to` | Chữ lớn khi Windows phóng 125–150% (8.2) | 102 | ✅ đạt |
+| `check-ban-phim` | Bàn phím: Tab, Enter, Esc, focus nhìn thấy, Alt+1…6 (8.3) | 17 | ✅ đạt |
+| `check-tuong-phan` | Độ tương phản chữ/nền sáng và tối (8.4) | 25 | ✅ đạt |
+| `check-chuyen-canh` | Chuyển cảnh nhẹ, tôn trọng "giảm chuyển động" (8.5) | 10 | ✅ đạt |

@@ -2,6 +2,7 @@
 const path=require('path'), {chromium}=require('playwright');
 (async()=>{
   const b=await chromium.launch(), p=await b.newPage({viewport:{width:1280,height:900},acceptDownloads:true}), errs=[];
+  require('./lib/tab-tu-dong.js')(p);
   p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept()); p.setDefaultTimeout(6000);
   await p.addInitScript(`window.lucide={createIcons(){}};`); p.on('console',m=>{ if(m.text().startsWith('TOAST')) console.log('  ',m.text()); });
   const wait=()=>p.waitForTimeout(700);
@@ -10,7 +11,7 @@ const path=require('path'), {chromium}=require('playwright');
   for(const [n,v] of Object.entries({parish_name:'GX',full_name:'QT',username:'quantri',password:'matkhau1',password2:'matkhau1'})) await p.fill('#sfSetup [name='+n+']',v);
   await p.click('#sfSetup button[type=submit]'); await p.waitForTimeout(1500);
   await p.check('#sfKey [data-ok]'); await p.click('#sfKey [data-go]'); await wait();
-  await p.click('[data-gl-section="lop"]'); await wait(); await wait(); await p.evaluate(()=>{ const o=window.toast; window.toast=function(m,v){ console.log('TOAST '+v+': '+m); return o&&o.apply(this,arguments); }; });
+  await p.click('[data-nav="lop"]'); await wait(); await wait(); await p.evaluate(()=>{ const o=window.toast; window.toast=function(m,v){ console.log('TOAST '+v+': '+m); return o&&o.apply(this,arguments); }; });
   const Q=()=>p.evaluate(()=>SFIDES.db.table('giao_ly_cau_hoi').map(q=>[q.nganh,q.khoi,q.bai,q.loai,q.muc_do,q.noi_dung.slice(0,18),q.dap_an_dung].join('|')));
   const cnt=()=>p.locator('#qbCount').textContent();
   console.log('  thẻ ngân hàng:', await p.locator('#glExamCard').isVisible(), await cnt());
@@ -43,7 +44,7 @@ const path=require('path'), {chromium}=require('playwright');
     await p.fill('#qbfBai','Bài 2'); await wait(); console.log('  lọc Bài 2 →', await p.locator('[data-qb-edit]').count(), 'dòng');
     await p.fill('#qbfBai',''); await p.fill('#qbfQ','số 3'); await wait(); console.log('  tìm "số 3" →', await p.locator('[data-qb-edit]').count(), 'dòng'); await p.fill('#qbfQ',''); await wait();
   });
-  await step('tải lại còn câu hỏi', async()=>{ await p.reload(); await wait(); await p.click('[data-gl-section="lop"]'); await wait(); await wait(); console.log('  ', await cnt()); });
+  await step('tải lại còn câu hỏi', async()=>{ await p.reload(); await wait(); await p.click('[data-nav="lop"]'); await wait(); await wait(); console.log('  ', await cnt()); });
   await step('sửa câu hỏi', async()=>{ await p.fill('#qbfQ','sinh ra ở đâu'); await wait(); await p.evaluate(()=>{ const o=window.toast; window.toast=function(m,v){ console.log('TOAST '+v+': '+m); return o&&o.apply(this,arguments); }; }); console.log('  dòng sau lọc:', await p.locator('[data-qb-edit]').count()); console.log('  nút:', await p.evaluate(()=>document.querySelector('[data-qb-edit]').outerHTML.slice(0,90))); await p.locator('[data-qb-edit]').first().click(); await wait(); console.log('  modal:', await p.evaluate(()=>{const m=document.getElementById('questionBankModal'); return m? m.className : 'không có'}));
     await p.fill('#qbNoiDung','Chúa Giêsu giáng sinh ở đâu?'); await p.click('#qbSaveNext'); await wait(); await wait(); console.log('  db:', JSON.stringify((await Q()).filter(x=>x.includes('Bài 1')&&x.includes('tn')))); await p.evaluate(()=>qbCloseModal()); await p.fill('#qbfQ',''); await wait(); });
   await step('sao chép sang lớp khác', async()=>{ const n=(await Q()).length; await p.locator('[data-qb-copy]').first().click(); await wait();

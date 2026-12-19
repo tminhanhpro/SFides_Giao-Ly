@@ -53,36 +53,41 @@
     window.openPrintView({ title: 'Thẻ QR Điểm Danh — '+(title||''), bodyHtml: '<div style="text-align:center;">'+cards.join('')+'</div>' });
   };
 
-  var QR_STREAM=null, QR_RAF=null;
+  var QR_STREAM=null, QR_RAF=null, QR_MODAL=null;
+  /* [6.3] Hộp quét QR là .sf-modal cỡ nhỏ dùng SfidesModal (6.1): tiêu đề + ✕ cố định, khung camera, dòng trạng thái,
+     nhật ký quét (huy hiệu xanh/đỏ), chân hộp có "Nhập mã tay" và "Đóng". Giữ nguyên id cũ (glQrScanModal, glQrCloseBtn,
+     glQrVideo, glQrCanvas, glQrStatus, glQrLog, glQrManualBtn) và toàn bộ logic quét/xác minh/chống trùng. Camera được tắt
+     trong onClose nên Esc, ✕ và "Đóng" đều dừng camera. */
   window.gxGlOpenQrScanModal = function(students, onHit){
-    var old=document.getElementById('glQrScanModal');
-    if(old){
-      /* [FIX_PLAN B5 / JS-26] old.remove() một mình KHÔNG dừng camera của lần mở TRƯỚC —
-         QR_STREAM/QR_RAF là biến dùng chung ở cấp module, còn close() (dừng đúng camera) là hàm
-         CỤC BỘ riêng của từng lần gọi nên không gọi lại được từ đây. Mở lại modal trong khi lần
-         trước còn đang mở (chưa bấm ✕) trước đây khiến MediaStream cũ mồ côi — không còn tham
-         chiếu nào để dừng — camera + đèn báo vẫn sáng tới khi tải lại trang. Tự dừng đúng ở đây
-         trước khi gỡ modal cũ. */
-      if(QR_RAF){ cancelAnimationFrame(QR_RAF); QR_RAF=null; }
-      if(QR_STREAM){ QR_STREAM.getTracks().forEach(function(t){ t.stop(); }); QR_STREAM=null; }
-      old.remove();
-    }
-    var html='<div id="glQrScanModal" class="modal fixed inset-0 z-[9600] flex items-center justify-center bg-black/70 p-3">'
-      +'<div class="w-full max-w-sm rounded-lg bg-parish-surface p-4 shadow-lg">'
-      +'<div class="mb-2 flex items-center justify-between"><h3 class="text-[15px] font-bold text-parish-blue">📷 Quét QR Điểm Danh</h3><button type="button" id="glQrCloseBtn" class="rounded-full p-1 hover:bg-foreground/10"><i data-lucide="x" class="h-5 w-5"></i></button></div>'
-      +'<div class="relative overflow-hidden rounded-md bg-black"><video id="glQrVideo" class="w-full" playsinline muted></video><canvas id="glQrCanvas" class="hidden"></canvas></div>'
-      +'<p id="glQrStatus" class="mt-2 text-center text-[13px] text-muted-foreground">Đang mở camera…</p>'
-      +'<div id="glQrLog" class="mt-1 max-h-24 space-y-0.5 overflow-y-auto text-[12px] text-parish-green"></div>'
-      +'<button type="button" id="glQrManualBtn" class="mt-2 w-full rounded-md border border-parish-border px-3 py-2 text-[12px] font-semibold">Không dùng được camera? Nhập mã tay</button>'
-      +'</div></div>';
-    document.body.insertAdjacentHTML('beforeend', html);
-    try{ if(window.lucide && window.lucide.createIcons) window.lucide.createIcons(); }catch(_){ }
-    function close(){
+    /* [FIX_PLAN B5 / JS-26] mở lại khi hộp cũ còn mở: đóng hộp cũ (onClose dừng đúng camera cũ) trước khi mở hộp mới. */
+    if(QR_MODAL){ QR_MODAL.close('reopen'); }
+    if(QR_RAF){ cancelAnimationFrame(QR_RAF); QR_RAF=null; }
+    if(QR_STREAM){ QR_STREAM.getTracks().forEach(function(t){ t.stop(); }); QR_STREAM=null; }
+    var oldEl=document.getElementById('glQrScanModal'); if(oldEl) oldEl.closest('.sf-modal') ? oldEl.closest('.sf-modal').remove() : oldEl.remove();
+    var wrap=document.createElement('div');
+    wrap.innerHTML='<div id="glQrScanModal" class="sf-modal__box sf-modal--sm" role="dialog" aria-modal="true" aria-labelledby="glQrTitle"><header class="sf-modal__header"><h2 id="glQrTitle" class="sf-modal__title">📷 Quét QR Điểm Danh</h2>'
+      +'<button type="button" id="glQrCloseBtn" class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'
+      +'<div class="sf-modal__body">'
+      +'<div class="sf-qr__view" data-qr-view><video id="glQrVideo" playsinline muted></video><canvas id="glQrCanvas" hidden></canvas></div>'
+      +'<p id="glQrStatus" class="sf-qr__status" aria-live="polite">Đang mở camera…</p>'
+      +'<div id="glQrLog" class="sf-qr__log" role="log" aria-live="polite"></div>'
+      +'</div>'
+      +'<footer class="sf-modal__footer sf-modal__footer--split">'
+      +'<button type="button" id="glQrManualBtn" class="sf-btn sf-btn--secondary">Không dùng được camera? Nhập mã tay</button>'
+      +'<button type="button" data-x class="sf-btn sf-btn--primary">Đóng</button></footer></div>';
+    var box=wrap.firstChild;
+    function stopCam(){
       if(QR_RAF) cancelAnimationFrame(QR_RAF); QR_RAF=null;
       if(QR_STREAM){ QR_STREAM.getTracks().forEach(function(t){t.stop();}); QR_STREAM=null; }
-      var e=document.getElementById('glQrScanModal'); if(e) e.remove();
     }
+    var modal = window.SfidesModal.open(box, { focus:'#glQrManualBtn', onClose:function(){ stopCam(); if(QR_MODAL===modal) QR_MODAL=null;
+      /* bảng điểm danh vẽ lại sau khi quét nên nút đã mở có thể đã bị thay: trả focus về nút hiện tại */
+      if(document.activeElement===document.body || document.activeElement===null){ var bq=document.getElementById('glBtnQrScan'); if(bq) bq.focus(); } } });
+    QR_MODAL = modal;
+    function close(){ modal.close('close'); }
     document.getElementById('glQrCloseBtn').onclick = close;
+    box.querySelector('[data-x]').onclick = close;
+    function hideView(){ var v=box.querySelector('[data-qr-view]'); if(v) v.hidden=true; }
     /* [FIX_PLAN_2 B11 — JS-48] "recently" trước đây khai báo BÊN TRONG IIFE camera (dưới), nên nút
        "Nhập mã tay" (ở scope NGOÀI, không nhìn thấy biến đó) không hề chống trùng — gõ lại đúng 1
        mã sau khi tưởng quét lỗi sẽ gọi decode() lần 2, điểm danh trùng. Hoisted lên đây để CẢ camera
@@ -95,7 +100,9 @@
       return false;
     }
     document.getElementById('glQrManualBtn').onclick = async function(){
-      var code = await window.sfPrompt('Dán/nhập mã QR vừa quét (hoặc dán nguyên chuỗi in trên thẻ):'); if(!code) return;
+      var code = await window.sfPrompt('Dán/nhập mã QR vừa quét (hoặc dán nguyên chuỗi in trên thẻ):');
+      var mb = document.getElementById('glQrManualBtn'); if(mb) mb.focus();
+      if(!code) return;
       code = code.trim();
       if(seenRecently(code)) return;
       decode(code);
@@ -106,30 +113,34 @@
     async function decode(code){
       var logEl = document.getElementById('glQrLog');
       var sb0 = (typeof getSupabase==='function') ? getSupabase() : null;
-      if(!sb0){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="text-parish-danger">✕ Chưa kết nối CSDL</div>'); return; }
+      if(!sb0){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="sf-qr__item sf-qr__item--err">✕ Chưa kết nối CSDL</div>'); return; }
       var vr;
       try{ vr = await sb0.rpc('gl_verify_checkin_code', { p_code: code }); }
-      catch(exV){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="text-parish-danger">✕ Lỗi xác minh mã QR</div>'); console.error('[decode]', exV); return; }
+      catch(exV){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="sf-qr__item sf-qr__item--err">✕ Lỗi xác minh mã QR</div>'); console.error('[decode]', exV); return; }
       var hocVienId = (vr && !vr.error) ? vr.data : null;
       if(vr && vr.error) console.error('[gl_verify_checkin_code]', vr.error);
-      if(!hocVienId){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="text-parish-danger">✕ Mã QR không hợp lệ hoặc không phải thẻ đã in từ hệ thống</div>'); return; }
+      if(!hocVienId){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="sf-qr__item sf-qr__item--err">✕ Mã QR không hợp lệ hoặc không phải thẻ đã in từ hệ thống</div>'); return; }
       var st = (students||[]).find(function(x){ return String(x.id)===String(hocVienId); });
-      if(!st){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="text-parish-danger">✕ Mã không khớp học viên nào trong lớp</div>'); return; }
-      if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div>✓ Đã điểm danh: '+esc0(nameOf0(st))+'</div>');
+      if(!st){ if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="sf-qr__item sf-qr__item--err">✕ Mã không khớp học viên nào trong lớp</div>'); return; }
+      if(logEl) logEl.insertAdjacentHTML('afterbegin', '<div class="sf-qr__item sf-qr__item--ok">✓ Đã điểm danh: <span data-no-i18n>'+esc0(nameOf0(st))+'</span></div>');
       if(typeof onHit==='function') onHit(st.id, st);
     }
     (async function(){
       var statusEl=document.getElementById('glQrStatus');
-      if(typeof window.jsQR !== 'function'){ if(statusEl) statusEl.textContent='Chưa tải được thư viện quét QR — dùng "Nhập mã tay" bên dưới.'; return; }
-      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(statusEl) statusEl.textContent='Trình duyệt này không hỗ trợ camera — dùng "Nhập mã tay" bên dưới.'; return; }
-      try{ QR_STREAM = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }
-      catch(err){ if(statusEl) statusEl.textContent='Không mở được camera (bị từ chối quyền truy cập?) — dùng "Nhập mã tay" bên dưới.'; return; }
-      var video=document.getElementById('glQrVideo'); if(!video){ QR_STREAM.getTracks().forEach(function(t){t.stop();}); return; }
+      if(typeof window.jsQR !== 'function'){ if(statusEl) statusEl.textContent='Chưa tải được thư viện quét QR — dùng "Nhập mã tay" bên dưới.'; hideView(); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ if(statusEl) statusEl.textContent='Trình duyệt này không hỗ trợ camera — dùng "Nhập mã tay" bên dưới.'; hideView(); return; }
+      var stream;
+      try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }
+      catch(err){ if(statusEl) statusEl.textContent='Không mở được camera (bị từ chối quyền truy cập?) — dùng "Nhập mã tay" bên dưới.'; hideView(); return; }
+      /* [6.3] hộp đã đóng (hoặc bị hộp mới thay) trong lúc chờ camera → tắt luồng vừa mở, không gán cho hộp khác */
+      if(QR_MODAL!==modal || !document.body.contains(box)){ stream.getTracks().forEach(function(t){t.stop();}); return; }
+      QR_STREAM = stream;
+      var video=document.getElementById('glQrVideo'); if(!video){ stopCam(); return; }
       video.srcObject = QR_STREAM; await video.play().catch(function(){});
       if(statusEl) statusEl.textContent='Đưa mã QR trên thẻ học viên vào giữa khung hình…';
       var canvas=document.getElementById('glQrCanvas'); var ctx=canvas.getContext('2d',{willReadFrequently:true});
       function tick(){
-        if(!document.getElementById('glQrScanModal')) return;
+        if(QR_MODAL!==modal || !document.body.contains(box)) return;
         if(video.readyState===video.HAVE_ENOUGH_DATA){
           canvas.width=video.videoWidth; canvas.height=video.videoHeight;
           ctx.drawImage(video,0,0,canvas.width,canvas.height);
