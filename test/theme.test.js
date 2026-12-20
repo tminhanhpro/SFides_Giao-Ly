@@ -19,8 +19,8 @@ mql.set(false); assert(!html.classList.contains('dark'), 'máy chuyển lại s�
 
 /* 2) nút đổi: bấm = đổi sáng↔tối và nhớ vào dữ liệu app */
 const btn = mkBtn(); th.bindButton(btn);
-assert(/Tối/.test(btn.textContent), 'đang sáng → nút mời chuyển sang tối');
-btn.click(); assert.strictEqual(ui.get().theme, 'dark'); assert(html.classList.contains('dark')); assert(/Sáng/.test(btn.textContent), 'đang tối → nút mời chuyển sang sáng'); assert.strictEqual(btn.getAttribute('data-theme-now'), 'dark');
+assert(btn.textContent === '☀️' && btn.getAttribute('data-theme-now') === 'light', 'đang sáng → nút chỉ có icon, không chữ (hiện chế độ đang dùng)');
+btn.click(); assert.strictEqual(ui.get().theme, 'dark'); assert(html.classList.contains('dark')); assert(btn.textContent === '🌙', 'đang tối → nút đổi icon theo chế độ đang dùng'); assert.strictEqual(btn.getAttribute('data-theme-now'), 'dark');
 mql.set(true); mql.set(false); assert(html.classList.contains('dark'), 'đã chọn tối thì không đổi theo máy');
 btn.click(); assert.strictEqual(ui.get().theme, 'light'); assert(!html.classList.contains('dark'));
 /* chọn tay "sáng" khi máy đang tối vẫn ra sáng; bấm nữa → tối */

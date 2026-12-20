@@ -4,7 +4,7 @@ const d = fs.readFileSync(path.join(__dirname, '../docs/HUONG-DAN-MO-APP-LAN-DAU
 for (const k of ['Thông tin thêm', 'Vẫn chạy', 'Bỏ chặn', 'Vẫn mở', 'Quyền riêng tư & Bảo mật', 'xattr -dr com.apple.quarantine /Applications/SFides.app', 'arm64', 'x64', 'Camera', '99 USD', '%APPDATA%\\SFides', 'Application Support/SFides', 'Sao lưu ngay'])
   assert(d.includes(k), 'hướng dẫn thiếu: ' + k);
 const names = require('../package.json').build;
-assert(/CaiDat/.test(names.nsis.artifactName) && /ChayNgay/.test(names.portable.artifactName) && /arm64|\$\{arch\}/.test(names.dmg.artifactName), 'tên tệp trong hướng dẫn phải khớp cấu hình đóng gói');
+assert(/Install/.test(names.nsis.artifactName) && /Portable/.test(names.portable.artifactName) && /arm64|\$\{arch\}/.test(names.dmg.artifactName), 'tên tệp trong hướng dẫn phải khớp cấu hình đóng gói');
 assert(fs.readFileSync(path.join(__dirname, '../README.md'), 'utf8').includes('HUONG-DAN-MO-APP-LAN-DAU.md'), 'README phải trỏ tới hướng dẫn');
 console.log('docs: tất cả test đạt');
 
@@ -38,9 +38,9 @@ console.log('docs 9.1: tất cả test đạt');
 
 /* 9.2 — hướng dẫn cập nhật: khớp tên tệp cài và menu thật. */
 const upd = rd('HUONG-DAN-CAP-NHAT.md'), pk = require('../package.json').build;
-for (const k of ['Tệp → Sao lưu ngay', 'Giới thiệu SFides', 'SFides-CaiDat-', 'SFides-ChayNgay-', 'arm64', 'x64', 'Applications', 'Thay thế', '%APPDATA%\\SFides', 'Application Support/SFides', 'HUONG-DAN-SAO-LUU-KHOI-PHUC.md', 'HUONG-DAN-MO-APP-LAN-DAU.md', 'sfides-windows', 'sfides-macos'])
+for (const k of ['Tệp → Sao lưu ngay', 'Giới thiệu SFides', 'SFides-Install-', 'SFides-Portable-', 'arm64', 'x64', 'Applications', 'Thay thế', '%APPDATA%\\SFides', 'Application Support/SFides', 'HUONG-DAN-SAO-LUU-KHOI-PHUC.md', 'HUONG-DAN-MO-APP-LAN-DAU.md', 'sfides-windows', 'sfides-macos'])
   assert(upd.includes(k), 'hướng dẫn cập nhật thiếu: ' + k);
-assert(pk.nsis.artifactName.startsWith('SFides-CaiDat-') && pk.portable.artifactName.startsWith('SFides-ChayNgay-'), 'tên tệp cài phải khớp hướng dẫn cập nhật');
+assert(pk.nsis.artifactName.startsWith('SFides-Install-') && pk.portable.artifactName.startsWith('SFides-Portable-'), 'tên tệp cài phải khớp hướng dẫn cập nhật');
 assert(pk.nsis.deleteAppDataOnUninstall === false, 'gỡ cài đặt không được xóa dữ liệu (hướng dẫn cập nhật dựa vào điều này)');
 assert(readme.includes('HUONG-DAN-CAP-NHAT.md'), 'README phải trỏ tới HUONG-DAN-CAP-NHAT.md');
 console.log('docs 9.2: tất cả test đạt');
