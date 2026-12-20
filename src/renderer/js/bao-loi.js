@@ -18,8 +18,8 @@
   function q(sel){ return root && root.querySelector(sel); }
   function alertHtml(kind, text){ var d = D.createElement('div'); d.className = 'sf-alert sf-alert--' + kind; d.setAttribute('role', kind === 'error' ? 'alert' : 'status');
     d.innerHTML = '<span class="sf-alert__icon" aria-hidden="true"></span><div class="sf-alert__body"></div>'; d.lastChild.textContent = text; return d; }
-  function say(kind, text){ var n = q('[data-view]:not([hidden]) [data-status]'); if(!n) return; n.textContent = ''; if(text) n.appendChild(alertHtml(kind, text)); }
-  function view(name){ ['main', 'notice', 'remote'].forEach(function(v){ var e = q('[data-view="' + v + '"]'); if(e) e.hidden = v !== name; });
+  function say(kind, text){ var n = q('[data-bug-view]:not([hidden]) [data-status]'); if(!n) return; n.textContent = ''; if(text) n.appendChild(alertHtml(kind, text)); }
+  function view(name){ ['main', 'notice', 'remote'].forEach(function(v){ var e = q('[data-bug-view="' + v + '"]'); if(e) e.hidden = v !== name; });
     var w = q('[data-warn]'); if(w) w.hidden = saved; var f = q(name === 'main' ? '[data-save]' : name === 'notice' ? '[data-go-zalo]' : '[data-hop]'); if(f) f.focus(); }
   function results(){ try{ return JSON.parse(localStorage.getItem('sfides_maytest')) || {}; }catch(_){ return {}; } }
 
@@ -56,7 +56,7 @@
     root.innerHTML = '<header class="sf-modal__header"><h2 id="sfBugTitle" class="sf-modal__title">🐞 Gởi báo lỗi</h2>'
       + '<button type="button" data-close class="sf-btn sf-btn--ghost sf-btn--icon sf-btn--sm" aria-label="Đóng">✕</button></header>'
       + '<div class="sf-modal__body bug__body">'
-      + '<div data-view="main"><p class="bug__lead">Khi app gặp sự cố, hãy báo cho nhóm hỗ trợ để được sửa nhanh.</p>'
+      + '<div data-bug-view="main"><p class="bug__lead">Khi app gặp sự cố, hãy báo cho nhóm hỗ trợ để được sửa nhanh.</p>'
       + '<p class="bug__sub">Các trường hợp CẦN lưu file lỗi để gửi kèm:</p>'
       + '<ul class="bug__list">' + CASES.map(function(c){ return '<li>' + c + '</li>'; }).join('') + '</ul>'
       + '<p class="bug__muted">File lỗi chỉ gồm nhật ký hoạt động và thông tin máy. Không có mật khẩu, danh sách học viên hay dữ liệu lớp của bạn.</p>'
@@ -65,7 +65,7 @@
       + '<button type="button" data-remote class="bug__btn bug__btn--remote">🖥  HỖ TRỢ TỪ XA</button>'
       + '<button type="button" data-face class="bug__btn bug__btn--face">👥  MỞ NHÓM FACEBOOK</button></div>'
       + '<div data-status class="bug__status" role="status" aria-live="polite"></div></div>'
-      + '<div data-view="notice" hidden><h3 class="bug__h3">TRƯỚC KHI VÀO NHÓM ZALO</h3>'
+      + '<div data-bug-view="notice" hidden><h3 class="bug__h3">TRƯỚC KHI VÀO NHÓM ZALO</h3>'
       + '<p class="bug__lead">Xin bạn nhắn thật rõ cho mọi người biết bạn gặp lỗi gì, để được giúp nhanh. Bạn cứ kể ngắn gọn các ý sau:</p>'
       + '<ol class="bug__list bug__list--num"><li>Bạn đang làm gì thì bị lỗi (ví dụ: đang bấm Lưu ở phần Điểm danh).</li>'
       + '<li>App bị sao (ví dụ: đứng hình, hiện chữ đỏ, màn hình trắng, không bấm được).</li>'
@@ -75,7 +75,7 @@
       + '<p data-warn class="bug__warn" hidden>Bạn chưa lưu file lỗi. Hãy bấm QUAY LẠI, chọn LƯU FILE LỖI trước rồi mới mở nhóm Zalo.</p>'
       + '<div class="bug__acts bug__acts--2"><button type="button" data-back class="bug__btn bug__btn--grey">QUAY LẠI</button>'
       + '<button type="button" data-go-zalo class="bug__btn bug__btn--zalo">ĐÃ HIỂU, MỞ ZALO</button></div></div>'
-      + '<div data-view="remote" hidden><h3 class="bug__h3">🖥 HỖ TRỢ TỪ XA</h3>'
+      + '<div data-bug-view="remote" hidden><h3 class="bug__h3">🖥 HỖ TRỢ TỪ XA</h3>'
       + '<ol class="bug__list bug__list--num"><li>Bấm TẢI HOPTODESK. Ở trang vừa mở, chọn Windows (64-bit) để tải file về.</li>'
       + '<li>Mở file vừa tải (thường nằm trong thư mục Downloads). Nếu Windows hỏi có cho chạy không, chọn Yes (Có).</li>'
       + '<li>Có thể dùng ngay, không bắt buộc cài. Muốn cài hẳn vào máy thì bấm nút Cài đặt (Install) trong cửa sổ HopToDesk.</li>'

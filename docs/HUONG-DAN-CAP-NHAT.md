@@ -23,8 +23,8 @@ Lấy tệp từ nơi dự án phát hành (GitHub → tab Actions → lượt c
 
 | Bản đang dùng | Cách cập nhật |
 |---|---|
-| **Windows, bản cài** (`SFides-CaiDat-….exe`) | Chạy tệp cài mới, giữ nguyên thư mục cài cũ. Trình cài tự thay bản cũ, **không cần gỡ trước**. |
-| **Windows, bản chạy ngay** (`SFides-ChayNgay-….exe`) | Thay tệp `.exe` cũ bằng tệp mới (hoặc chạy tệp mới và bỏ tệp cũ). Dữ liệu không nằm cạnh tệp `.exe`. |
+| **Windows, bản cài** (`SFides-Install-….exe`) | Chạy tệp cài mới, giữ nguyên thư mục cài cũ. Trình cài tự thay bản cũ, **không cần gỡ trước**. |
+| **Windows, bản chạy ngay** (`SFides-Portable-….exe`) | Thay tệp `.exe` cũ bằng tệp mới (hoặc chạy tệp mới và bỏ tệp cũ). Dữ liệu không nằm cạnh tệp `.exe`. |
 | **macOS** | Mở `.dmg` đúng loại máy (`arm64` hoặc `x64`), kéo SFides vào **Applications**, chọn **Thay thế**. |
 
 Bản mới chưa có chữ ký số nên có thể hiện lại cảnh báo ở lần mở đầu: làm lại các bước trong `HUONG-DAN-MO-APP-LAN-DAU.md`.

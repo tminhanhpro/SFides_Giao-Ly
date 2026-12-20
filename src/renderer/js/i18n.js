@@ -120,10 +120,10 @@
       function paint(){
         if(btn.isConnected===false){ subs = subs.filter(function(f){ return f!==paint; }); return; }
         var en = lang()==='en';
-        btn.textContent = en ? '🌐 Tiếng Việt' : '🌐 English';
+        btn.textContent = en ? 'EN' : 'VIE'; /* viết tắt ngôn ngữ ĐANG DÙNG, bấm để đổi sang ngôn ngữ kia; viên thuốc do CSS [data-lang-pill] */
         btn.setAttribute('aria-label', en ? 'Chuyển sang tiếng Việt' : 'Switch to English');
       }
-      btn.setAttribute('data-no-i18n', '');
+      btn.setAttribute('data-no-i18n', ''); btn.setAttribute('data-lang-pill', '');
       btn.hidden = false;
       btn.addEventListener('click', toggle);
       paint(); subs.push(paint);

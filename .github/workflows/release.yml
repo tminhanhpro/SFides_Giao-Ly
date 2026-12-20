@@ -1,8 +1,9 @@
 name: Phat hanh
-# Đẩy code lên main/master → tự đặt tag vX.Y.Z theo "version" trong package.json, build và ĐĂNG lên GitHub Releases.
-# Muốn ra bản mới: nâng "version" trong package.json rồi push. Nếu tag vX.Y.Z đã có thì bỏ qua (không build lại).
-# Vẫn dùng được cách cũ: tự đẩy tag vX.Y.Z (phải trùng "version"). Bản Windows cài đặt tự cập nhật từ đây (latest.yml);
-# bản chạy ngay và macOS chỉ báo có bản mới.
+# Mỗi lần đẩy code lên main/master (hoặc bấm chạy tay) → tự tính SỐ PHIÊN BẢN MỚI (tools/next-version.js: tag vX.Y.Z lớn nhất + 1 ở số cuối),
+# đặt tag, gán số đó vào package.json (chỉ trong lần build, không commit lại), build Windows + macOS và ĐĂNG lên GitHub Releases.
+# Muốn nhảy bản nhỏ/lớn (vd. 0.2.0): nâng "version" trong package.json cao hơn tag hiện có rồi push.
+# Vẫn dùng được cách cũ: tự đẩy tag vX.Y.Z (khi đó dùng đúng số của tag). Bản Windows "Install" tự cập nhật từ đây (latest.yml);
+# bản "Portable" và macOS chỉ báo có bản mới.
 on:
   push:
     branches: [main, master]
@@ -22,35 +23,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
       - id: v
         shell: bash
         run: |
-          ver=$(node -p "require('./package.json').version")
-          echo "version=$ver" >> "$GITHUB_OUTPUT"
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            # Chạy tay: build lại và ghi đè file trên bản v$ver (tạo tag nếu chưa có)
-            if ! git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null 2>&1; then
-              git config user.name "github-actions[bot]"
-              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-              git tag "v$ver" "$GITHUB_SHA"
-              git push origin "v$ver"
-            fi
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            test "v$ver" = "$GITHUB_REF_NAME" || { echo "::error::Tag $GITHUB_REF_NAME phai trung version $ver trong package.json"; exit 1; }
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          elif git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null 2>&1; then
-            echo "::warning::Tag v$ver da co - bo qua. Nang version trong package.json de ra ban moi."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+          git fetch --tags --force
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            ver="${GITHUB_REF_NAME#v}"
+            echo "Phat hanh theo tag $GITHUB_REF_NAME"
           else
+            ver=$(node tools/next-version.js)
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git tag "v$ver" "$GITHUB_SHA"
             git push origin "v$ver"
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            echo "Phien ban moi: v$ver"
           fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
       - name: Tao Release (neu chua co)
-        if: steps.v.outputs.skip != 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -67,6 +59,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
+      - run: npm version "${{ needs.prepare.outputs.version }}" --no-git-tag-version --allow-same-version
       - run: npm run vendor
       - run: npm run build
       - run: npm test
@@ -77,8 +70,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls -la dist
-          for f in dist/SFides-CaiDat-*.exe dist/SFides-ChayNgay-*.exe dist/latest.yml; do test -f "$f" || { echo "::error::Thieu file $f"; exit 1; }; done
-          gh release upload "v${{ needs.prepare.outputs.version }}" dist/SFides-CaiDat-*.exe dist/SFides-CaiDat-*.exe.blockmap dist/SFides-ChayNgay-*.exe dist/latest.yml --clobber
+          for f in dist/SFides-Install-*.exe dist/SFides-Portable-*.exe dist/latest.yml; do test -f "$f" || { echo "::error::Thieu file $f"; exit 1; }; done
+          gh release upload "v${{ needs.prepare.outputs.version }}" dist/SFides-Install-*.exe dist/SFides-Install-*.exe.blockmap dist/SFides-Portable-*.exe dist/latest.yml --clobber
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,6 +87,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
+      - run: npm version "${{ needs.prepare.outputs.version }}" --no-git-tag-version --allow-same-version
       - run: npm run vendor
       - run: npm run build
       - run: npx electron-builder --mac --publish never

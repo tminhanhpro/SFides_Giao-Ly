@@ -33,11 +33,11 @@
     function useSystem(){ return ui.set({ theme:'system' }); }
     function onApply(f){ subs.push(f); return function(){ subs = subs.filter(function(x){ return x!==f; }); }; }
 
-    /* Nút đổi: bấm = đổi sáng↔tối; Shift+bấm = quay về "theo máy". Nút hiện việc SẼ làm khi bấm. */
+    /* Nút đổi: bấm = đổi sáng↔tối; Shift+bấm = quay về "theo máy". Nút hiện chế độ đang dùng (icon, không chữ); tên việc sẽ làm nằm ở title/aria-label. */
     function bindButton(btn){
       function paint(mode){
         var toDark = mode!=='dark';
-        btn.textContent = toDark ? '🌙 Tối' : '☀️ Sáng';
+        btn.textContent = toDark ? '☀️' : '🌙'; /* chỉ icon, không chữ: hiện chế độ ĐANG DÙNG, bấm để đổi sang chế độ kia; viên thuốc do CSS [data-theme-now] */
         btn.title = (toDark ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng') + ' (giữ Shift khi bấm: theo máy)';
         btn.setAttribute('aria-label', toDark ? 'Chuyển sang chế độ tối' : 'Chuyển sang chế độ sáng');
         btn.setAttribute('data-theme-now', mode);

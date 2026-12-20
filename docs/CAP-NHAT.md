@@ -4,8 +4,8 @@ App kiểm tra bản mới trên GitHub Releases của `tminhanhpro/SFides_Giao-
 
 | Bản đang dùng | Hành vi |
 |---|---|
-| Windows, **bản cài đặt** (`SFides-CaiDat-x.y.z.exe`) | Hỏi → tải → hỏi khởi động lại → tự cài. Sao lưu dữ liệu trước khi cài; thư mục `data` trong thư mục cài được giữ nguyên. |
-| Windows **chạy ngay** (`SFides-ChayNgay`) và macOS | Chỉ báo có bản mới và mở trang tải (portable không tự cài được; macOS chưa ký số). |
+| Windows, **bản cài đặt** (`SFides-Install-x.y.z.exe`) | Hỏi → tải → hỏi khởi động lại → tự cài. Sao lưu dữ liệu trước khi cài; thư mục `data` trong thư mục cài được giữ nguyên. |
+| Windows **chạy ngay** (`SFides-Portable`) và macOS | Chỉ báo có bản mới và mở trang tải (portable không tự cài được; macOS chưa ký số). |
 | Chạy khi phát triển | Không làm gì. |
 
 ## Phát hành một bản mới

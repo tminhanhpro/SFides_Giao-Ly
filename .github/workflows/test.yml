@@ -1,5 +1,7 @@
 name: Kiem thu
-on: [push, workflow_dispatch]
+# Chỉ chạy tay (Actions → Kiem thu → Run workflow). Push code chỉ tự chạy build phát hành (release.yml).
+on:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: windows-latest

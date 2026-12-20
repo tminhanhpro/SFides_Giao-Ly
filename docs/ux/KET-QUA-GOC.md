@@ -34,7 +34,7 @@ node tools/so-anh.js docs/ux/anh-truoc/sang test-output/sau --ra test-output/lec
 Bước chỉ thêm mã nền phải ra 0%; bước đổi giao diện thì xem ảnh lệch (đỏ = khác) để duyệt bằng mắt. Mã khóa khôi phục được che khi chụp vì mỗi lần một khác.
 
 ## Lỗi WinRAR / thư mục tạm (bước 0.4)
-`src/main/datadir.js`: nếu nơi lưu dự kiến (cạnh .exe hoặc `PORTABLE_EXECUTABLE_DIR`) nằm trong thư mục tạm (`%TEMP%`, `Rar$EXa…`, `7zO…`, `Temp1_….zip`) thì dùng `%APPDATA%\SFides` và hiện thông báo (qua `dataDir.warning` đã có sẵn trong main.js). Test: `test/datadir.test.js`. Cần thử tay trên Windows thật: bấm đúp `SFides-ChayNgay-*.exe` ngay trong WinRAR → phải thấy thông báo, dữ liệu nằm ở AppData.
+`src/main/datadir.js`: nếu nơi lưu dự kiến (cạnh .exe hoặc `PORTABLE_EXECUTABLE_DIR`) nằm trong thư mục tạm (`%TEMP%`, `Rar$EXa…`, `7zO…`, `Temp1_….zip`) thì dùng `%APPDATA%\SFides` và hiện thông báo (qua `dataDir.warning` đã có sẵn trong main.js). Test: `test/datadir.test.js`. Cần thử tay trên Windows thật: bấm đúp `SFides-Portable-*.exe` ngay trong WinRAR → phải thấy thông báo, dữ liệu nằm ở AppData.
 
 ## Trang mẫu thành phần (bước 2.7)
 `docs/ux/mau-thanh-phan.html` hiện đủ mọi thành phần của bước 2 (nút, ô nhập, thẻ/bảng/huy hiệu, toast, hộp thoại, trạng thái), mọi biến thể và trạng thái. Mở thẳng bằng trình duyệt (cần đã chạy `npm run vendor`); thêm `?tinh` để tắt chuyển động, `?toi` / `?sang` để ép chế độ.

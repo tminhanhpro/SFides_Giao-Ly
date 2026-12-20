@@ -8,7 +8,7 @@ SFides chưa có "chữ ký số" của nhà phát hành (Apple Developer và ch
 
 ## A. Windows — màn hình xanh "Windows đã bảo vệ PC của bạn" (SmartScreen)
 
-Áp dụng cho cả bản cài (`SFides-CaiDat-….exe`) và bản chạy ngay (`SFides-ChayNgay-….exe`).
+Áp dụng cho cả bản cài (`SFides-Install-….exe`) và bản chạy ngay (`SFides-Portable-….exe`).
 
 1. Khi hiện hộp **"Windows đã bảo vệ PC của bạn"**, bấm chữ **Thông tin thêm** (More info).
 2. Nút **Vẫn chạy** (Run anyway) hiện ra → bấm vào.
@@ -18,7 +18,7 @@ Nếu tải về từ trình duyệt mà Windows chặn không cho mở: chuột
 
 Nếu phần mềm diệt virus (không phải của Windows) cảnh báo: chọn cho phép/bỏ qua tệp này, hoặc thêm vào danh sách ngoại lệ.
 
-**Nơi cài và nơi lưu dữ liệu (Windows):** bản cài đặt mặc định cài vào ổ D, E, F… (ổ cố định đầu tiên khác C); máy chỉ có ổ C thì cài vào C. Bạn vẫn có thể bấm **Duyệt** để chọn nơi khác. **Dữ liệu của bạn nằm trong thư mục `data` ngay trong thư mục cài** (ví dụ `D:\SFides\data`; dùng menu **Tệp → Mở thư mục dữ liệu**). Bản **chạy ngay** (`ChayNgay`, không cài) lưu dữ liệu trong thư mục `SFides-data` nằm cạnh tệp `.exe`. Gỡ cài đặt **không** xóa thư mục `data`. Bản cũ (trước b9_5) lưu ở `%APPDATA%\SFides`; lần mở đầu tiên SFides tự chép dữ liệu đó sang nơi mới và giữ nguyên bản cũ. Menu **Tệp → Sao lưu ngay** và **Mở thư mục sao lưu** dùng để sao lưu.
+**Nơi cài và nơi lưu dữ liệu (Windows):** bản cài đặt mặc định cài vào ổ D, E, F… (ổ cố định đầu tiên khác C); máy chỉ có ổ C thì cài vào C. Bạn vẫn có thể bấm **Duyệt** để chọn nơi khác. **Dữ liệu của bạn nằm trong thư mục `data` ngay trong thư mục cài** (ví dụ `D:\SFides\data`; dùng menu **Tệp → Mở thư mục dữ liệu**). Bản **chạy ngay** (`Portable`, không cài) lưu dữ liệu trong thư mục `SFides-data` nằm cạnh tệp `.exe`. Gỡ cài đặt **không** xóa thư mục `data`. Bản cũ (trước b9_5) lưu ở `%APPDATA%\SFides`; lần mở đầu tiên SFides tự chép dữ liệu đó sang nơi mới và giữ nguyên bản cũ. Menu **Tệp → Sao lưu ngay** và **Mở thư mục sao lưu** dùng để sao lưu.
 
 ---
 
