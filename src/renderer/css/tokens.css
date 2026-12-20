@@ -46,6 +46,7 @@
   --info:#1d4ed8; --info-soft:#dbeafe;
   --focus-ring:#2563eb; --overlay:rgba(15,23,42,.5);
   --danger-solid:#b91c1c; --danger-solid-hover:#991b1b; --on-danger:#ffffff; /* nút nguy hiểm: nền đặc + chữ trắng */
+  --bug-warn:#e53935; --bug-save:#1565c0; --bug-zalo:#0068ff; --bug-face:#1877f2; --bug-grey:#757575; --bug-remote:#6a1b9a; --bug-on:#ffffff; /* 8.8: hộp thoại Gởi báo lỗi — màu nút theo thương hiệu (Zalo/Facebook), chữ trắng */
   --print-bg:#64748b; --print-bar-text:#ffffff; /* khung xem trước bản in (6.7): nền quanh tờ giấy + chữ trên thanh công cụ (≥ 4.5) */
 
   /* —— tương thích: tên cũ —— */
