@@ -14,8 +14,8 @@
   function dkglRole(){ return String((window.currentUser&&window.currentUser.role)||'').toLowerCase(); }
   function dkglHasRole(r){ try{ return !!(window.hasRole && window.hasRole(r)); }catch(_){ return false; } }
   function dkglIn(list){ var r = dkglRole(); return list.indexOf(r)>=0 || list.some(function(x){ return dkglHasRole(x); }); }
-  function dkglFull(){ return dkglIn(['admin','bhg_admin','bhg','truong_ban_giao_ly','pho_ban_giao_ly']); }
-  function dkglViewOnly(){ return !dkglFull() && dkglIn(['giao_ly_vien']); }
+  function dkglFull(){ return dkglIn(['admin','bhg_admin','truong_ban_giao_ly','pho_ban_giao_ly']); }
+  function dkglViewOnly(){ return !dkglFull() && dkglIn(['giao_ly_vien','bhg']); } /* BHG chỉ xem (8.9.9.2) */
   function dkglVisible(){ return dkglFull() || dkglViewOnly(); }
 
   var DATA = {}; /* cluster key -> rows */

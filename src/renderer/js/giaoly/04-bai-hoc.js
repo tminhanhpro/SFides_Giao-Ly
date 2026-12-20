@@ -231,7 +231,10 @@
     el.querySelector('[data-ls-no]').onclick = function(){ el.remove(); };
     el.querySelector('[data-ls-yes]').onclick = async function(){
       var s = sb(); if(!s){ T('Chưa cấu hình kết nối dữ liệu.','warning'); return; }
+      if(typeof window.gxGuardDestructive!=='function'){ T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error'); return; }
       this.disabled = true;
+      var okPw = await window.gxGuardDestructive('Nhập mật khẩu của bạn để xác nhận xoá bài học này.','Xoá bài học');
+      if(!okPw){ this.disabled=false; return; }
       var del = await s.from('giao_ly_bai_hoc').delete().eq('id', id);
       if(del.error){ this.disabled=false; T('Xoá bài học thất bại: '+del.error.message,'warning'); console.error(del.error); return; }
       el.remove();

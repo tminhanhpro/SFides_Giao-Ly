@@ -8,7 +8,8 @@ const AREAS = [
   ['5.2', 'Sự Kiện & Ngoại Khóa', [['check-sukien1', 'Hoạt động, chương trình, thông báo'], ['check-sukien2', 'Thành viên, điểm danh lượt, thu phí, y tế, QR'], ['check-sukien3', 'Công việc'], ['check-sukien4', 'Thu chi'], ['check-sukien5', 'Khảo sát'], ['check-sukien6', 'Bảng tin'], ['check-sukien7', 'Thư viện ảnh']]],
   ['5.3', 'Đăng Ký Học Giáo Lý', [['check-dangky', 'Nhập đơn, xếp lớp, in cụm']]],
   ['5.4', 'Giấy chứng nhận', [['check-chungnhan', 'Xem trước, in']]],
-  ['7', 'Đồng bộ thủ công', [['check-sync-xuat', 'Xuất gói'], ['check-sync-nhap', 'Nhập gói (xem trước, áp dụng)'], ['check-sync-thumuc', 'Đồng bộ qua thư mục chung']]]
+  ['7', 'Đồng bộ thủ công', [['check-sync-xuat', 'Xuất gói'], ['check-sync-nhap', 'Nhập gói (xem trước, áp dụng)'], ['check-sync-thumuc', 'Đồng bộ qua thư mục chung']]],
+  ['7b', 'Khung Đồng bộ (giao diện)', [['check-dong-bo-hop', 'Hộp Đồng bộ: mở, xuất gói, khóa nút, đóng'], ['check-dong-bo-nhap', 'Nhập gói'], ['check-dong-bo-xem-truoc', 'Xem trước gói trước khi áp dụng'], ['check-dong-bo-thu-muc', 'Thư mục chung: chọn, đồng bộ, lỗi thư mục']]]
 ];
 const rd = f => { try { return fs.readFileSync(path.join(dir, f), 'utf8'); } catch (_) { return null; } };
 const steps = t => (t || '').split('\n').filter(l => /^(OK|LỖI) /.test(l)).map(l => ({ ok: l.startsWith('OK'), name: l.replace(/^(OK|LỖI) /, '').replace(/\s*[\[{].*$/, '').replace(/ page\..*$/, '').trim() }));
@@ -27,7 +28,7 @@ for (const [no, title, items] of AREAS) {
   }
   out.push('');
 }
-let head = ['# SFides — Bảng kiểm cuối (8.6, giao diện mới)', '', '> Chạy ngày **' + ngay + '** bằng Chromium + Playwright trên Linux (không phải cửa sổ Electron, không phải Windows/Mac thật). Tạo lại: `sh tools/chay-kiem-nut.sh`.', '',
+let head = ['# SFides — Bảng kiểm cuối (8.6, giao diện mới)', '', '> Chạy ngày **' + ngay + '** bằng Chromium + Playwright trên Linux (không phải cửa sổ Electron, không phải Windows/Mac thật). Tạo lại: `sh tools/chay-kiem-nut.sh` (chạy TUẦN TỰ — chạy song song làm bài báo lỗi giả vì quá tải).', '',
   '## Tóm tắt', '', '| Hạng mục | Kết quả |', '|---|---|', '| Test logic tự động (`npm test`, ' + nTest + ' bộ) | chạy cùng ngày: **đạt** (kết quả mới nhất nằm ở GitHub Actions "Kiem thu") |',
   '| Các bước thao tác thật trên giao diện (mục A) | **' + (total - bad) + ' / ' + total + '** đạt |'];
 if (smoke) { const n = smoke.nut, ok = n.filter(x => x.state === 'ok').length;
@@ -52,6 +53,7 @@ out.push('## C. Chưa kiểm được ở môi trường này (cần thử tay t
   '- [ ] **Chứng nhận**: nút Lưu PDF (Kiểm tra máy, bài 5) và in hàng loạt',
   '- [ ] **Sổ hộ**: liên kết Sổ hộ và đồng bộ bí tích (thử với dữ liệu thật)',
   '- [ ] **Đồng bộ qua thư mục chung** với Google Drive/OneDrive/Dropbox thật, hai máy (Kiểm tra máy, bài 2)',
+  '- [ ] **Máy giáo lý viên mới** (8.9.3b): máy quản trị tạo tài khoản GLV, phân công lớp, bấm **Đồng bộ ngay**; trên máy GLV cài app, ở màn lần mở đầu tiên gõ tên đăng nhập, bấm **Nhận từ thư mục chung…**, chọn thư mục Drive/OneDrive/Dropbox thật, đăng nhập bằng tài khoản GLV; sau 30 phút (hoặc sửa một học viên) kiểm tra hai máy đã nhận gói của nhau. Thử thêm: tên đăng nhập sai, và cách dự phòng **Nhận dữ liệu từ máy quản trị…** bằng tệp',
   '- [ ] **Sao lưu/khôi phục/cập nhật**: làm theo `HUONG-DAN-SAO-LUU-KHOI-PHUC.md` và `HUONG-DAN-CAP-NHAT.md` một lần trên máy thật',
   '- [ ] **Windows phóng 125–150%** (Cài đặt › Hiển thị › Tỷ lệ): mở từng mục menu, hộp thoại lớn, cửa sổ nhỏ nhất 900 × 480; chữ không bị cắt, không có thanh cuộn ngang',
   '- [ ] **Máy yếu**: chuyển cảnh nhẹ (8.5) không làm giật khi đổi mục/mở hộp thoại; nếu giật thì báo lại để tắt chuyển cảnh',

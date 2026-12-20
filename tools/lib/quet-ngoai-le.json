@@ -186,6 +186,7 @@
  "sync-folder-ui.js|, bỏ qua ‹›": "ghep",
  "sync-folder-ui.js|Chưa thấy gói của máy khác trong thư mục.": "ghep",
  "sync-folder-ui.js|Xong. ‹› Đã ghi gói của máy này.": "ghep",
+ "sync-folder-ui.js|‹› Chưa ghi được gói của máy này.": "ghep",
  "sync-folder-ui.js|Đã nhận ‹› gói‹›.": "ghep",
  "theme.js|‹› (giữ Shift khi bấm: theo máy)": "ghep",
  "ui-settings.js|Cài đặt giao diện không hợp lệ.": "noi-bo",

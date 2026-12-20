@@ -5,7 +5,7 @@
 
   async function exportPkg(changedOnly){
     var db = SFIDES.db;
-    var pkg = await SfidesSync.build(db.state, { changedOnly:changedOnly }, SFIDES.readFile);
+    var pkg = await SfidesSync.build(db.state, { changedOnly:changedOnly, scope:SfidesSync.scopeFor(db, window.SfidesPolicy) }, SFIDES.readFile);
     if(changedOnly && !pkg.rows.length){ toast('Không có gì thay đổi từ lần xuất trước.','info'); return; }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([await SfidesSync.pack(pkg)]));

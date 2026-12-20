@@ -8,6 +8,18 @@
   var ACTIONS = { dongbo:'#sfSyncBtn', taikhoan:'#sfAccBtn', maytest:'#sfDevBtn' };
   var mounted = null;
 
+  /* " v0.1.0" — số phiên bản lấy từ app (Electron); chạy ngoài Electron (kiểm thử) thì chỉ hiện "SFides" */
+  function version(){ try{ var v = window.sfApp && window.sfApp.version(); return v ? ' v' + v : ''; }catch(_){ return ''; } }
+  /* Tiêu đề cửa sổ: "SFides - Quản Lý Lớp Giáo Lý" (English: "SFides - Catechism Class Management"), đổi theo ngôn ngữ */
+  var TITLE = 'SFides - Quản Lý Lớp Giáo Lý';
+  function appTitle(){
+    function paint(){
+      var en = window.SFIDES && SFIDES.ui && SFIDES.ui.get().lang === 'en' && window.SfidesI18n;
+      D.title = en ? SfidesI18n.translate(TITLE) : TITLE;
+    }
+    paint();
+    if(window.SFIDES && SFIDES.ui && SFIDES.ui.onChange) SFIDES.ui.onChange(function(n, b){ if(n.lang !== b.lang) paint(); });
+  }
   function legacy(sel){ return D.querySelector(sel); }
   function mkBtn(cls, text, attrs){
     var b = D.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text;
@@ -18,7 +30,8 @@
     if(mounted) return mounted;
     var Shell = window.SfidesShell; if(!Shell) return null;
     var cfg = (db.table('parish_configs').filter(function(r){ return String(r.id)==='1'; })[0]) || {};
-    var shell = Shell.create(D, { parish: cfg.parish_name || '', user: user.full_name || user.username, logo: 'img/logo.png', foot: 'SFides', active: 'lop' });
+    var shell = Shell.create(D, { parish: cfg.parish_name || '', user: user.full_name || user.username, logo: 'img/logo.png', foot: 'SFides' + version(), active: 'lop' });
+    appTitle();
     var label = {}; Shell.ITEMS.forEach(function(i){ label[i.key] = i.label; });
     function title(key){ shell.setTitle(label[key] || '', cfg.parish_name || ''); }
     title('lop');

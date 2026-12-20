@@ -37,7 +37,12 @@ let loi = 0; const ok = (c, t) => { if (!c) loi++; console.log((c ? 'OK  ' : 'L�
   /* lỗi */
   await ev(() => { window.__ds = []; window.__loi = 'Thư mục chung không còn tồn tại: /x'; window.__t.length = 0; });
   await page.click(D + ' [data-now]'); await w(400);
-  ok((await ev(() => window.__t)).some(t => /^Không đồng bộ được: /.test(t)) && await ev(() => !document.querySelector('#sfSync [data-now]').disabled && !document.querySelector('#sfSync [data-pick]').disabled), 'thư mục lỗi: có thông báo, hai nút mở lại');
+  /* 8.9.7.4c: lỗi của thư mục chung → thông báo bằng TIÊU ĐỀ lý do cụ thể; lỗi khác vẫn "Không đồng bộ được: …" */
+  const nutMo = () => ev(() => !document.querySelector('#sfSync [data-now]').disabled && !document.querySelector('#sfSync [data-pick]').disabled);
+  ok((await ev(() => window.__t)).some(t => t === 'Thư mục chung không còn tồn tại') && await nutMo(), 'thư mục lỗi: thông báo nêu rõ lý do, hai nút mở lại');
+  await ev(() => { window.__loi = 'Gói hỏng bất ngờ'; window.__t.length = 0; });
+  await page.click(D + ' [data-now]'); await w(400);
+  ok((await ev(() => window.__t)).some(t => /^Không đồng bộ được: Gói hỏng bất ngờ/.test(t)) && await nutMo(), 'lỗi khác (không phải thư mục): vẫn "Không đồng bộ được: …", hai nút mở lại');
   await ev(() => { window.__loi = null; });
   /* Hủy ở Nhập gói không làm mất khung thư mục */
   await ev(async () => { const host = document.querySelector('#sfSync .sync__imp').parentNode; const P = { add: [{ table: 'giao_ly_lop', label: 'X' }], update: [], del: [], conflicts: [], blocked: [], bad: [], unknownTable: 0, files: [], tomb: [], total: 1, createdAt: new Date().toISOString(), secretDiffers: false };

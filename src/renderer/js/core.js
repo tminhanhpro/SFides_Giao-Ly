@@ -122,8 +122,8 @@
   }
 
   /* ---------- tài khoản & vai trò ---------- */
-  var ROLE_LABEL = { admin:'Quản Trị Viên', bhg_admin:'Quản Trị Ban Hành Giáo', truong_ban_giao_ly:'Trưởng Ban Giáo Lý', pho_ban_giao_ly:'Phó Ban Giáo Lý', giao_ly_vien:'Giáo Lý Viên', huynh_truong:'Huynh Trưởng' };
-  var ROLE_RANK = { admin:1, bhg_admin:2, truong_ban_giao_ly:3, pho_ban_giao_ly:4, giao_ly_vien:5, huynh_truong:6 };
+  var ROLE_LABEL = { admin:'Quản Trị Viên', bhg_admin:'Quản Trị Ban Hành Giáo', truong_ban_giao_ly:'Trưởng Ban Giáo Lý', pho_ban_giao_ly:'Phó Ban Giáo Lý', giao_ly_vien:'Giáo Lý Viên', bhg:'Ban Hành Giáo (chỉ xem)', huynh_truong:'Huynh Trưởng' };
+  var ROLE_RANK = { admin:1, bhg_admin:2, truong_ban_giao_ly:3, pho_ban_giao_ly:4, giao_ly_vien:5, huynh_truong:6, bhg:7 };
   function hasRole(r){ return ((W.currentUser && W.currentUser.roles) || []).indexOf(r) !== -1; }
   function isAdmin(){ return hasRole('admin') || hasRole('bhg_admin'); }
   function isBGL(){ return isAdmin() || hasRole('truong_ban_giao_ly'); }
@@ -160,9 +160,11 @@
     getSupabase:function(){ return W.supabaseClient || null; }
   });
 
+  var DB = null;
   W.SfidesCore = {
     ROLE_LABEL:ROLE_LABEL,
     init:function(db){
+      DB = db;
       W.supabaseClient = db.client;
       var cfg = db.table('parish_configs').filter(function(r){ return String(r.id)==='1'; })[0] || {};
       W.gxParishHead.diocese = cfg.diocese_name || ''; W.gxParishHead.parish = cfg.parish_name || '';
@@ -170,7 +172,8 @@
       W.__parishInfo.parish_name = cfg.parish_name || '';
       W._allHouseholds = db.table('households');
     },
-    setUser:function(u){ W.currentUser = u; W.CURRENT_USER = u; }
+    /* 8.9.9.5b: danh sách hộ cho form liên kết chỉ gồm hộ người dùng được thấy (GLV: cùng giáo khu / tổ) */
+    setUser:function(u){ W.currentUser = u; W.CURRENT_USER = u; if(DB){ W._allHouseholds = DB.visible ? DB.visible('households') : DB.table('households'); } }
   };
 })();
 /* SFides — hộp nhập một dòng, thay prompt() vì Electron không hỗ trợ. */

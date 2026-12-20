@@ -10,7 +10,7 @@ done
 for f in tools/check-*.js; do
   n=$(basename "$f" .js); case $n in check-electron|check-mac-menu) continue;; esac
   [ -f "$O/$n.rc" ] && continue
-  [ $(( $(date +%s) - S )) -gt 215 ] && break
+  [ $(( $(date +%s) - S )) -gt 150 ] && break
   timeout 150 node "$f" > "$O/$n.out" 2>&1; echo $? > "$O/$n.rc"
 done
 echo "xong $(ls "$O"/*.rc 2>/dev/null | wc -l) / $TOTAL"

@@ -10,9 +10,9 @@ const MAU = path.join(__dirname, '..', 'docs', 'ux', 'mau-khung.html');
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('file://' + MAU + '?tinh&sang'); await page.waitForTimeout(200);
   let n = 0; const ok = m => console.log('OK  ' + (++n) + '. ' + m);
-  /* 1. 7 mục đúng thứ tự plan, mục đầu đang chọn */
+  /* 1. 8 mục đúng thứ tự plan (gồm baoloi ở cuối), mục đầu đang chọn */
   const keys = await page.$$eval('.sf-nav__item', b => b.map(x => x.dataset.nav));
-  assert.deepStrictEqual(keys, ['lop', 'sukien', 'dangky', 'soho', 'dongbo', 'taikhoan', 'maytest']); ok('7 mục menu đúng thứ tự');
+  assert.deepStrictEqual(keys, ['lop', 'sukien', 'dangky', 'soho', 'dongbo', 'taikhoan', 'maytest', 'baoloi']); ok('8 mục menu đúng thứ tự');
   assert.strictEqual(await page.$$eval('[aria-current="page"]', e => e.length), 1); ok('đúng 1 mục đang chọn');
   /* 2. bấm mục → đổi mục đang chọn + gọi onNavigate(key, true) */
   await page.evaluate(() => { window.__nav = []; mauShell.onNavigate((k, u) => __nav.push([k, u])); });
@@ -26,15 +26,16 @@ const MAU = path.join(__dirname, '..', 'docs', 'ux', 'mau-khung.html');
   /* 4. bàn phím: mũi tên xuống / Home / End */
   await page.focus('[data-nav="lop"]'); await page.keyboard.press('ArrowDown');
   assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'sukien');
-  await page.keyboard.press('End'); assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'maytest');
+  await page.keyboard.press('End'); assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'baoloi');
   await page.keyboard.press('ArrowDown'); assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'lop');
-  await page.keyboard.press('ArrowUp'); assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'maytest'); ok('phím ↑ ↓ Home End chạy vòng');
+  await page.keyboard.press('ArrowUp'); assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.nav), 'baoloi'); ok('phím ↑ ↓ Home End chạy vòng');
   /* 5. thu gọn / mở */
   const w = () => page.$eval('.sf-side', e => Math.round(e.getBoundingClientRect().width));
-  assert.strictEqual(await w(), 232);
+  const full = await page.evaluate(() => parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-w'), 10)); /* độ rộng đầy đủ lấy từ token --sidebar-w (nguồn duy nhất) */
+  assert.ok(full >= 200 && full <= 320, 'token --sidebar-w hợp lý: ' + full); assert.strictEqual(await w(), full);
   await page.click('[data-shell-toggle]'); await page.waitForTimeout(50);
   assert.strictEqual(await w(), 64); assert.strictEqual(await page.getAttribute('[data-shell-toggle]', 'aria-expanded'), 'false');
-  await page.click('[data-shell-toggle]'); assert.strictEqual(await w(), 232); ok('thu gọn 232 ↔ 64 px, aria-expanded đúng');
+  await page.click('[data-shell-toggle]'); assert.strictEqual(await w(), full); ok('thu gọn ' + full + ' ↔ 64 px, aria-expanded đúng');
   /* 6. ẩn mục + huy hiệu */
   await page.evaluate(() => { mauShell.setVisible('taikhoan', false); mauShell.setBadge('dangky', 0); });
   assert.strictEqual(await page.isVisible('[data-nav="taikhoan"]'), false);

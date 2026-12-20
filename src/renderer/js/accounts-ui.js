@@ -78,7 +78,7 @@
      đầu hộp (tiêu đề + ✕), thân cuộn [data-body] (thanh nút + bảng chung + lỗi chung + vùng biểu mẫu [data-form]), chân cố định (Đóng).
      Vai trò và trạng thái là huy hiệu; nút dòng dùng nút chung. Giữ nguyên: #sfAcc, [data-act=close|add|edit|reset|lock|unlock|recovery|cancel], [data-id], [data-msg], [data-form],
      tên ô của biểu mẫu, A().list / create / update / setActive / resetPassword, mọi câu chữ cũ. Hộp Đổi mật khẩu đã đổi ở 7.6c. */
-  var ROLE_BADGE = { admin:'primary', truong_ban_giao_ly:'info', giao_ly_vien:'neutral' };
+  var ROLE_BADGE = { admin:'primary', truong_ban_giao_ly:'info', pho_ban_giao_ly:'info', giao_ly_vien:'neutral', huynh_truong:'accent', bhg:'neutral' };
   var B2 = 'sf-btn sf-btn--secondary sf-btn--sm';
   function manage(db){
     if(document.getElementById('sfAcc')) return;           // bấm hai lần không nhân đôi hộp

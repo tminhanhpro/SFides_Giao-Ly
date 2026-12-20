@@ -130,6 +130,10 @@
 
   async function doCopySched(target, overwrite){
     var s = sb(); if(!s) return;
+    if(overwrite){
+      if(typeof window.gxGuardDestructive!=='function'){ T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error'); return; }
+      if(!(await window.gxGuardDestructive('Lịch cũ của lớp đích sẽ bị xoá hết. Nhập mật khẩu của bạn để xác nhận.','Ghi đè lịch học'))) return;
+    }
     var src = await s.from('giao_ly_lich_hoc').select('*').eq('lop_id', (window.__glLop||{}).id).limit(200);
     if(src.error){ T('Không đọc được lịch lớp nguồn: '+src.error.message,'error'); return; }
     var rows = (src.data||[]).map(function(r){
@@ -266,6 +270,8 @@
   }
   async function doDelete(id){
     var s = sb(); if(!s) return;
+    if(typeof window.gxGuardDestructive!=='function'){ T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error'); return; }
+    if(!(await window.gxGuardDestructive('Nhập mật khẩu của bạn để xác nhận xoá dòng lịch học này.','Xoá lịch học'))) return;
     var r = await s.from('giao_ly_lich_hoc').delete().eq('id', id);
     if(r.error){ T('Xoá lịch học thất bại: '+r.error.message,'error'); return; }
     T('Đã xoá lịch học','success'); load();

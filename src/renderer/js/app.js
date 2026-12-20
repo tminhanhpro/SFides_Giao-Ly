@@ -14,7 +14,7 @@
   'use strict';
   var KEY = 'sfides_db';
   var disk = window.sfDisk; /* có khi chạy bằng Electron (6.2): ghi ra tệp trên đĩa */
-  var opts = { schema: window.SFIDES_SCHEMA, beforeSave: SfidesSync.stamp, backend: disk ? {
+  var opts = { schema: window.SFIDES_SCHEMA, beforeSave: function(s){ var r = SfidesSync.stamp(s); try{ if(window.SfidesAutoSync) SfidesAutoSync.touch(); }catch(_){ } return r; }, backend: disk ? {
     load: function(){ return disk.load(); },
     save: function(s){ disk.save(s); }
   } : {
@@ -79,6 +79,14 @@
     try{ SfidesLoginUI.mountBar(user, db); }catch(e){ console.error(e); }
     try{ SfidesShellApp.mount(user, db); }catch(e){ console.error(e); }
     if(typeof window.loadGiaoLyTabs === 'function') window.loadGiaoLyTabs();
+    /* 8.9.6: lịch tự đồng bộ (chỉ khi chạy bằng Electron và đã chọn thư mục chung) */
+    try{
+      if(window.sfSyncDir && window.SfidesSyncSchedule && window.SfidesAutoSync && !window.SFIDES.sched){
+        window.SFIDES.sched = SfidesSyncSchedule.create({ meta:function(){ return db.state.meta; }, persist:function(){ db.persist(); }, job:function(f){ return SfidesAutoSync.scheduled(f); }, isBusy:SfidesAutoSync.isBusy,
+          kindOf:function(m){ var c = window.SfidesSyncDirError && SfidesSyncDirError.classify(m); return c && c.kind!=='other' ? c.kind : null; } });
+        window.SFIDES.sched.start();
+      }
+    }catch(e){ console.error(e); }
     icon();
     if(profile.must_change_password) SfidesAccountsUI.changePassword(db, true);
     /* Quản trị đăng nhập mà dữ liệu chưa có khóa khôi phục (vd. dữ liệu cũ) → cấp ngay */
@@ -88,5 +96,5 @@
   }
 
   /* Lần chạy đầu: cài đặt giáo xứ + quản trị viên; tạo xong vào thẳng; các lần sau qua màn hình đăng nhập. */
-  (SfidesSetup.needsSetup(db) ? SfidesSetupUI.show(db).then(function(p){ SfidesLoginUI.remember(p); return SfidesLoginUI.show(db); }) : SfidesLoginUI.show(db)).then(start);
+  (SfidesSetup.needsSetup(db) ? SfidesSetupUI.show(db).then(function(p){ if(p) SfidesLoginUI.remember(p); /* p rỗng: máy nhận dữ liệu từ máy quản trị (8.9.3b.2), tự đăng nhập bằng tài khoản có sẵn */ return SfidesLoginUI.show(db); }) : SfidesLoginUI.show(db)).then(start);
 })();

@@ -4,7 +4,9 @@
   else root.SfidesAccounts = factory(root.SfidesAuth);
 })(typeof self!=='undefined'?self:this, function(Auth){
   'use strict';
-  var ROLES = { admin:'Quản trị', truong_ban_giao_ly:'Trưởng Ban Giáo Lý', giao_ly_vien:'Giáo Lý Viên' };
+  var ROLES = { admin:'Quản trị', truong_ban_giao_ly:'Trưởng Ban Giáo Lý', pho_ban_giao_ly:'Phó Ban Giáo Lý', giao_ly_vien:'Giáo Lý Viên', huynh_truong:'Huynh Trưởng', bhg:'BHG (chỉ xem)' };
+  /* Trưởng ban tạo được những vai trò làm việc ở lớp / hoạt động; Phó ban, BHG chỉ Quản trị tạo (8.9.9.3a) */
+  var BY_TRUONG_BAN = ['giao_ly_vien','huynh_truong'];
   var MIN_PASS = 6;
 
   function roleOf(p){ return (Array.isArray(p.roles)&&p.roles[0]) || p.role || ''; }
@@ -14,10 +16,10 @@
   function find(db, id){ var p = db.table('profiles').filter(function(r){ return String(r.id)===String(id); })[0]; if(!p) throw new Error('Không tìm thấy tài khoản.'); return p; }
   function activeAdmins(db){ return db.table('profiles').filter(function(p){ return roleOf(p)==='admin' && isActive(p); }); }
 
-  /* Vai trò mà người đang đăng nhập được phép tạo/sửa: Quản trị → tất cả; Trưởng ban → chỉ Giáo Lý Viên */
+  /* Vai trò mà người đang đăng nhập được phép tạo/sửa: Quản trị → tất cả; Trưởng ban → Giáo Lý Viên, Huynh Trưởng */
   function manageableRoles(db){
     var r = actorRole(db);
-    return r==='admin' ? Object.keys(ROLES) : r==='truong_ban_giao_ly' ? ['giao_ly_vien'] : [];
+    return r==='admin' ? Object.keys(ROLES) : r==='truong_ban_giao_ly' ? BY_TRUONG_BAN.slice() : [];
   }
   function canManage(db, target){
     var ok = manageableRoles(db);

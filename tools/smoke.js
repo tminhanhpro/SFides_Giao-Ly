@@ -122,7 +122,10 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
   const label = async (b, i) => ((await b.innerText()).trim().replace(/\s+/g, ' ') || (await b.getAttribute('title')) || 'nút ' + i);
   /* 5.3: Lớp Giáo Lý có 6 tab con — mỗi tab được mở rồi bấm thử mọi nút nhìn thấy trong đó (tab đầu = mặc định) */
   const AREAS = [['lop', ''], ['lop', 'lesson'], ['lop', 'student'], ['lop', 'grade'], ['lop', 'exam'], ['lop', 'schedule'], ['sukien', ''], ['dangky', '']];
-  for (const [tabBase, sub] of AREAS) {
+  /* SMOKE_ONLY="0,1,2" (chỉ số vùng trong AREAS) hoặc "sk" (chi tiết sự kiện): chạy từng phần để mỗi lệnh bash ≤ 300 giây; kết quả gộp vào REPORT. */
+  const ONLY = process.env.SMOKE_ONLY ? process.env.SMOKE_ONLY.split(',') : null;
+  for (const [ai, [tabBase, sub]] of AREAS.entries()) {
+    if (ONLY && !ONLY.includes(String(ai))) continue;
     const tab = sub ? tabBase + '/' + sub : tabBase;
     const open = async () => {
       await page.reload(); await page.waitForTimeout(350);
@@ -150,6 +153,7 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
     await page.getByText('Chi tiết', { exact: false }).first().click(); await page.waitForTimeout(450);
     if (key) { await page.click('[data-sk-tab="' + key + '"]'); await page.waitForTimeout(350); }
   };
+  if (!ONLY || ONLY.includes('sk')) {
   where = 'chi tiết sự kiện'; await openSk();
   const keys = await page.locator('[data-sk-tab]').evaluateAll(a => a.map(x => x.getAttribute('data-sk-tab')));
   for (const key of keys) {
@@ -167,7 +171,12 @@ window.QRCode=window.QRCode||Object.assign(function(){},{CorrectLevel:{L:1,M:0,Q
       try { await b.click({ timeout: 1500 }); clicked++; rec.push({ area, label: lb, state: 'ok' }); await page.waitForTimeout(250); } catch (e) { rec.push({ area, label: lb, state: 'lỗi' }); errors.add('[' + where + '] không bấm được'); }
     }
   }
-  if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify({ ngay: new Date().toISOString().slice(0, 10), loi: [...errors], nut: rec }, null, 1));
+  }
+  if (process.env.REPORT) {
+    let before = { loi: [], nut: [] };
+    if (ONLY) try { before = JSON.parse(fs.readFileSync(process.env.REPORT, 'utf8')); } catch (e) {}
+    fs.writeFileSync(process.env.REPORT, JSON.stringify({ ngay: new Date().toISOString().slice(0, 10), loi: [...new Set([...(before.loi || []), ...errors])], nut: [...(before.nut || []), ...rec] }, null, 1));
+  }
   console.log('Số nút mỗi tab:', JSON.stringify(counts), '· đã bấm', clicked);
   console.log(errors.size ? 'LỖI (' + errors.size + '):\n' + [...errors].join('\n') : 'Không có lỗi.');
   await browser.close();

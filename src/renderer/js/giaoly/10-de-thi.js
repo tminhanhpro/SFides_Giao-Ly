@@ -284,10 +284,8 @@
     var ids = selIds();
     if(!ids.length){ T('Chưa chọn câu hỏi nào.','warning'); return; }
     if(!window.confirm('Xoá vĩnh viễn '+ids.length+' câu hỏi đã chọn?')) return;
-    var ok = true;
-    if(typeof window.gxAskPassword === 'function'){
-      ok = await window.gxAskPassword('Xoá '+ids.length+' câu hỏi khỏi ngân hàng. Nhập mật khẩu Admin để xác nhận.','Xoá hàng loạt câu hỏi');
-    }
+    if(typeof window.gxAskPassword !== 'function'){ T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error'); return; }
+    var ok = await window.gxAskPassword('Xoá '+ids.length+' câu hỏi khỏi ngân hàng. Nhập mật khẩu của bạn để xác nhận.','Xoá hàng loạt câu hỏi');
     if(!ok) return;
     var s = sb(); if(!s){ T('Chưa cấu hình kết nối dữ liệu.','error'); return; }
     var r = await s.from(TABLE).delete().in('id', ids).select();
@@ -856,6 +854,8 @@
     if(!row) return;
     if(!canRow(row)){ T('Bạn chỉ được xoá câu hỏi do mình tạo.','warning'); return; }
     if(!window.confirm('Xoá câu hỏi này?')) return;
+    if(typeof window.gxGuardDestructive!=='function'){ T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error'); return; }
+    if(!(await window.gxGuardDestructive('Nhập mật khẩu của bạn để xác nhận xoá câu hỏi này.','Xoá câu hỏi'))) return;
     var s = sb(); if(!s) return;
     var r = await s.from(TABLE).delete().eq('id', id);
     if(r.error){ T('Xoá thất bại: '+(r.error.message||''),'error'); return; }

@@ -24,6 +24,8 @@ Nếu phần mềm diệt virus (không phải của Windows) cảnh báo: chọ
 
 ## B. macOS — "không thể mở vì không xác minh được nhà phát triển"
 
+> Hướng dẫn cài và chạy trên Mac **từng bước, đầy đủ hơn** (chọn bản chip, tải, cài, mở lần đầu, camera, dữ liệu, đồng bộ, cập nhật, gỡ, sự cố): `HUONG-DAN-CAI-MAC.md`.
+
 Chọn đúng tệp `.dmg` cho máy của bạn:
 
 | Máy Mac | Tệp |

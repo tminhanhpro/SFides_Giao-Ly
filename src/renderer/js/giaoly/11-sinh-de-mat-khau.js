@@ -60,6 +60,25 @@
     });
   };
 
+  /* gxGuardDestructive(desc, title) -> Promise<boolean>
+     Cổng chung cho thao tác xoá của giáo lý viên / huynh trưởng: họ phải nhập mật khẩu CỦA CHÍNH MÌNH
+     (kiểm bằng băm lưu trên máy, chạy offline). Ban Giáo Lý (quản trị, quản trị BHG, trưởng ban, phó ban)
+     không bị hỏi thêm. Nếu hộp mật khẩu chưa nạp thì CHẶN (trả false), không cho qua. */
+  var BGL_KHONG_HOI = ['admin','bhg_admin','truong_ban_giao_ly','pho_ban_giao_ly'];
+  function thuocBanGiaoLy(){
+    var u=window.currentUser||{};
+    var ds=(Array.isArray(u.roles)?u.roles.slice():[]); if(u.role) ds.push(u.role);
+    return ds.some(function(r){ return BGL_KHONG_HOI.indexOf(r)!==-1; });
+  }
+  window.gxGuardDestructive = async function(desc, title){
+    if(thuocBanGiaoLy()) return true;
+    if(typeof window.gxAskPassword!=='function'){
+      T('Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.','error');
+      return false;
+    }
+    return !!(await window.gxAskPassword(desc, title));
+  };
+
   /* ============ B. XOÁ HỌC VIÊN CẦN MẬT KHẨU GLV ============ */
   D.addEventListener('click', function(e){
     var t = e.target && e.target.closest ? e.target.closest('[data-gl-del]') : null;

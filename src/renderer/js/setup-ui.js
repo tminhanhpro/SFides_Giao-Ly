@@ -44,7 +44,16 @@
         h += '</fieldset>';
       });
       h += '<p id="sfSetupMsg" class="sf-field__error hidden" role="alert"></p>'
-        + '<button type="submit" class="sf-btn sf-btn--primary sf-btn--lg sf-btn--block">Bắt đầu sử dụng</button></form></div>';
+        + '<button type="submit" class="sf-btn sf-btn--primary sf-btn--lg sf-btn--block">Bắt đầu sử dụng</button>'
+        /* 8.9.3b.2: máy mới (giáo lý viên hoặc máy quản trị thứ hai) nhận dữ liệu từ máy quản trị, không cần tạo quản trị tạm */
+        + '<div class="sf-auth__alt"><p class="sf-auth__althint">Máy này của giáo lý viên, hoặc là máy thứ hai của quản trị? Nhận dữ liệu từ máy quản trị thay vì tạo tài khoản mới.</p>'
+        /* 8.9.3b.3b: chỉ bản Electron (có sfSyncDir): nhập tên đăng nhập rồi chọn thư mục chung, tìm gói "…-cho-<id>" của mình */
+        + (window.sfSyncDir ? '<div class="sf-field"><label class="sf-label" for="sfSetupRecvUser">Tên đăng nhập của bạn (do quản trị cấp)</label>'
+          + '<input id="sfSetupRecvUser" type="text" class="sf-input" autocomplete="off" spellcheck="false"></div>'
+          + '<button type="button" id="sfSetupRecvDir" class="sf-btn sf-btn--secondary sf-btn--block">Nhận từ thư mục chung…</button>' : '')
+        + '<button type="button" id="sfSetupRecv" class="sf-btn sf-btn--secondary sf-btn--block">Nhận dữ liệu từ máy quản trị…</button>'
+        + '<input type="file" id="sfSetupFile" accept=".sfides" hidden>'
+        + '<p id="sfSetupRecvMsg" class="sf-auth__altmsg hidden" role="status" aria-live="polite"></p></div></form></div>';
       box.innerHTML = h;
       document.body.appendChild(box);
       var form = box.querySelector('form');
@@ -55,6 +64,42 @@
         var t = this.checked ? 'text' : 'password';
         form.elements.password.type = t; form.elements.password2.type = t;
       };
+      /* 8.9.3b.2: chọn tệp .sfides do máy quản trị xuất → nhập → sang màn đăng nhập (resolve(null): không có hồ sơ mới để nhớ) */
+      var recv = box.querySelector('#sfSetupRecv'), file = box.querySelector('#sfSetupFile'), rmsg = box.querySelector('#sfSetupRecvMsg');
+      var dBtn = box.querySelector('#sfSetupRecvDir'), uIn = box.querySelector('#sfSetupRecvUser');
+      function say(t, bad){ rmsg.textContent = t; rmsg.classList.remove('hidden'); rmsg.classList.toggle('sf-field__error', !!bad); }
+      function busy(b){ recv.disabled = b; if(dBtn) dBtn.disabled = b; }
+      function done(r){
+        say('Đã nhận dữ liệu. Tài khoản đăng nhập: ' + r.users.join(', ') + '.');
+        setTimeout(function(){ box.remove(); resolve(null); }, 1500);
+      }
+      function opts(){ return { writeFile: window.SFIDES && SFIDES.writeFile, backup: window.SFIDES && SFIDES.backup }; }
+      recv.onclick = function(){ file.click(); };
+      file.onchange = async function(){
+        var f = file.files[0]; file.value = ''; if(!f) return;
+        busy(true); say('Đang đọc gói…');
+        try{
+          var bytes = new Uint8Array(await f.arrayBuffer());
+          var r = await SfidesSetupNhan.importFirstRun(db, bytes, opts());
+          db.flush(); done(r);
+        }catch(e){ busy(false); say(e.message || 'Không nhận được dữ liệu.', true); }
+      };
+      /* 8.9.3b.3b: nhận từ thư mục chung (Electron). Thiếu tên đăng nhập thì báo ngay, chưa mở hộp chọn thư mục; Enter ở ô tên không được gửi biểu mẫu tạo quản trị */
+      if(dBtn && uIn){
+        dBtn.onclick = async function(){
+          var un = String(uIn.value || '').trim();
+          if(!un){ say('Hãy nhập tên đăng nhập của bạn (do quản trị cấp).', true); uIn.focus(); return; }
+          busy(true);
+          try{
+            var dir = await window.sfSyncDir.choose();
+            if(!dir) throw new Error('Chưa chọn thư mục chung.');
+            say('Đang tìm gói trong thư mục chung…');
+            var r = await SfidesSetupNhan.importFromFolder(db, window.sfSyncDir, un, opts());
+            db.flush(); done(r);
+          }catch(e){ busy(false); say(e.message || 'Không nhận được dữ liệu.', true); }
+        };
+        uIn.onkeydown = function(e){ if(e.key==='Enter'){ e.preventDefault(); dBtn.click(); } };
+      }
       /* gõ lại ô nào thì xóa báo lỗi của ô đó */
       form.addEventListener('input', function(e){
         var s = box.querySelector('[data-err="'+e.target.name+'"]');

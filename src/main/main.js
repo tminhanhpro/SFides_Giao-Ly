@@ -63,6 +63,7 @@ function storage() {
     if (warn) dialog.showMessageBoxSync({ type: 'warning', title: 'SFides', message: L.tr(warn) });
     return r.text;
   });
+  sync('app:version', () => app.getVersion());
   sync('db:save', text => { store.save(text); saveWarned = false; });
   sync('db:backup', () => store.backupNow());
   ipcMain.handle('syncdir:choose', async e => {
@@ -107,8 +108,10 @@ function storage() {
     if (!url) return { error: 'Nguồn không hợp lệ.' };
     try { await shell.openExternal(url); return { ok: true }; } catch (err) { return { error: err.message }; }
   });
-  for (const op of ['get', 'clear', 'list', 'read', 'write', 'remove'])
+  for (const op of ['get', 'clear', 'status', 'list', 'read', 'write', 'remove'])
     ipcMain.handle('syncdir:' + op, (e, a, b) => { trusted(e); return syncDir[op](a, b); });
+  /* 8.9.10.3a — mở thư mục chung trong File Explorer / Finder (trang không gửi đường dẫn; main chỉ mở đúng thư mục đã chọn) */
+  ipcMain.handle('syncdir:open', e => { trusted(e); return syncDir.open(p => shell.openPath(p)); });
   for (const op of ['write', 'read', 'remove', 'exists'])
     ipcMain.handle('file:' + op, (e, key, bytes) => { trusted(e); return files[op](checkKey(key), bytes); });
 }
@@ -165,6 +168,20 @@ function createWindow() {
   });
   win.webContents.on('render-process-gone', (e, d) => { mainLog.push(new Date().toISOString().slice(11, 23) + ' [FATAL] renderer process gone: ' + (d && d.reason)); });
   win.on('unresponsive', () => { mainLog.push(new Date().toISOString().slice(11, 23) + ' [WARN] window unresponsive'); });
+  /* 8.8.16 — đã chọn thư mục chung: cho trang tự ghi gói đồng bộ của máy này trước khi đóng (tối đa 10 giây, không bao giờ kẹt) */
+  let dangDong = false;
+  win.on('close', e => {
+    if (dangDong || !win || win.isDestroyed()) return;
+    let dir = ''; try { dir = syncDir.get(); } catch (_) { }
+    if (!dir) return;
+    e.preventDefault(); dangDong = true;
+    const w = win; let xong = false;
+    const dong = () => { if (xong) return; xong = true; ipcMain.removeListener('app:close-ready', onReady); try { if (!w.isDestroyed()) w.destroy(); } catch (_) { } };
+    const onReady = ev => { if (ev.sender === w.webContents) dong(); };
+    ipcMain.on('app:close-ready', onReady);
+    try { w.webContents.send('app:before-close'); } catch (_) { return dong(); }
+    setTimeout(dong, 10000);
+  });
   win.on('closed', () => { win = null; });
   /* Không rời khỏi trang app; liên kết web mở bằng trình duyệt của máy. */
   const external = url => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); };

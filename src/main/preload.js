@@ -11,14 +11,23 @@ contextBridge.exposeInMainWorld('sfDisk', {
   remove: key => ipcRenderer.invoke('file:remove', key),
   exists: key => ipcRenderer.invoke('file:exists', key)
 });
+/* Số phiên bản app (hiện ở góc dưới trái menu) */
+contextBridge.exposeInMainWorld('sfApp', {
+  version: () => sync('app:version'),
+  /* đóng cửa sổ: tiến trình chính báo trước, trang ghi gói đồng bộ xong thì gọi closeReady() */
+  onBeforeClose: cb => { ipcRenderer.on('app:before-close', () => { try { cb(); } catch (_) { ipcRenderer.send('app:close-ready'); } }); },
+  closeReady: () => ipcRenderer.send('app:close-ready')
+});
 contextBridge.exposeInMainWorld('sfSyncDir', {
   get: () => ipcRenderer.invoke('syncdir:get'),
   choose: () => ipcRenderer.invoke('syncdir:choose'),
   clear: () => ipcRenderer.invoke('syncdir:clear'),
+  status: () => ipcRenderer.invoke('syncdir:status'),
   list: () => ipcRenderer.invoke('syncdir:list'),
   read: name => ipcRenderer.invoke('syncdir:read', name),
   write: (name, bytes) => ipcRenderer.invoke('syncdir:write', name, bytes),
-  remove: name => ipcRenderer.invoke('syncdir:remove', name)
+  remove: name => ipcRenderer.invoke('syncdir:remove', name),
+  open: () => ipcRenderer.invoke('syncdir:open')
 });
 /* Gởi báo lỗi — lưu file lỗi / mở nhóm hỗ trợ (địa chỉ nhóm nằm trong main, trang chỉ gửi khóa 'zalo' | 'face') */
 contextBridge.exposeInMainWorld('sfBug', {

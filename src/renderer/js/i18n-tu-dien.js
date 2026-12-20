@@ -13,7 +13,8 @@ SfidesI18n.add({
 
 /* 4.2 — đăng nhập */
 SfidesI18n.add({
-  'SFides — Quản lý giáo lý':'SFides — Catechism management', 'Quản lý lớp giáo lý':'Catechism class management',
+  'SFides — Quản lý giáo lý':'SFides — Catechism management', 'SFides - Quản Lý Lớp Giáo Lý':'SFides - Catechism Class Management',
+  'Tự động: gói của máy này được ghi vào thư mục sau khi có thay đổi (khoảng 30 giây) và khi đóng app. Việc ghi chỉ cần thư mục trên máy, không cần mạng; Google Drive trên máy sẽ tự tải lên khi có internet. Máy khác vẫn bấm Đồng bộ ngay để nhận.':'Automatic: this computer\'s package is written to the folder after changes (about 30 seconds) and when the app closes. Writing only needs the folder on this computer, no internet; Google Drive on this computer uploads it when online. Other computers still press Sync now to receive.', 'Quản lý lớp giáo lý':'Catechism class management',
   'Đăng nhập':'Sign in', 'Dùng tài khoản do quản trị viên cấp.':'Use the account your administrator gave you.',
   'Tên đăng nhập':'Username', 'Mật khẩu':'Password', 'Hiện':'Show', 'Ẩn':'Hide', 'Phím Caps Lock đang bật.':'Caps Lock is on.',
   'Quên mật khẩu? Nhờ quản trị viên đặt lại.':'Forgot your password? Ask an administrator to reset it.',
@@ -282,6 +283,11 @@ SfidesI18n.add({
   'Xác nhận mật khẩu':'Confirm password', 'Mật khẩu tài khoản đang đăng nhập':'Password of the signed-in account', 'Xác nhận':'Confirm', 'Vui lòng nhập mật khẩu.':'Please enter the password.',
   'Không xác định được tài khoản đang đăng nhập.':'Could not identify the signed-in account.', 'Mật khẩu không đúng.':'Wrong password.',
   'Nhập mật khẩu giáo lý viên để xác nhận xoá học viên này.':'Enter the catechist password to confirm deleting this student.', 'Xoá học viên':'Delete student',
+  'Nhập mật khẩu của bạn để xác nhận xoá bài học này.':'Enter your password to confirm deleting this lesson.',
+  'Nhập mật khẩu của bạn để xác nhận xoá dòng lịch học này.':'Enter your password to confirm deleting this schedule entry.',
+  'Ghi đè lịch học':'Overwrite schedule', 'Lịch cũ của lớp đích sẽ bị xoá hết. Nhập mật khẩu của bạn để xác nhận.':'The target class’s existing schedule will be deleted entirely. Enter your password to confirm.',
+  'Xoá câu hỏi':'Delete question', 'Nhập mật khẩu của bạn để xác nhận xoá câu hỏi này.':'Enter your password to confirm deleting this question.',
+  'Chưa nạp được hộp xác nhận mật khẩu, nên chưa thể xoá.':'The password confirmation box did not load, so nothing was deleted.',
   'Tên Hội Đoàn':'Association name', 'Ví dụ: Ca Đoàn Cêcilia':'Example: Ca Đoàn Cêcilia', 'Trưởng Hội Đoàn':'Association leader', 'Họ và tên':'Full name', 'Điện Thoại Liên Hệ':'Contact phone',
   'Ghi Chú / Mục Đích':'Notes / Purpose', 'Sửa Thông Tin Hội Đoàn':'Edit association', 'Xoá hội đoàn':'Delete association',
   'Sinh Đề Thi Tự Động':'Automatic exam generator', '🎲 Tạo Đề Thi Tự Động':'🎲 Generate exam', 'Tạo Đề Thi Tự Động':'Generate exam',
@@ -294,7 +300,7 @@ SfidesI18n.add({
 }, [
   [/^Đang có (\d+) câu$/, '$1 questions'], [/^Đã chọn (\d+) câu$/, '$1 selected'], [/^([\d.,]+) điểm$/, '$1 pts'],
   [/^Lỗi tải ngân hàng câu hỏi: (.*)$/, 'Could not load the question bank: $1'],
-  [/^Xoá (\d+) câu hỏi khỏi ngân hàng\. Nhập mật khẩu Admin để xác nhận\.$/, 'Delete $1 questions from the bank. Enter the admin password to confirm.'],
+  [/^Xoá (\d+) câu hỏi khỏi ngân hàng\. Nhập mật khẩu của bạn để xác nhận\.$/, 'Delete $1 questions from the bank. Enter your password to confirm.'],
   [/^Đáp án ([A-D])$/, 'Answer $1'], [/^Đáp án đúng ([A-D]) đang trống$/, 'Correct answer $1 is empty'],
   [/^Đã phân tích (\d+) câu$/, 'Parsed $1 questions'], [/^Đã phân tích (\d+) câu — (\d+) câu cần sửa$/, 'Parsed $1 questions — $2 need fixing'],
   [/^Đang lưu (\d+)\/(\d+) câu \((\d+)%\)$/, 'Saving $1/$2 questions ($3%)'],
@@ -550,6 +556,19 @@ SfidesI18n.add({
   'Tệp ảnh/tài liệu':'Photo / document files', 'Cột':'Column', 'Giữ bản máy này':'Keep this device’s version', 'Lấy bản trong gói':'Use the package version',
   'Bản trong gói trùng khóa với dòng khác, không thể lấy.':'The package version has the same key as another row and cannot be used.',
   'Mặc định chọn bản sửa sau cùng.':'By default the most recently edited version is selected.',
+  'Lịch tự đồng bộ':'Automatic sync schedule', 'Bật lịch tự đồng bộ':'Turn on the automatic sync schedule', 'Kiểu lịch':'Schedule type',
+  'Đến giờ hẹn, app tự nhận gói của máy khác rồi ghi gói của máy này. Chỉ chạy khi app đang mở; mở muộn hơn giờ hẹn thì chạy bù một lần. Không chạy khi bạn đang nhập liệu.':'At the scheduled time the app receives packages from other devices and then writes this device’s package. It only runs while the app is open; if you open it after a scheduled time, it catches up once. It does not run while you are entering data.',
+  'Mỗi ngày':'Every day', 'Các thứ trong tuần':'Selected weekdays', 'Cứ mỗi N phút':'Every N minutes', 'Các thứ':'Days', 'Giờ (cách nhau bằng dấu phẩy)':'Times (separated by commas)',
+  'Số phút giữa hai lần':'Minutes between runs', 'Lưu lịch':'Save schedule', 'Chạy thử ngay':'Run now', 'Lần chạy gần nhất':'Last run', 'Lần tới':'Next run', 'Lịch đang tắt':'Schedule is off',
+  'Xong':'Done', 'Có vấn đề':'Problem', 'Đồng bộ chưa sẵn sàng.':'Sync is not ready yet.',
+  'Không có gì mới để nhận.':'Nothing new to receive.', 'Đã ghi gói của máy này.':'This device’s package was written.', 'Gói của máy này không đổi.':'This device’s package has not changed.',
+  'Đã lưu lịch tự đồng bộ.':'Automatic sync schedule saved.', 'Đang có một lượt đồng bộ chạy.':'A sync run is already in progress.',
+  'Kiểu lịch không hợp lệ.':'Invalid schedule type.', 'Nhập ít nhất một giờ.':'Enter at least one time.', 'Chọn ít nhất một ngày trong tuần.':'Choose at least one weekday.',
+  'Dòng của lớp: bản của giáo lý viên được phân công':'Class rows: the assigned catechist’s version wins',
+  'Dòng dùng chung: bản của quản trị':'Shared rows: the administrator’s version wins',
+  'Xóa và sửa: giữ bản mới hơn':'Delete vs. edit: the newer change wins',
+  'Mọi quyết định được ghi vào nhật ký đồng bộ.':'Every decision is recorded in the sync log.',
+  'Đã chặn vì ngoài quyền người gửi (không thuộc lớp được phân công)':'Blocked: outside the sender\'s permissions (not an assigned class)',
   'Bỏ qua vì trùng khóa duy nhất (vd. trùng tên đăng nhập)':'Skipped because of a duplicate unique key (e.g. duplicate username)',
   'Lưu ý: mã QR điểm danh của máy gửi khác máy này nên không quét được ở đây.':'Note: the sending device uses a different attendance QR secret, so its QR codes cannot be scanned here.',
   'Áp dụng':'Apply', 'Bỏ qua gói này':'Skip this package', '(trống)':'(empty)',
@@ -558,6 +577,12 @@ SfidesI18n.add({
   [/^· Gói tạo lúc$/, '· Package created at'], [/^Từ tệp (.*)$/, 'From file $1'],
   [/^\((\d+)\) sẽ được chép vào máy\.$/, '($1) will be copied to this device.'],
   [/^Xung đột \((\d+)\) — cả hai máy cùng sửa, hãy chọn$/, 'Conflicts ($1) — both devices edited this, please choose'],
+  [/^Đã tự xử lý theo quy tắc \((\d+)\)$/, 'Resolved automatically by rule ($1)'],
+  [/^Đã nhận (\d+) thay đổi từ máy khác\.$/, 'Received $1 changes from another device.'],
+  [/^Giờ không hợp lệ: (.*)$/, 'Invalid time: $1'], [/^Số phút phải từ (\d+) đến (\d+)\.$/, 'The interval must be between $1 and $2 minutes.'],
+  [/^Đã nhận (\d+) thay đổi từ (\d+) gói\.$/, 'Received $1 changes from $2 packages.'], [/^(\d+) gói cần bạn chọn — hãy bấm Đồng bộ ngay\.$/, '$1 packages need your choice — click Sync now.'],
+  [/^Đã chặn (\d+) dòng ngoài quyền người gửi\.$/, 'Blocked $1 rows outside the sender\'s permissions.'], [/^Có (\d+) lỗi \(thư mục không truy cập được, Drive ngắt…\)\.$/, '$1 errors (folder not accessible, Drive disconnected…).'],
+  [/^Không chạy được: (.*)$/, 'Could not run: $1'],
   [/^Máy này \((.*)\)$/, 'This device ($1)'], [/^Trong gói \((.*)\)$/, 'In the package ($1)'], [/^…và (\d+) cột khác$/, '…and $1 more columns'],
   [/^Có (\d+) bản ghi không hợp lệ trong gói — đã bỏ qua\.$/, '$1 invalid records in the package were skipped.'],
   [/^Đã nhập: thêm (\d+), cập nhật (\d+), xóa (\d+), giữ bản máy này (\d+), tệp (\d+)\.( Ứng dụng sẽ tải lại\.)?$/, function(_, a, u, d, k, f, r){ return 'Imported: ' + a + ' added, ' + u + ' updated, ' + d + ' deleted, ' + k + ' kept from this device, ' + f + ' files.' + (r ? ' The app will reload.' : ''); }],
@@ -578,6 +603,7 @@ SfidesI18n.add({
   [/^Đang đọc (.*) \((\d+)\/(\d+)\)…$/, 'Reading $1 ($2/$3)…'],
   [/^Xong\. Đã nhận (\d+) gói(?:, bỏ qua (\d+))?\. Đã ghi gói của máy này\.(?: Lỗi: (.*))?$/, function(_, a, k, e){ return 'Done. Received ' + a + ' package(s)' + (k ? ', skipped ' + k : '') + '. This device’s package was written.' + (e ? ' Error: ' + loiGoi(e) : ''); }],
   [/^Xong\. Chưa thấy gói của máy khác trong thư mục\. Đã ghi gói của máy này\.(?: Lỗi: (.*))?$/, function(_, e){ return 'Done. No packages from other devices found in the folder yet. This device’s package was written.' + (e ? ' Error: ' + loiGoi(e) : ''); }],
+  [/^(?:([\w.-]+): )?đã chặn (\d+) dòng ngoài quyền người gửi$/, function(_, f, k){ return (f ? f + ': ' : '') + 'blocked ' + k + ' row(s) outside the sender’s permissions'; }],
   [/^Không đồng bộ được: (.*)$/, 'Could not sync: $1'],
   [/^(Error invoking remote method '[^']*': Error: )?Chưa chọn thư mục chung\.$/, 'No shared folder chosen.'],
   [/^(Error invoking remote method '[^']*': Error: )?Thư mục chung không còn tồn tại: (.*)$/, 'The shared folder no longer exists: $2'],
@@ -729,6 +755,9 @@ SfidesI18n.add({
     [/^Lưu phân công thất bại: (.*)$/, 'Could not save the assignments: $1'], [/^Đã lưu phân công GLV \((\d+) người\)$/, 'Catechist assignments saved ($1)'],
     [/^Cập nhật thất bại: (.*)$/, 'Could not update: $1'], [/^Xoá bài học thất bại: (.*)$/, 'Could not delete the lesson: $1'],
     [/^Đã xoá bài học "(.*)"$/, 'Lesson "$1" deleted'], [/^Không tải được danh sách hộ: (.*)$/, 'Could not load the household list: $1'],
+    [/^Đã nhận dữ liệu\. Tài khoản đăng nhập: (.*)\.$/, 'Data received. Sign-in accounts: $1.'],
+    [/^Không tìm thấy gói dành cho "(.*)" trong thư mục chung\. Kiểm tra lại tên đăng nhập \(đúng như quản trị đã cấp\), hoặc nhờ máy quản trị bấm "Đồng bộ ngay" \(có (\d+) tệp không đọc được\)\.$/, 'No package for "$1" was found in the shared folder. Check the username (exactly as the administrator gave it), or ask the administrator\u2019s computer to press "Sync now" ($2 file(s) could not be read).'],
+    [/^Không tìm thấy gói dành cho "(.*)" trong thư mục chung\. Kiểm tra lại tên đăng nhập \(đúng như quản trị đã cấp\), hoặc nhờ máy quản trị bấm "Đồng bộ ngay"\.$/, 'No package for "$1" was found in the shared folder. Check the username (exactly as the administrator gave it), or ask the administrator\u2019s computer to press "Sync now".'],
     [/^Lỗi: (.*)$/, 'Error: $1'], [/^Không thêm được học viên: (.*)$/, 'Could not add the student: $1'],
     [/^Đã thêm (\d+) người, bỏ qua (\d+) người đã có\.$/, 'Added $1 people, skipped $2 already in the class.'],
     [/^Không lưu được: (.*)$/, 'Could not save: $1'], [/^Đã xoá (.*) khỏi lớp\.$/, '$1 removed from the class.'],
@@ -968,4 +997,213 @@ SfidesI18n.add({
   'Trên cửa sổ HopToDesk có ID và Mật khẩu của máy này. Chụp hình hoặc chép lại cả hai.':'The HopToDesk window shows this computer’s ID and Password. Take a photo or write down both.',
   'Gửi ID và Mật khẩu vào nhóm hỗ trợ (Zalo hoặc Facebook), rồi để máy bật, chờ người hỗ trợ kết nối.':'Send the ID and Password to the support group (Zalo or Facebook), then leave the computer on and wait for the support person to connect.',
   '⚠ Ai có ID và Mật khẩu đều điều khiển được máy. Chỉ cho người quản trị nhóm hỗ trợ kết nối, và tắt HopToDesk ngay khi hỗ trợ xong.':'⚠ Anyone with the ID and Password can control this computer. Only let the support group’s administrator connect, and close HopToDesk as soon as the support is done.'
+});
+
+/* 8.9.7.2 — Nhật ký đồng bộ (chỉ thêm chữ chưa có) */
+SfidesI18n.add({
+  'Nhật ký đồng bộ':'Sync log',
+  'Xem lại những lần máy này nhận thay đổi từ máy khác: lúc nào, ai gửi, bao nhiêu dòng, dòng nào bị chặn và dòng nào được tự xử lý theo quy tắc.':'Review the times this device received changes from other devices: when, who sent them, how many rows, which rows were blocked and which were resolved automatically by rule.',
+  'Xem nhật ký':'View log',
+  'Ẩn nhật ký':'Hide log',
+  'Không rõ người gửi':'Unknown sender',
+  'Tự động':'Automatic',
+  'Bấm tay':'Manual',
+  'Các lần nhận gói':'Package receipts',
+  'Quyết định tự động':'Automatic decisions',
+  'Chưa có lần nhận gói nào.':'No packages received yet.',
+  'Chưa có quyết định tự động nào.':'No automatic decisions yet.',
+  'Giữ bản của máy này':'Kept this device’s version',
+  'Lấy bản từ máy gửi':'Used the sender’s version',
+  'Nhật ký lên lớp':'Promotion log',
+  'Đề thi':'Exam',
+  'Phân công':'Assignments',
+  'Ngân hàng câu hỏi':'Question bank',
+  'Loại chứng nhận':'Certificate types',
+  'Cấu hình giáo xứ':'Parish settings',
+}, [
+  [/^Thêm (\d+), sửa (\d+), xóa (\d+), xung đột (\d+), tệp (\d+)\.$/, 'Added $1, edited $2, deleted $3, conflicts $4, files $5.'],
+  [/^Đã tự xử lý (\d+) xung đột theo quy tắc\.$/, 'Resolved $1 conflicts automatically by rule.'],
+  [/^Hiển thị (\d+) mục gần nhất\.$/, 'Showing the $1 most recent entries.']
+]);
+
+/* 8.9.7.3 — Hướng dẫn thiết lập đồng bộ từ A đến Z */
+SfidesI18n.add({
+  'Hướng dẫn thiết lập đồng bộ (từ A đến Z)':'Sync setup guide (A to Z)',
+  'Các bước để nhiều máy dùng chung dữ liệu: chuẩn bị thư mục chung, thiết lập máy quản trị, máy giáo lý viên, rồi kiểm tra.':'Steps for several devices to share data: prepare the shared folder, set up the administrator device and the catechist devices, then check that it works.',
+  'Xem hướng dẫn':'View guide',
+  'Ẩn hướng dẫn':'Hide guide',
+  'A. Hiểu cách đồng bộ hoạt động':'A. How sync works',
+  'SFides không có máy chủ. Mỗi máy ghi gói dữ liệu của mình vào một thư mục chung trên Google Drive, OneDrive hoặc Dropbox, và đọc gói của các máy khác trong thư mục đó.':'SFides has no server. Each device writes its own data package to a shared folder on Google Drive, OneDrive or Dropbox, and reads the packages of the other devices in that folder.',
+  'Đồng bộ không tức thời: cần cả hai máy mở app và dịch vụ đám mây đã tải xong tệp.':'Sync is not instant: both devices need the app open and the cloud service must have finished downloading the files.',
+  'Máy quản trị (hoặc trưởng ban) có đủ dữ liệu. Máy giáo lý viên chỉ có và chỉ sửa các lớp được phân công; thay đổi của giáo lý viên được gửi về máy quản trị.':'The administrator (or head) device holds all the data. A catechist device only has and edits its assigned classes; the catechist’s changes are sent back to the administrator device.',
+  'B. Chuẩn bị chung (làm một lần)':'B. Common preparation (once)',
+  'Cài app trên mọi máy cần đồng bộ, và cài Google Drive, OneDrive hoặc Dropbox trên từng máy, đăng nhập đúng một tài khoản đám mây.':'Install the app on every device to be synced, and install Google Drive, OneDrive or Dropbox on each one, signed in to the same cloud account.',
+  'Trong dịch vụ đám mây, tạo một thư mục riêng cho SFides (ví dụ SFides-DongBo) và chia sẻ thư mục đó cho các máy / người cần đồng bộ, với quyền chỉnh sửa.':'In the cloud service, create a dedicated folder for SFides (for example SFides-Sync) and share it with the devices / people who need to sync, with edit permission.',
+  'Trên mỗi máy, đợi thư mục đó tải về đầy đủ và để dịch vụ đám mây luôn bật.':'On each device, wait until the folder has fully downloaded and keep the cloud service running.',
+  'Chỉ chia sẻ thư mục cho người được phép: ai vào được thư mục đều đọc được các gói dữ liệu.':'Only share the folder with authorized people: anyone who can open the folder can read the data packages.',
+  'C. Máy quản trị (máy chính)':'C. Administrator device (main device)',
+  'Đăng nhập bằng tài khoản quản trị. Vào menu Tài khoản, tạo tài khoản cho từng giáo lý viên, rồi phân công lớp cho họ ở mục Phân công GLV.':'Sign in with the administrator account. Open the Accounts menu, create an account for each catechist, then assign classes to them under Catechist assignments.',
+  'Vào menu Đồng bộ, ở khung Đồng bộ qua thư mục chung bấm Chọn thư mục… và chọn thư mục SFides đã chuẩn bị.':'Open the Sync menu, and in the Sync through a shared folder box click Choose folder… and pick the SFides folder you prepared.',
+  'Bấm Đồng bộ ngay. App ghi gói của máy này và các gói riêng cho từng giáo lý viên vào thư mục.':'Click Sync now. The app writes this device’s package and a separate package for each catechist into the folder.',
+  'Muốn tự chạy theo giờ: ở mục Lịch tự đồng bộ, bật lịch, chọn kiểu lịch (mỗi ngày, các thứ trong tuần hoặc mỗi N phút), nhập giờ rồi bấm Lưu lịch.':'To run automatically: in the Automatic sync schedule section, turn on the schedule, choose a type (every day, selected weekdays or every N minutes), enter the times and click Save schedule.',
+  'Có thể bấm Chạy thử ngay để kiểm tra; kết quả hiện ở Lần chạy gần nhất.':'You can click Run now to test it; the result appears under Last run.',
+  'D. Máy giáo lý viên (làm một lần cho mỗi máy)':'D. Catechist device (once per device)',
+  'E. Thêm máy quản trị khác':'E. Adding another administrator device',
+  'Nếu hai quản trị cùng sửa một dòng, app sẽ hỏi bạn chọn bản nào khi bấm Đồng bộ ngay; nhận tự động sẽ không áp dụng gói còn xung đột chưa có quy tắc.':'If two administrators edit the same row, the app asks which version to keep when you click Sync now; automatic receiving never applies a package that still has conflicts without a rule.',
+  'F. Kiểm tra đã đồng bộ được chưa':'F. Checking that sync works',
+  'Trên máy giáo lý viên: sửa một học viên của lớp mình rồi chờ khoảng 30 giây để app ghi gói vào thư mục chung.':'On the catechist device: edit a student in your class, then wait about 30 seconds for the app to write the package to the shared folder.',
+  'Chờ Google Drive / OneDrive / Dropbox tải xong, rồi trên máy quản trị bấm Đồng bộ ngay hoặc chờ đến giờ hẹn.':'Wait for Google Drive / OneDrive / Dropbox to finish, then on the administrator device click Sync now or wait for the scheduled time.',
+  'Mở mục Nhật ký đồng bộ bên dưới: lần nhận gói mới phải hiện đúng giờ, người gửi và số dòng.':'Open the Sync log section below: the new receipt should show the right time, sender and number of rows.',
+  'G. Khi gặp sự cố':'G. Troubleshooting',
+  'Chưa thấy gói của máy khác: kiểm tra hai máy chọn đúng cùng một thư mục và dịch vụ đám mây đã tải xong.':'No package from the other device yet: check that both devices chose the same folder and that the cloud service has finished downloading.',
+  'Có dòng bị chặn: máy giáo lý viên gửi dòng của lớp không được phân công. Hãy kiểm tra phần phân công lớp ở máy quản trị.':'Rows were blocked: the catechist device sent rows of a class that is not assigned. Check the class assignments on the administrator device.',
+  'Gói còn xung đột cần chọn: bấm Đồng bộ ngay trên máy đó và chọn bản giữ lại; mọi quyết định tự động đều có trong Nhật ký đồng bộ.':'A package still has conflicts to resolve: click Sync now on that device and choose the version to keep; every automatic decision is recorded in the Sync log.',
+  'Lịch chỉ chạy khi app đang mở, theo đồng hồ của máy. Mở app muộn hơn giờ hẹn thì app chạy bù một lần.':'The schedule only runs while the app is open, by the device’s clock. If you open the app after the scheduled time, it runs once to catch up.',
+  'Mỗi lần nhập gói, app tự sao lưu dữ liệu trước khi áp dụng (menu Tệp → Mở thư mục sao lưu).':'Each time a package is imported, the app backs up your data first (File menu → Open backup folder).',
+});
+
+/* 8.9.7.4b — Lỗi thư mục chung (Drive ngắt, hết chỗ, không có quyền…): lời giải thích của sync-loi-thu-muc.js và câu lỗi của main/syncdir.js. Đường dẫn là dữ liệu. */
+SfidesI18n.add({
+  'Thư mục chung không còn tồn tại:':'The shared folder no longer exists:',
+  'Không truy cập được thư mục chung — ổ đĩa hoặc Google Drive / OneDrive / Dropbox có thể đang ngắt kết nối hoặc chưa sẵn sàng:':'The shared folder cannot be reached — the drive or Google Drive / OneDrive / Dropbox may be disconnected or not ready:',
+  'Không có quyền truy cập thư mục chung:':'No permission to access the shared folder:',
+  'Thư mục chung chỉ cho đọc, không ghi được:':'The shared folder is read-only and cannot be written to:',
+  'Ổ đĩa chứa thư mục chung đã hết chỗ trống:':'The drive holding the shared folder is out of free space:',
+  'Thư mục chung đang bận hoặc bị khóa, hãy thử lại sau ít phút:':'The shared folder is busy or locked; try again in a few minutes:',
+  'Đường dẫn thư mục chung không còn là một thư mục:':'The shared folder path is no longer a folder:',
+  'Tệp không còn trong thư mục chung (Drive có thể đang đồng bộ):':'The file is no longer in the shared folder (Drive may still be syncing):',
+  'Dữ liệu trên máy này vẫn an toàn; khi thư mục dùng lại được, bấm Đồng bộ ngay hoặc chờ lịch tự đồng bộ.':'The data on this device is safe; once the folder is usable again, press Sync now or wait for the schedule.',
+  'Chưa chọn thư mục chung':'No shared folder chosen',
+  'Bấm "Chọn thư mục…" và chọn thư mục của Google Drive / OneDrive / Dropbox (cùng thư mục trên mọi máy).':'Press “Choose folder…” and pick the Google Drive / OneDrive / Dropbox folder (the same folder on every device).',
+  'Thư mục chung không còn tồn tại':'The shared folder no longer exists',
+  'Thư mục có thể đã bị xóa, đổi tên hoặc di chuyển.':'The folder may have been deleted, renamed or moved.',
+  'Nếu dùng Google Drive / OneDrive / Dropbox: mở ứng dụng đó trên máy này, chờ nó báo đã sẵn sàng rồi bấm "Kiểm tra lại".':'If you use Google Drive / OneDrive / Dropbox: open that app on this device, wait until it says it is ready, then press “Check again”.',
+  'Nếu thư mục đã đổi chỗ: bấm "Chọn thư mục…" và chọn lại đúng thư mục chung.':'If the folder was moved: press “Choose folder…” and pick the shared folder again.',
+  'Không truy cập được thư mục chung — Drive có thể đang ngắt':'The shared folder cannot be reached — Drive may be disconnected',
+  'Kiểm tra máy có mạng và ứng dụng Google Drive / OneDrive / Dropbox đang chạy, đã đăng nhập.':'Check that this device is online and the Google Drive / OneDrive / Dropbox app is running and signed in.',
+  'Nếu thư mục nằm trên ổ đĩa ngoài hoặc USB: cắm lại thiết bị.':'If the folder is on an external drive or USB stick: plug the device in again.',
+  'Chờ ít phút rồi bấm "Kiểm tra lại".':'Wait a few minutes, then press “Check again”.',
+  'Không có quyền truy cập thư mục chung':'No permission to access the shared folder',
+  'Tài khoản đang dùng trên máy này không có quyền mở thư mục.':'The account used on this device has no permission to open the folder.',
+  'Nhờ người quản lý máy cấp quyền đọc và ghi cho thư mục, hoặc chọn một thư mục khác bằng "Chọn thư mục…".':'Ask whoever manages the device to grant read and write permission on the folder, or pick another folder with “Choose folder…”.',
+  'Thư mục chung chỉ cho đọc, không ghi được':'The shared folder is read-only and cannot be written to',
+  'Máy này vẫn nhận được gói của máy khác, nhưng gói của máy này chưa ghi được lên thư mục.':'This device can still receive other devices’ packages, but its own package cannot be written to the folder yet.',
+  'Nếu thư mục được chia sẻ từ người khác: xin quyền chỉnh sửa (không chỉ quyền xem). Nếu thư mục bị đặt "Chỉ đọc": bỏ thuộc tính đó.':'If the folder is shared by someone else: ask for edit permission (not just view). If the folder is set to “Read-only”: remove that attribute.',
+  'Ổ đĩa đã hết chỗ trống':'The drive is out of free space',
+  'Giải phóng dung lượng ổ đĩa (xóa tệp không cần) hoặc, nếu tài khoản Drive đầy, dọn bớt hoặc mua thêm dung lượng.':'Free up disk space (delete files you do not need) or, if your Drive account is full, clean it up or buy more storage.',
+  'Xong bấm "Kiểm tra lại" rồi "Đồng bộ ngay".':'Then press “Check again” and “Sync now”.',
+  'Thư mục chung đang bận':'The shared folder is busy',
+  'Một phần mềm khác (thường là chính Drive) đang dùng thư mục.':'Another program (usually Drive itself) is using the folder.',
+  'Chờ ít phút rồi bấm "Đồng bộ ngay" lại.':'Wait a few minutes, then press “Sync now” again.',
+  'Đường dẫn đã chọn không còn là thư mục':'The chosen path is no longer a folder',
+  'Bấm "Chọn thư mục…" và chọn lại thư mục chung.':'Press “Choose folder…” and pick the shared folder again.',
+  'Một gói trong thư mục vừa biến mất':'A package in the folder has just disappeared',
+  'Thường do Drive đang đồng bộ lại. Chờ ít phút rồi bấm "Đồng bộ ngay" lại.':'This is usually because Drive is syncing again. Wait a few minutes, then press “Sync now” again.',
+  'Không đồng bộ được':'Could not sync',
+  'Bấm "Kiểm tra lại"; nếu vẫn lỗi, mở mục "Kiểm tra máy" ở thanh bên, làm bài "Thư mục chung" rồi gửi kết quả cho người hỗ trợ.':'Press “Check again”; if it still fails, open “Device Check” in the sidebar, run the “Shared folder” test and send the result to whoever supports you.'
+}, [
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Thư mục chung không còn tồn tại: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The shared folder no longer exists: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Không truy cập được thư mục chung — ổ đĩa hoặc Google Drive \/ OneDrive \/ Dropbox có thể đang ngắt kết nối hoặc chưa sẵn sàng: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The shared folder cannot be reached — the drive or Google Drive / OneDrive / Dropbox may be disconnected or not ready: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Không có quyền truy cập thư mục chung: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'No permission to access the shared folder: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Thư mục chung chỉ cho đọc, không ghi được: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The shared folder is read-only and cannot be written to: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Ổ đĩa chứa thư mục chung đã hết chỗ trống: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The drive holding the shared folder is out of free space: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Thư mục chung đang bận hoặc bị khóa, hãy thử lại sau ít phút: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The shared folder is busy or locked; try again in a few minutes: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Đường dẫn thư mục chung không còn là một thư mục: (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The shared folder path is no longer a folder: ' + p; }],
+  [/^(Error invoking remote method '[^']*': Error: )?(?:([\w.-]+): )?Tệp không còn trong thư mục chung \(Drive có thể đang đồng bộ\): (.*)$/, function(_, w, f, p){ return (f ? f + ': ' : '') + 'The file is no longer in the shared folder (Drive may still be syncing): ' + p; }]
+]);
+
+/* 8.9.7.4c — khung tình trạng thư mục chung + kết quả khi ghi gói không được. */
+SfidesI18n.add({
+  'Kiểm tra lại':'Check again', 'Thư mục chung sẵn sàng':'The shared folder is ready', 'Đọc và ghi được.':'It can be read and written.'
+}, [
+  [/^Đã nhận (\d+) gói(?:, bỏ qua (\d+))?\. Chưa ghi được gói của máy này\.(?: Lỗi: (.*))?$/, function(_, a, k, e){ return 'Received ' + a + ' package(s)' + (k ? ', skipped ' + k : '') + '. This device’s package could not be written yet.' + (e ? ' Error: ' + loiGoi(e) : ''); }],
+  [/^Chưa thấy gói của máy khác trong thư mục\. Chưa ghi được gói của máy này\.(?: Lỗi: (.*))?$/, function(_, e){ return 'No packages from other devices found in the folder yet. This device’s package could not be written yet.' + (e ? ' Error: ' + loiGoi(e) : ''); }]
+]);
+
+/* 8.9.10.1 — hướng dẫn thiết lập đồng bộ: phần B viết lại thành các bước cụ thể cho Google Drive. */
+SfidesI18n.add({
+  'B. Chuẩn bị thư mục chung bằng Google Drive (làm một lần)': 'B. Prepare the shared folder with Google Drive (once)',
+  'Trên mọi máy (Windows hoặc Mac), tải Drive cho máy tính (Drive for desktop) từ trang chính thức của Google: vào drive.google.com, bấm biểu tượng bánh răng và chọn mục tải Drive cho máy tính.': 'On every device (Windows or Mac), download Drive for desktop from Google’s official site: go to drive.google.com, click the gear icon and choose the option to get Drive for desktop.',
+  'Cài đặt, mở Drive for desktop và đăng nhập bằng tài khoản Google; xong, Google Drive xuất hiện trong File Explorer (Windows) hoặc Finder (Mac).': 'Install it, open Drive for desktop and sign in with your Google account; afterwards Google Drive appears in File Explorer (Windows) or Finder (Mac).',
+  'Trên máy quản trị: vào drive.google.com, bấm Mới (New), chọn Thư mục mới (New folder) và đặt tên là SFides-DongBo.': 'On the admin device: go to drive.google.com, click New, choose New folder and name it SFides-DongBo.',
+  'Bấm chuột phải thư mục SFides-DongBo, chọn Chia sẻ (Share), nhập địa chỉ Gmail của từng người cần đồng bộ, đặt quyền Người chỉnh sửa (Editor) rồi bấm Gửi (Send); nếu mọi máy dùng cùng một tài khoản Google thì bỏ qua bước này và bước kế tiếp.': 'Right-click the SFides-DongBo folder, choose Share, enter the Gmail address of each person who needs to sync, set the role to Editor and click Send; if every device uses the same Google account, skip this step and the next one.',
+  'Trên mỗi máy dùng tài khoản Google khác: vào drive.google.com, mở Được chia sẻ với tôi (Shared with me), bấm chuột phải thư mục SFides-DongBo, chọn Sắp xếp (Organize) rồi Thêm lối tắt (Add shortcut), chọn Drive của tôi (My Drive) và bấm Thêm (Add).': 'On each device that uses a different Google account: go to drive.google.com, open Shared with me, right-click the SFides-DongBo folder, choose Organize then Add shortcut, pick My Drive and click Add.',
+  'Trong Drive for desktop, bấm biểu tượng bánh răng, chọn Tùy chọn (Preferences), mở Thư mục từ Drive (Folders from Drive), ở mục tùy chọn đồng bộ Drive của tôi (My Drive syncing options) chọn Mirror files (sao chép tệp) để tệp luôn có sẵn trên máy; cách này tải về toàn bộ Drive của tôi nên cần đủ dung lượng ổ đĩa.': 'In Drive for desktop, click the gear icon, choose Preferences, open Folders from Drive and, under My Drive syncing options, select Mirror files so the files are always stored on the device; this downloads all of My Drive, so make sure there is enough disk space.',
+  'Nếu giữ chế độ mặc định Stream files (truyền trực tuyến), bấm chuột phải thư mục SFides-DongBo trong File Explorer hoặc Finder, chọn Truy cập ngoại tuyến (Offline access) rồi Có sẵn ngoại tuyến (Available offline) (trên Mac chỉ cần chọn Có sẵn ngoại tuyến), và đợi dấu tích xanh hiện ra; nếu không, SFides có thể không đọc được tệp khi chưa tải về máy.': 'If you keep the default Stream files mode, right-click the SFides-DongBo folder in File Explorer or Finder, choose Offline access then Available offline (on a Mac just choose Available offline) and wait for the green check to appear; otherwise SFides may be unable to read files that are not downloaded to the device.',
+  'Để Drive for desktop luôn chạy khi dùng SFides, và đợi nó báo đã đồng bộ xong trước khi bấm Đồng bộ ngay.': 'Keep Drive for desktop running while you use SFides, and wait for it to finish syncing before you click Sync now.',
+  'Kiểm tra: ở hai máy, mở thư mục SFides-DongBo trong File Explorer hoặc Finder, tạo thử một tệp văn bản ở máy này và chờ nó hiện ở máy kia; thấy rồi thì xóa tệp thử và sang phần C.': 'Check: on two devices, open the SFides-DongBo folder in File Explorer or Finder, create a test text file on one and wait for it to appear on the other; once it does, delete the test file and move on to part C.',
+  'Khi chọn thư mục trong SFides ở các phần sau, bấm Chọn thư mục… và duyệt tới ổ Google Drive, vào My Drive (Drive của tôi) rồi chọn thư mục SFides-DongBo (hoặc lối tắt của nó).': 'When you pick the folder in SFides in the later parts, click Choose folder… and browse to the Google Drive location, open My Drive and select SFides-DongBo (or its shortcut).',
+  'Dùng OneDrive hoặc Dropbox thay cho Google Drive: bỏ qua các bước cài Drive ở trên và làm theo phần B2 (OneDrive) hoặc phần B3 (Dropbox) ngay bên dưới.': 'To use OneDrive or Dropbox instead of Google Drive: skip the Drive installation steps above and follow part B2 (OneDrive) or part B3 (Dropbox) right below.'
+});
+
+/* 8.9.10.2a — hướng dẫn thiết lập đồng bộ: thêm phần B2 cho OneDrive. */
+SfidesI18n.add({
+  'B2. Chuẩn bị thư mục chung bằng OneDrive thay cho Google Drive (làm một lần)': 'B2. Prepare the shared folder with OneDrive instead of Google Drive (once)',
+  'Trên mọi máy, Windows thường đã có sẵn OneDrive; nếu chưa có, hoặc trên Mac, tải OneDrive từ trang chính thức của Microsoft: vào onedrive.com, chọn Tải xuống (Download) rồi cài bản cho Windows hoặc Mac.': 'On every device, Windows usually already has OneDrive; if it does not, or on a Mac, download OneDrive from Microsoft’s official site: go to onedrive.com, choose Download and install the version for Windows or Mac.',
+  'Mở OneDrive và đăng nhập bằng tài khoản Microsoft; xong, thư mục OneDrive xuất hiện trong File Explorer (Windows) hoặc Finder (Mac).': 'Open OneDrive and sign in with your Microsoft account; afterwards the OneDrive folder appears in File Explorer (Windows) or Finder (Mac).',
+  'Trên máy quản trị: vào onedrive.com, bấm Thêm mới (Add new), chọn Thư mục (Folder) và đặt tên là SFides-DongBo.': 'On the admin device: go to onedrive.com, click Add new, choose Folder and name it SFides-DongBo.',
+  'Chọn thư mục SFides-DongBo, bấm Chia sẻ (Share), nhập địa chỉ email Microsoft của từng người cần đồng bộ, đặt quyền Có thể chỉnh sửa (Can edit) rồi bấm Gửi (Send); nếu mọi máy dùng cùng một tài khoản Microsoft thì bỏ qua bước này và bước kế tiếp.': 'Select the SFides-DongBo folder, click Share, enter the Microsoft email address of each person who needs to sync, set the permission to Can edit and click Send; if every device uses the same Microsoft account, skip this step and the next one.',
+  'Trên mỗi máy dùng tài khoản Microsoft khác: vào onedrive.com, mở mục Được chia sẻ (Shared), bấm chuột phải thư mục SFides-DongBo và chọn Thêm lối tắt vào Tệp của tôi (Add shortcut to My files).': 'On each device that uses a different Microsoft account: go to onedrive.com, open Shared, right-click the SFides-DongBo folder and choose Add shortcut to My files.',
+  'Chờ thư mục SFides-DongBo hiện trong thư mục OneDrive ở File Explorer hoặc Finder; nếu nó chỉ hiện như lối tắt internet (mở ra trang web chứ không mở ra thư mục) thì SFides không dùng được, hãy gỡ lối tắt rồi thêm lại, hoặc dùng cùng một tài khoản Microsoft trên các máy.': 'Wait for the SFides-DongBo folder to appear inside the OneDrive folder in File Explorer or Finder; if it shows up only as an internet shortcut (it opens a web page instead of a folder), SFides cannot use it, so remove the shortcut and add it again, or use the same Microsoft account on every device.',
+  'Bấm chuột phải thư mục SFides-DongBo trong File Explorer hoặc Finder, chọn Luôn giữ trên thiết bị này (Always keep on this device) và đợi dấu tích xanh đặc hiện ra; nếu để chế độ chỉ-trực-tuyến (biểu tượng đám mây), SFides có thể không đọc được tệp khi chưa tải về máy.': 'Right-click the SFides-DongBo folder in File Explorer or Finder, choose Always keep on this device and wait for the solid green check mark to appear; in online-only mode (cloud icon), SFides may not be able to read files that have not been downloaded to the device.',
+  'Để OneDrive luôn chạy khi dùng SFides (biểu tượng đám mây ở khay hệ thống hoặc thanh menu), và đợi nó báo đã đồng bộ xong trước khi bấm Đồng bộ ngay.': 'Keep OneDrive running while you use SFides (cloud icon in the system tray or menu bar), and wait for it to report that syncing is finished before you click Sync now.',
+  'Khi chọn thư mục trong SFides ở các phần sau, bấm Chọn thư mục… và duyệt tới thư mục OneDrive của bạn rồi chọn thư mục SFides-DongBo (hoặc lối tắt của nó).': 'When you pick the folder in SFides in the later parts, click Choose folder… and browse to your OneDrive folder, then select SFides-DongBo (or its shortcut).'
+});
+
+/* 8.9.10.2b — hướng dẫn thiết lập đồng bộ: thêm phần B3 cho Dropbox. */
+SfidesI18n.add({
+  'B3. Chuẩn bị thư mục chung bằng Dropbox thay cho Google Drive (làm một lần)': 'B3. Prepare the shared folder with Dropbox instead of Google Drive (once)',
+  'Trên mọi máy (Windows hoặc Mac), tải ứng dụng Dropbox từ trang chính thức: vào dropbox.com/install, bấm Tải xuống (Download) rồi cài bản cho Windows hoặc Mac.': 'On every device (Windows or Mac), download the Dropbox app from the official site: go to dropbox.com/install, click Download and install the version for Windows or Mac.',
+  'Mở Dropbox và đăng nhập bằng tài khoản Dropbox; xong, thư mục Dropbox xuất hiện trong File Explorer (Windows) hoặc Finder (Mac).': 'Open Dropbox and sign in with your Dropbox account; afterwards the Dropbox folder appears in File Explorer (Windows) or Finder (Mac).',
+  'Trên máy quản trị: vào dropbox.com, bấm Tạo (Create), chọn Thư mục (Folder) và đặt tên là SFides-DongBo; hoặc tạo thẳng thư mục này trong thư mục Dropbox ở File Explorer hoặc Finder.': 'On the admin device: go to dropbox.com, click Create, choose Folder and name it SFides-DongBo; or create this folder directly inside the Dropbox folder in File Explorer or Finder.',
+  'Bấm chuột phải thư mục SFides-DongBo trong File Explorer hoặc Finder, chọn Chia sẻ (Share) cạnh biểu tượng Dropbox, nhập địa chỉ email của từng người cần đồng bộ, đặt quyền Có thể chỉnh sửa (Can edit) rồi bấm Chia sẻ (Share); nếu mọi máy dùng cùng một tài khoản Dropbox thì bỏ qua bước này và bước kế tiếp.': 'Right-click the SFides-DongBo folder in File Explorer or Finder, choose Share next to the Dropbox icon, enter the email address of each person who needs to sync, set the permission to Can edit and click Share; if every device uses the same Dropbox account, skip this step and the next one.',
+  'Trên mỗi máy dùng tài khoản Dropbox khác: mở email lời mời hoặc vào dropbox.com, mục Thông báo (Notifications) và bấm Tham gia thư mục (Join folder) dưới thư mục SFides-DongBo; tài khoản cần có email đã được xác minh.': 'On each device that uses a different Dropbox account: open the invitation email, or go to dropbox.com, open Notifications and click Join folder under the SFides-DongBo folder; the account needs a verified email address.',
+  'Chờ thư mục SFides-DongBo hiện trong thư mục Dropbox ở File Explorer hoặc Finder; thư mục được chia sẻ tự đồng bộ giữa mọi thành viên, không cần thêm lối tắt.': 'Wait for the SFides-DongBo folder to appear inside the Dropbox folder in File Explorer or Finder; a shared folder syncs between all members automatically, so no shortcut is needed.',
+  'Nếu thư mục SFides-DongBo hiện biểu tượng đám mây (Chỉ trực tuyến, Online-only), bấm chuột phải thư mục, chọn Smart Sync rồi Cục bộ (Local) (Smart Sync chỉ có ở một số gói Dropbox); nếu thư mục không có trên máy vì bị bỏ ra trong Đồng bộ chọn lọc (Selective Sync), hãy bật lại nó ở đó; nếu không, SFides có thể không đọc được tệp.': 'If the SFides-DongBo folder shows a cloud icon (Online-only), right-click it, choose Smart Sync and then Local (Smart Sync is only available on some Dropbox plans); if the folder is missing from the device because it is excluded in Selective Sync, turn it back on there; otherwise SFides may not be able to read the files.',
+  'Để Dropbox luôn chạy khi dùng SFides (biểu tượng Dropbox ở khay hệ thống hoặc thanh menu), và đợi nó báo đã cập nhật xong trước khi bấm Đồng bộ ngay.': 'Keep Dropbox running while you use SFides (Dropbox icon in the system tray or menu bar), and wait for it to report that it is up to date before you click Sync now.',
+  'Khi chọn thư mục trong SFides ở các phần sau, bấm Chọn thư mục… và duyệt tới thư mục Dropbox của bạn rồi chọn thư mục SFides-DongBo.': 'When you pick the folder in SFides in the later parts, click Choose folder… and browse to your Dropbox folder, then select SFides-DongBo.'
+});
+
+/* 8.9.10.3a — hệ điều hành không mở được thư mục chung (câu lỗi của hệ điều hành giữ nguyên). */
+SfidesI18n.add({}, [
+  [/^(Error invoking remote method '[^']*': Error: )?Không mở được thư mục chung bằng File Explorer \/ Finder: (.*)$/, function(_, w, e){ return 'Could not open the shared folder in File Explorer / Finder: ' + e; }]
+]);
+
+/* 8.9.10.3b — nút mở / chép đường dẫn thư mục chung. */
+SfidesI18n.add({
+  'Mở thư mục đã chọn': 'Open selected folder', 'Chép đường dẫn': 'Copy path',
+  'Đã chép đường dẫn thư mục.': 'Folder path copied.', 'Không chép được đường dẫn.': 'Could not copy the path.',
+  'Bản app này chưa có chức năng mở thư mục.': 'This version of the app cannot open the folder.'
+});
+
+/* 8.9.10.3c — ví dụ đường dẫn thư mục chung (Windows / Mac) trong các phần B, B2, B3 của hướng dẫn. */
+SfidesI18n.add({
+  'Ví dụ đường dẫn sau khi chọn (tên ổ đĩa và tên người dùng trên máy bạn sẽ khác): Windows G:\\My Drive\\SFides-DongBo; Mac /Users/tên-của-bạn/Library/CloudStorage/GoogleDrive-email-của-bạn/My Drive/SFides-DongBo. Bấm Mở thư mục đã chọn để xem lại thư mục, hoặc Chép đường dẫn để gửi cho người cùng cài.': 'Example path after choosing (the drive letter and user name on your device will differ): Windows G:\\My Drive\\SFides-DongBo; Mac /Users/your-name/Library/CloudStorage/GoogleDrive-your-email/My Drive/SFides-DongBo. Click Open selected folder to look at the folder again, or Copy path to send it to the other person setting up.',
+  'Ví dụ đường dẫn sau khi chọn (tên người dùng trên máy bạn sẽ khác; tài khoản cơ quan hoặc trường có thư mục tên dạng OneDrive - tên-tổ-chức): Windows C:\\Users\\tên-của-bạn\\OneDrive\\SFides-DongBo; Mac /Users/tên-của-bạn/Library/CloudStorage/OneDrive-Personal/SFides-DongBo. Bấm Mở thư mục đã chọn để xem lại thư mục, hoặc Chép đường dẫn để gửi cho người cùng cài.': 'Example path after choosing (the user name on your device will differ; a work or school account has a folder named like OneDrive - organization-name): Windows C:\\Users\\your-name\\OneDrive\\SFides-DongBo; Mac /Users/your-name/Library/CloudStorage/OneDrive-Personal/SFides-DongBo. Click Open selected folder to look at the folder again, or Copy path to send it to the other person setting up.',
+  'Ví dụ đường dẫn sau khi chọn (tên người dùng trên máy bạn sẽ khác): Windows C:\\Users\\tên-của-bạn\\Dropbox\\SFides-DongBo; Mac /Users/tên-của-bạn/Dropbox/SFides-DongBo hoặc /Users/tên-của-bạn/Library/CloudStorage/Dropbox/SFides-DongBo tùy phiên bản Dropbox. Bấm Mở thư mục đã chọn để xem lại thư mục, hoặc Chép đường dẫn để gửi cho người cùng cài.': 'Example path after choosing (the user name on your device will differ): Windows C:\\Users\\your-name\\Dropbox\\SFides-DongBo; Mac /Users/your-name/Dropbox/SFides-DongBo or /Users/your-name/Library/CloudStorage/Dropbox/SFides-DongBo depending on your Dropbox version. Click Open selected folder to look at the folder again, or Copy path to send it to the other person setting up.',
+  'BHG (chỉ xem)': 'Board (view only)',
+  'Ban Hành Giáo (chỉ xem)': 'Parish board (view only)',
+  'Đây là gói của máy giáo lý viên, không dùng để thiết lập máy mới. Hãy dùng gói do máy quản trị xuất.': 'This is a package from a catechist\u2019s computer and cannot set up a new computer. Use a package exported by the administrator\u2019s computer.',
+  'Gói này không có tài khoản nào để đăng nhập. Hãy dùng gói do máy quản trị xuất (gói riêng cho giáo lý viên hoặc gói đầy đủ).': 'This package has no account to sign in with. Use a package exported by the administrator\u2019s computer (the one made for a catechist, or the full package).',
+  'Máy này đã được cài đặt, không dùng được cách nhận dữ liệu lần đầu.': 'This computer is already set up, so first-time receiving cannot be used.',
+  'Gói có dữ liệu không hợp lệ hoặc trùng khóa, không nhập được.': 'The package has invalid data or duplicate keys and cannot be imported.',
+  'Máy này của giáo lý viên, hoặc là máy thứ hai của quản trị? Nhận dữ liệu từ máy quản trị thay vì tạo tài khoản mới.': 'Is this a catechist\u2019s computer, or a second administrator computer? Receive the data from the administrator\u2019s computer instead of creating a new account.',
+  'Nhận dữ liệu từ máy quản trị…': 'Receive data from the administrator\u2019s computer\u2026',
+  'Không nhận được dữ liệu.': 'Could not receive the data.',
+  /* 8.9.3b.3b: nhận từ thư mục chung ở màn khởi tạo */
+  'Tên đăng nhập của bạn (do quản trị cấp)': 'Your username (given by the administrator)',
+  'Nhận từ thư mục chung…': 'Receive from the shared folder\u2026',
+  'Đang tìm gói trong thư mục chung…': 'Looking for your package in the shared folder\u2026',
+  'Hãy nhập tên đăng nhập của bạn (do quản trị cấp).': 'Enter your username (given by the administrator).',
+  'Thư mục chung chưa có gói dành cho giáo lý viên. Hãy nhờ máy quản trị bấm "Đồng bộ ngay" rồi thử lại.': 'The shared folder has no package for catechists yet. Ask the administrator\u2019s computer to press "Sync now", then try again.',
+  /* 8.9.3b.4b: hướng dẫn phần D, E viết lại */
+  'Chuẩn bị: máy quản trị đã tạo tài khoản cho giáo lý viên, đã phân công lớp (phần C) và đã bấm Đồng bộ ngay để ghi gói riêng vào thư mục chung. Hãy hỏi quản trị tên đăng nhập và mật khẩu được cấp cho bạn.': 'Before you start: the administrator device has created your catechist account, assigned your classes (part C) and clicked Sync now to write your own package into the shared folder. Ask the administrator for the username and password given to you.',
+  'Trên máy giáo lý viên, làm các bước cài và chia sẻ thư mục ở phần B, B2 hoặc B3 cho tới bước Kiểm tra, để thấy thư mục chung và các tệp .sfides trong đó; chưa cần chọn thư mục trong SFides.': 'On the catechist device, follow the install and sharing steps in part B, B2 or B3 up to the Check step, so you can see the shared folder and the .sfides files in it; you do not need to choose the folder in SFides yet.',
+  'Cài SFides và mở lần đầu. Ở màn Chào mừng, đừng tạo tài khoản quản trị mới: gõ tên đăng nhập quản trị đã cấp vào ô Tên đăng nhập của bạn (do quản trị cấp), rồi bấm Nhận từ thư mục chung…': 'Install SFides and open it for the first time. On the Welcome screen do not create a new administrator account: type the username given by the administrator into the Your username (given by the administrator) box, then click Receive from the shared folder\u2026',
+  'Chọn đúng thư mục chung (cùng thư mục máy quản trị đang dùng). App chỉ đọc gói đề tên bạn, nhập dữ liệu rồi báo Đã nhận dữ liệu cùng tài khoản đăng nhập; nếu báo không tìm thấy gói, kiểm tra lại tên đăng nhập hoặc nhờ quản trị bấm Đồng bộ ngay.': 'Choose the correct shared folder (the same one the administrator device uses). The app reads only the package addressed to you, imports the data and reports Data received with your sign-in account; if it says no package was found, check the username or ask the administrator to click Sync now.',
+  'App tự sang màn đăng nhập: đăng nhập bằng tài khoản giáo lý viên (lần đầu app có thể yêu cầu đổi mật khẩu).': 'The app moves to the sign-in screen: sign in with the catechist account (the first time, the app may ask you to change the password).',
+  'Từ đây máy này chỉ ghi các lớp được phân công và tự nhận gói riêng của mình mỗi 30 phút khi app đang mở. Giáo lý viên không có menu Đồng bộ nên không cần và không thể chỉnh lịch.': 'From now on this device writes only the assigned classes and receives its own package every 30 minutes while the app is open. Catechists do not have the Sync menu, so there is no need (and no way) to change the schedule.',
+  'Nếu không dùng được thư mục chung: nhờ quản trị chép cho bạn tệp gói riêng (tên có chữ -cho- và mã của bạn) trong thư mục chung qua USB hoặc Zalo, rồi ở màn Chào mừng bấm Nhận dữ liệu từ máy quản trị… và chọn tệp đó. Cách này chỉ nhận dữ liệu một lần: máy sẽ không tự đồng bộ vì giáo lý viên không có menu Đồng bộ để chọn thư mục.': 'If the shared folder cannot be used: ask the administrator to copy your own package file (its name contains -cho- and your code) from the shared folder to you by USB or Zalo, then on the Welcome screen click Receive data from the administrator\u2019s computer\u2026 and choose that file. This receives the data only once: the device will not sync automatically because catechists have no Sync menu to choose a folder.',
+  'Cài app và mở lần đầu. Ở màn Chào mừng, bấm Nhận dữ liệu từ máy quản trị… và chọn tệp gói đầy đủ (trên máy quản trị chính: menu Đồng bộ → Xuất toàn bộ, rồi gửi tệp qua USB hoặc Zalo).': 'Install the app and open it for the first time. On the Welcome screen click Receive data from the administrator\u2019s computer\u2026 and choose the full package file (on the main administrator device: Sync menu \u2192 Export everything, then send the file by USB or Zalo).',
+  'Đăng nhập bằng tài khoản quản trị, vào menu Đồng bộ, bấm Chọn thư mục… và chọn cùng thư mục chung, rồi bấm Đồng bộ ngay.': 'Sign in with an administrator account, open the Sync menu, click Choose folder\u2026 and pick the same shared folder, then click Sync now.'
 });

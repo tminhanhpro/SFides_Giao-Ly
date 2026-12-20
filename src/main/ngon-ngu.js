@@ -66,7 +66,14 @@ const PATTERNS = [
   [/^Tệp dữ liệu bị (hỏng|mất)\. Đã khôi phục từ bản sao lưu (.+?)\.(?: Tệp hỏng được giữ lại: (.+))?$/,
     (m, why, bak, kept) => 'The data file was ' + (why === 'hỏng' ? 'corrupted' : 'missing') + '. It was restored from the backup ' + bak + '.' + (kept ? ' The corrupted file was kept as: ' + kept : '')],
   [/^Tệp dữ liệu bị hỏng và không có bản sao lưu dùng được\. Thư mục: (.*)$/, 'The data file is corrupted and there is no usable backup. Folder: $1'],
-  [/^Thư mục chung không còn tồn tại: (.*)$/, 'The shared folder no longer exists: $1']
+  [/^Thư mục chung không còn tồn tại: (.*)$/, 'The shared folder no longer exists: $1'],
+  [/^Không truy cập được thư mục chung — ổ đĩa hoặc Google Drive \/ OneDrive \/ Dropbox có thể đang ngắt kết nối hoặc chưa sẵn sàng: (.*)$/, 'The shared folder cannot be reached — the drive or Google Drive / OneDrive / Dropbox may be disconnected or not ready: $1'],
+  [/^Không có quyền truy cập thư mục chung: (.*)$/, 'No permission to access the shared folder: $1'],
+  [/^Thư mục chung chỉ cho đọc, không ghi được: (.*)$/, 'The shared folder is read-only and cannot be written to: $1'],
+  [/^Ổ đĩa chứa thư mục chung đã hết chỗ trống: (.*)$/, 'The drive holding the shared folder is out of free space: $1'],
+  [/^Thư mục chung đang bận hoặc bị khóa, hãy thử lại sau ít phút: (.*)$/, 'The shared folder is busy or locked; try again in a few minutes: $1'],
+  [/^Đường dẫn thư mục chung không còn là một thư mục: (.*)$/, 'The shared folder path is no longer a folder: $1'],
+  [/^Tệp không còn trong thư mục chung \(Drive có thể đang đồng bộ\): (.*)$/, 'The file is no longer in the shared folder (Drive may still be syncing): $1']
 ];
 
 const ctxless = k => String(k).replace(/#.*$/, '');

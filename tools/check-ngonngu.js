@@ -7,7 +7,9 @@ const ok = (c, t) => { if (!c) loi++; console.log((c ? 'OK  ' : 'LỖI ') + t); 
 (async () => {
   const { browser, page, errors } = await khoiDong();
   const btn = '[data-shell-lang]', html = () => page.evaluate(() => document.documentElement.lang);
-  ok(await page.isVisible(btn) && (await page.textContent(btn)).includes('English'), 'thanh đầu có nút 🌐 English');
+  /* nút dạng viên thuốc: chữ = ngôn ngữ ĐANG DÙNG (VIE / EN); aria-label = ngôn ngữ sẽ đổi sang (i18n.js bindButton) */
+  const pill = async () => [await page.textContent(btn), await page.getAttribute(btn, 'aria-label')];
+  ok(await page.isVisible(btn) && JSON.stringify(await pill()) === JSON.stringify(['VIE', 'Switch to English']), 'thanh đầu có nút ngôn ngữ "VIE" (nhãn: Switch to English)');
   await page.evaluate(() => {
     SfidesI18n.add({ 'Lưu thử': 'Test save', 'Ô thử': 'Test box' });
     const d = document.createElement('div'); d.id = 'thu';
@@ -16,7 +18,7 @@ const ok = (c, t) => { if (!c) loi++; console.log((c ? 'OK  ' : 'LỖI ') + t); 
   });
   await page.click(btn); await page.waitForTimeout(300);
   const q = s => page.evaluate(s);
-  ok(await html() === 'en' && await q(() => thu.querySelector('button').textContent) === 'Test save', 'bấm thì chữ đổi sang tiếng Anh');
+  ok(await html() === 'en' && await q(() => thu.querySelector('button').textContent) === 'Test save' && JSON.stringify(await pill()) === JSON.stringify(['EN', 'Chuyển sang tiếng Việt']), 'bấm thì chữ đổi sang tiếng Anh, nút thành "EN"');
   ok(await q(() => thu.querySelector('input').placeholder === 'Test box' && thu.querySelector('input').value === 'Lưu thử'), 'dịch placeholder, giữ nội dung đang nhập');
   ok(await q(() => thu.querySelector('select').value === 'Lưu thử' && thu.querySelector('option').textContent === 'Test save'), 'ô chọn giữ nguyên giá trị');
   ok(await q(() => thu.querySelector('span').textContent) === 'Lưu thử', 'vùng data-no-i18n không bị dịch');
@@ -30,7 +32,7 @@ const ok = (c, t) => { if (!c) loi++; console.log((c ? 'OK  ' : 'LỖI ') + t); 
   ok(await page.locator('#sfLogin').count() === 0 || (await page.textContent('#sfLogin button[type=submit]')) === 'Sign in', 'màn đăng nhập theo ngôn ngữ đã chọn');
   if (await page.locator('#sfLogin').count()) await require('./lib/khoi-dong.js').dangNhap(page);
   await page.click(btn); await page.waitForTimeout(300);
-  ok(await html() === 'vi' && (await page.textContent(btn)).includes('English'), 'bấm lại về tiếng Việt');
+  ok(await html() === 'vi' && JSON.stringify(await pill()) === JSON.stringify(['VIE', 'Switch to English']), 'bấm lại về tiếng Việt, nút về "VIE"');
   ok(!errors.length, 'không lỗi trang ' + errors.join(' | '));
   await browser.close(); process.exit(loi ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(2); });

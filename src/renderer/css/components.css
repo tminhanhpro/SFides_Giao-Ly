@@ -368,6 +368,12 @@ html.sf-modal-open, html.sf-modal-open body{ overflow:hidden; }
 .sf-tab.is-active, .sf-tab[aria-selected="true"]{ color:var(--primary-text); background:var(--surface); border-color:var(--border); box-shadow:var(--shadow-1); }
 .sf-tab:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
 .sf-subtab-off{ display:none !important; }
+/* Tab con Lớp Giáo Lý (Điểm Danh … Lịch Học): chữ đậm, màu nổi ở cả sáng lẫn tối (≥ 4.5:1 trên nền thanh tab).
+ * Tab thường: chữ --text (đen xanh / gần trắng); tab đang chọn: màu chủ đạo + gạch chân. */
+.sf-tab[data-gl-subtab]{ font-weight:var(--fw-bold); color:var(--text); }
+.sf-tab[data-gl-subtab] > i, .sf-tab[data-gl-subtab] > svg{ color:var(--primary-text); }
+.sf-tab[data-gl-subtab]:hover{ color:var(--primary-text); background:var(--surface); }
+.sf-tab[data-gl-subtab].is-active, .sf-tab[data-gl-subtab][aria-selected="true"]{ color:var(--primary-text); box-shadow:var(--shadow-1), inset 0 -3px 0 var(--primary-text); }
 
 /* ===== 8.8.5 Hàng chọn lớp (Lớp Giáo Lý) =====
  * Ô chọn lớp thu còn 1/2 (210px, trước là 420px); 4 nút Tạo / Phân công / Sửa / Xóa lớp nằm ngang bên phải ô chọn, từ 768px; dưới đó dùng nút "+" (action sheet).
@@ -897,6 +903,23 @@ html.sf-modal-open, html.sf-modal-open body{ overflow:hidden; }
 .sync__cfs{ display:flex; flex-direction:column; gap:var(--sp-4); }
 .sync__cf{ display:flex; flex-direction:column; gap:var(--sp-2); }
 .sync__cf + .sync__cf{ padding-top:var(--sp-4); border-top:1px solid var(--border); }
+/* 8.9.4 — xung đột đã tự xử lý theo quy tắc */
+.sync__auto{ font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); }
+.sync__auto + .sync__auto{ margin-top:var(--sp-2); }
+/* 8.9.6 — Lịch tự đồng bộ (.sync__sched, dưới .sync__dir) */
+.sync__sched{ display:flex; flex-direction:column; gap:var(--sp-3); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sync__sched-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:var(--sp-3); }
+.sync__sched-f{ display:flex; flex-direction:column; gap:var(--sp-1); }
+.sync__sched-f[hidden]{ display:none; }
+.sync__sched-days{ display:flex; flex-wrap:wrap; gap:var(--sp-2) var(--sp-3); }
+.sync__sched-err{ margin:0; font-size:var(--fs-sm); color:var(--danger); }
+.sync__sched-err:empty{ display:none; }
+.sync__sched-stat{ display:flex; flex-direction:column; gap:var(--sp-2); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--surface-muted); border-left:3px solid var(--border-strong); border-radius:var(--radius-md); }
+.sync__sched-row{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2); }
+.sync__sched-chip{ padding:2px var(--sp-2); font-size:var(--fs-xs); border-radius:var(--radius-full); background:var(--surface); border:1px solid var(--border); }
+.sync__sched-chip--ok{ border-color:var(--success); }
+.sync__sched-chip--warn{ border-color:var(--warning); }
+.sync__sched-chip--error{ border-color:var(--danger); }
 .sync__cfname{ font-weight:var(--fw-semibold); overflow-wrap:anywhere; }
 .sync__tw{ --sf-table-h:200px; }
 .sync__pick{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-4); }
@@ -981,3 +1004,26 @@ html.sf-modal-open, html.sf-modal-open body{ overflow:hidden; }
 [data-body="pdf"] .dev__acts{ margin:0; }
 [data-body="pdf"] .dev__lead{ margin-bottom:var(--sp-3); }
 
+/* 8.9.7.2 — Nhật ký đồng bộ (.sync__log, dưới .sync__sched) */
+.sync__log{ display:flex; flex-direction:column; gap:var(--sp-3); padding-top:var(--sp-4); border-top:1px solid var(--border); }
+.sync__log-body[hidden]{ display:none; }
+.sync__log-body{ display:flex; flex-direction:column; gap:var(--sp-2); }
+.sync__log-sub{ margin:var(--sp-2) 0 0; font-size:var(--fs-md); font-weight:600; color:var(--text); }
+.sync__log-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:var(--sp-2); max-height:320px; overflow-y:auto; }
+.sync__log-item{ display:flex; flex-direction:column; gap:var(--sp-1); padding:var(--sp-2) var(--sp-3); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); background:var(--surface-muted); border-left:3px solid var(--border-strong); border-radius:var(--radius-md); }
+.sync__sched-chip--muted{ color:var(--text-muted); }
+
+/* 8.9.7.3 — Hướng dẫn thiết lập đồng bộ (.sync__guide dùng chung kiểu .sync__log) */
+.sync__guide{ border-top:0; padding-top:0; }
+.sync__guide-list{ margin:0; padding-left:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-2); font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text); }
+
+/* 8.9.7.4c — Tình trạng thư mục chung (.sync__health: thanh báo Drive ngắt / không còn / hết chỗ / không quyền, trong .sync__dir dưới ô đường dẫn) */
+.sync__health:empty{ display:none; }
+.sync__health-path{ margin-top:var(--sp-1); font-size:var(--fs-sm); overflow-wrap:anywhere; }
+.sync__health-list{ margin:var(--sp-2) 0 0; padding-left:var(--sp-5); display:flex; flex-direction:column; gap:var(--sp-1); font-size:var(--fs-sm); line-height:var(--lh-normal); }
+.sync__health-safe{ margin:var(--sp-2) 0 0; font-size:var(--fs-sm); line-height:var(--lh-normal); color:var(--text-muted); }
+.sync__health-box .sync__acts{ margin-top:var(--sp-3); }
+.sync__path--bad{ border-color:var(--danger); }
+
+/* 8.9.10.3b — hàng nút "Mở thư mục đã chọn" · "Chép đường dẫn" nằm ngay dưới ô đường dẫn thư mục chung. */
+.sync__pathacts{ margin-top:var(--sp-2); }

@@ -497,6 +497,7 @@
       client:client, state:state, table:table, uuid:uuid, nowISO:nowISO, persist:persist, emit:emit, checkUnique:checkUnique,
       registerRpc:function(name,fn){ rpcHandlers[name]=fn; },
       setPolicy:function(p){ policy=p; },
+      visible:function(t){ var sc = policy ? policy.scope() : null, rd = sc ? sc.read(t) : null, a = table(t); return rd ? a.filter(rd) : a; },
       setUser:function(u){ session.user=u; },
       getUser:function(){ return session.user; },
       exportAll:function(){ return clone(state); },

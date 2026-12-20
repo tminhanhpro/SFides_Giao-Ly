@@ -28,12 +28,22 @@
 
   function render(host, P, o){
     var h = '<div class="sync__rv"><p class="sync__intro">'+(o.title?'<b>'+esc(o.title)+'</b> · ':'')+'Gói tạo lúc <b>'+esc(when(P.createdAt))+'</b>. Chưa có gì bị thay đổi — hãy xem trước rồi bấm "Áp dụng".</p>';
-    if(!P.total && !P.tomb.length && !P.blocked.length && !P.bad.length) h += tbao('info', 'Dữ liệu trên máy này đã có đủ mọi thứ trong gói. Không có gì để nhập.');
+    if(!P.total && !P.tomb.length && !P.blocked.length && !(P.denied||[]).length && !P.bad.length) h += tbao('info', 'Dữ liệu trên máy này đã có đủ mọi thứ trong gói. Không có gì để nhập.');
     h += section('Thêm mới', P.add, 'success') + section('Cập nhật (bản trong gói mới hơn)', P.update, 'info') + section('Xóa (đã xóa ở máy gửi)', P.del, 'danger');
     if(P.files.length) h += '<section class="sf-card sf-card--flat sync__card"><div class="sf-card__body"><b>Tệp ảnh/tài liệu</b> ('+P.files.length+') sẽ được chép vào máy.</div></section>';
-    if(P.conflicts.length){
-      h += '<section class="sf-card sf-card--flat sync__card sync__card--conflict"><div class="sf-card__header"><h3 class="sf-card__title">Xung đột ('+P.conflicts.length+') — cả hai máy cùng sửa, hãy chọn</h3><span class="sf-badge sf-badge--warning">'+P.conflicts.length+'</span></div><div class="sf-card__body sync__cfs">';
+    var manual = P.conflicts.filter(function(c){ return !c.auto; }), autos = P.conflicts.filter(function(c){ return !!c.auto; });
+    /* [8.9.4] Xung đột đã có quy tắc (GLV thắng dòng lớp, quản trị thắng dòng chung, xóa-vs-sửa) → tự xử lý, chỉ liệt kê, không hỏi */
+    if(autos.length){
+      h += '<section class="sf-card sf-card--flat sync__card sync__card--auto"><div class="sf-card__header"><h3 class="sf-card__title">Đã tự xử lý theo quy tắc ('+autos.length+')</h3><span class="sf-badge sf-badge--info">'+autos.length+'</span></div><div class="sf-card__body">';
+      autos.forEach(function(c){
+        h += '<div class="sync__auto"><span>'+esc(tname(c.table))+'</span>: <span data-no-i18n>'+esc(c.label||'—')+'</span> — <span>'+esc(SfidesSync.RULE_TEXT[c.auto.rule]||c.auto.rule)+'</span> → <b>'+(c.auto.pick==='remote'?'Lấy bản trong gói':'Giữ bản máy này')+'</b></div>';
+      });
+      h += '<p class="sync__note">Mọi quyết định được ghi vào nhật ký đồng bộ.</p></div></section>';
+    }
+    if(manual.length){
+      h += '<section class="sf-card sf-card--flat sync__card sync__card--conflict"><div class="sf-card__header"><h3 class="sf-card__title">Xung đột ('+manual.length+') — cả hai máy cùng sửa, hãy chọn</h3><span class="sf-badge sf-badge--warning">'+manual.length+'</span></div><div class="sf-card__body sync__cfs">';
       P.conflicts.forEach(function(c, i){
+        if(c.auto) return; /* tên radio cf{i} giữ theo thứ tự gốc */
         var rows = c.changes.slice(0,6).map(function(x){ return '<tr><td data-no-i18n>'+esc(x.col)+'</td><td>'+cell(x.local)+'</td><td>'+cell(x.remote)+'</td></tr>'; }).join('');
         h += '<div class="sync__cf"><div class="sync__cfname"><span>'+esc(tname(c.table))+'</span>: <span data-no-i18n>'+esc(c.label||'—')+'</span></div>'
           + '<div class="sf-table-wrap sync__tw"><table class="sf-table sf-table--compact"><thead><tr><th>Cột</th><th>Máy này ('+esc(when(c.localEntry.t))+')</th><th>Trong gói ('+esc(when(c.remote.t))+')</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
@@ -45,6 +55,7 @@
       });
       h += '<p class="sync__note">Mặc định chọn bản sửa sau cùng.</p></div></section>';
     }
+    if((P.denied||[]).length) h += section('Đã chặn vì ngoài quyền người gửi (không thuộc lớp được phân công)', P.denied, 'danger');
     if(P.blocked.length) h += section('Bỏ qua vì trùng khóa duy nhất (vd. trùng tên đăng nhập)', P.blocked, 'danger');
     if(P.bad.length || P.unknownTable) h += tbao('error', 'Có '+(P.bad.length+P.unknownTable)+' bản ghi không hợp lệ trong gói — đã bỏ qua.');
     if(P.secretDiffers) h += tbao('warning', 'Lưu ý: mã QR điểm danh của máy gửi khác máy này nên không quét được ở đây.');
@@ -59,7 +70,7 @@
         var db = SFIDES.db, choices = {};
         P.conflicts.forEach(function(c, i){ var r = host.querySelector('input[name=cf'+i+']:checked'); if(r) choices[c.k] = r.value; });
         try{ SFIDES.backup(); }catch(e){ throw new Error('Không sao lưu được trước khi nhập: '+e.message); }
-        var out = await SfidesSync.apply(db.state, P, choices, { writeFile: SFIDES.writeFile });
+        var out = await SfidesSync.apply(db.state, P, choices, { writeFile: SFIDES.writeFile, source: 'manual' });
         db.flush();
         toast('Đã nhập: thêm '+out.add+', cập nhật '+(out.update+out.conflictRemote)+', xóa '+out.del+', giữ bản máy này '+out.conflictLocal+', tệp '+out.files+'.'+(o.reload?' Ứng dụng sẽ tải lại.':''),'success');
         o.onApply(out);

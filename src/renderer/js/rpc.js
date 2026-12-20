@@ -6,7 +6,7 @@
   else root.SfidesRpc = factory();
 })(typeof self!=='undefined'?self:this, function(){
   'use strict';
-  var MANAGER_ROLES = ['admin','bhg_admin','bhg','truong_ban_giao_ly','pho_ban_giao_ly'];
+  var MANAGER_ROLES = ['admin','bhg_admin','truong_ban_giao_ly','pho_ban_giao_ly']; // 'bhg' chỉ xem, không còn là manager (8.9.9.2)
   var STAFF_ROLES = MANAGER_ROLES.concat(['giao_ly_vien','huynh_truong']);
 
   function rolesOf(u){
